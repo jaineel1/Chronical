@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MEAL_SLOTS, foodRepo, mealRepo } from '@/data/repo';
 import type { Food, MealSlot } from '@/data/types';
-import { formatNutrition, sumNutrition } from '@/lib/nutrition';
+import { formatNutrition, portionName, sumNutrition } from '@/lib/nutrition';
 import { readNumber } from './ExtrasSection';
 import { Button, Chip, Section, SectionHeader, TextInput } from '@/ui/primitives';
 import { TextButton } from './parts';
@@ -34,7 +34,7 @@ export function MealsSection({ date, meals, foods }: { date: string; meals: Meal
                 onClick={() => void mealRepo.remove(meal.id)}
                 className="cursor-pointer border border-faint bg-transparent px-[9px] py-[3px]"
               >
-                {name}
+                {portionName(name, meal.count)}
                 {numbers ? <span className="text-mid"> · {numbers}</span> : null}
               </button>
             );
@@ -60,8 +60,11 @@ export function MealsSection({ date, meals, foods }: { date: string; meals: Meal
 function MealAdder({ date, count, foods, onClose }: { date: string; count: number; foods: Food[]; onClose: () => void }) {
   const [name, setName] = useState('');
   const [gramsText, setGramsText] = useState('');
+  const [countText, setCountText] = useState('');
   const grams = readNumber(gramsText);
   const badGrams = grams === null;
+  const pieces = readNumber(countText);
+  const badCount = pieces === null || (pieces !== undefined && pieces <= 0);
   const [slot, setSlot] = useState<MealSlot>(() => inferSlot(count));
   const [chosenSlot, setChosenSlot] = useState(false);
   const effectiveSlot = chosenSlot ? slot : inferSlot(count);
@@ -74,11 +77,12 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
 
   async function add(foodName: string) {
     const clean = foodName.trim();
-    if (!clean || badGrams) return;
+    if (!clean || badGrams || badCount) return;
     const food = await foodRepo.ensure(clean);
-    await mealRepo.addFood(date, food, effectiveSlot, grams ?? undefined);
+    await mealRepo.addPortion(date, food, effectiveSlot, { grams: grams ?? undefined, count: pieces ?? undefined });
     setName('');
     setGramsText('');
+    setCountText('');
     setChosenSlot(false);
   }
 
@@ -100,7 +104,22 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
             }}
           />
         </div>
-        <span className="flex w-24 items-baseline gap-1">
+        <span className="flex w-14 items-baseline gap-1">
+          <TextInput
+            className={`text-right ${badCount ? 'text-red' : ''}`}
+            value={countText}
+            placeholder="count"
+            aria-label="How many, optional"
+            aria-invalid={badCount}
+            inputMode="decimal"
+            onChange={(e) => setCountText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void add(name);
+            }}
+          />
+          <span className="text-mid">×</span>
+        </span>
+        <span className="flex w-20 items-baseline gap-1">
           <TextInput
             className={`text-right ${badGrams ? 'text-red' : ''}`}
             value={gramsText}
@@ -115,7 +134,7 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
           />
           <span className="text-mid">g</span>
         </span>
-        <Button variant="outline" disabled={!name.trim() || badGrams} onClick={() => void add(name)}>
+        <Button variant="outline" disabled={!name.trim() || badGrams || badCount} onClick={() => void add(name)}>
           Add
         </Button>
       </div>

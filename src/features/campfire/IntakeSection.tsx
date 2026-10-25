@@ -1,5 +1,6 @@
 import type { DayLog, MealSlot, Settings } from '@/data/types';
 import { formatMinutes, intakeReport, mealTimeline, type IntakeRow } from '@/lib/intake/intake';
+import { untrackedOf } from '@/lib/prompt/dayLog';
 import { sumNutrition } from '@/lib/nutrition';
 import { Bar, Section, SectionHeader } from '@/ui/primitives';
 import { TextLink } from './parts';
@@ -65,6 +66,7 @@ export function IntakeSection({ log, meals, targets }: { log: DayLog | null; mea
   const hasTargets = !!targets && Object.values(targets).some((v) => typeof v === 'number');
   const kcal = report.rows.find((r) => r.key === 'kcal');
   const note = kcal?.value !== undefined ? (kcal.target ? `${Math.round(kcal.value).toLocaleString('en-IN')} of ${kcal.target.toLocaleString('en-IN')} kcal` : `${Math.round(kcal.value).toLocaleString('en-IN')} kcal`) : kcal?.target ? `target ${kcal.target.toLocaleString('en-IN')} kcal` : undefined;
+  const untracked = untrackedOf(log ?? { date: '' });
   const fn = log?.foodNotes;
   const gm = fn && (fn.good.length > 0 || fn.better.length > 0);
 
@@ -107,6 +109,19 @@ export function IntakeSection({ log, meals, targets }: { log: DayLog | null; mea
 
         <List title="Went well" lines={report.good} testId="intake-good" />
         <List title="Could be better" lines={report.better} testId="intake-better" />
+        {untracked.length ? (
+          <div className="flex flex-col gap-1" data-testid="intake-untracked">
+            <span className="text-mid">Not logged</span>
+            <p className="m-0">
+              {untracked.join(', ').replace(/^./, (c) => c.toUpperCase())}. Unknown, not zero: the summary and Claude leave {untracked.length === 1 ? 'it' : 'them'} out instead of counting a miss.
+            </p>
+          </div>
+        ) : null}
+        {hasTargets ? (
+          <span className="self-start">
+            <TextLink to="/vault/settings">Change targets</TextLink>
+          </span>
+        ) : null}
         {gm ? (
           <div className="flex flex-col gap-1 border-t border-faint pt-2" data-testid="intake-gm">
             <span className="text-mid">Game master says</span>

@@ -38,6 +38,34 @@ export function scaleNutrition(saved: Nutrition, grams: number | undefined): Nut
   return out;
 }
 
+/**
+ * A saved meal's numbers for a new portion of `grams` and/or `count` pieces. Grams win when both
+ * sides have them; otherwise a count scales a saved portion that has a count. A count against a
+ * saved portion of unknown size copies nothing (Claude estimates it), so 2 bananas never get the
+ * numbers of one.
+ */
+export function scalePortion(saved: Nutrition | undefined, savedCount: number | undefined, portion: { grams?: number; count?: number }): Nutrition | undefined {
+  const { grams, count } = portion;
+  const gramsOnly = grams !== undefined ? { grams } : undefined;
+  if (!saved) return gramsOnly;
+  if (grams !== undefined && saved.grams) return scaleNutrition(saved, grams);
+  if (count === undefined) return scaleNutrition(saved, grams);
+  if (!savedCount) return gramsOnly;
+  const f = count / savedCount;
+  const out: Nutrition = {};
+  for (const k of MACROS) {
+    const v = saved[k];
+    if (typeof v === 'number') out[k] = Math.round(v * f * 10) / 10;
+  }
+  if (grams !== undefined) out.grams = grams;
+  return out;
+}
+
+/** "2 × Banana", or the name alone without a count. */
+export function portionName(name: string, count: number | undefined): string {
+  return count !== undefined ? `${count} × ${name}` : name;
+}
+
 function int(n: number): string {
   return Math.round(n).toLocaleString('en-IN');
 }

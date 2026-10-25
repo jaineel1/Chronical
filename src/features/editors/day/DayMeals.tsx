@@ -57,7 +57,8 @@ function MealRow({ item, n }: { item: DayMeal; n: number }) {
           }}
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-3 gap-4">
+        <NumberField label={`Count of meal ${n}`} value={meal.count} read={readDecimal} min={0.1} hint="How many, like 2." onSave={(v) => mealRepo.setCount(meal.id, v)} />
         <NumberField label={`Grams of meal ${n}`} value={meal.nutrition?.grams} read={readDecimal} hint="Grams, like 250." onSave={(v) => setPortion({ grams: v })} />
         <NumberField label={`Kcal of meal ${n}`} value={meal.nutrition?.kcal} read={readDecimal} hint="Calories, like 540." onSave={(v) => setPortion({ kcal: v })} />
       </div>
@@ -71,6 +72,7 @@ function AddMeal({ date }: { date: string }) {
   const [slot, setSlot] = useState<MealSlot>('lunch');
   const [name, setName] = useState('');
   const [grams, setGrams] = useState('');
+  const [count, setCount] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   async function add(e: FormEvent) {
@@ -85,13 +87,19 @@ function AddMeal({ date }: { date: string }) {
       setError('Grams, like 250.');
       return;
     }
+    const c = readDecimal(count);
+    if (c === null || c === 0) {
+      setError('How many, like 2.');
+      return;
+    }
     setError(null);
     await run(async () => {
       const food = await foodRepo.ensure(clean);
-      await mealRepo.addFood(date, food, slot, g);
+      await mealRepo.addPortion(date, food, slot, { grams: g, count: c });
     });
     setName('');
     setGrams('');
+    setCount('');
   }
 
   return (
@@ -99,10 +107,14 @@ function AddMeal({ date }: { date: string }) {
       <ChoiceGroup label="Add a meal">
         <ChipChoice options={MEAL_SLOTS} value={slot} onChange={setSlot} />
       </ChoiceGroup>
-      <div className="grid grid-cols-[1fr_6rem] gap-4">
+      <div className="grid grid-cols-[1fr_5rem_6rem] gap-4">
         <label className="flex flex-col gap-1">
           <span className="text-mid">New meal name</span>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Dal, rice and curd" autoComplete="off" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-mid">Count</span>
+          <TextInput value={count} onChange={(e) => setCount(e.target.value)} inputMode="decimal" placeholder="2" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-mid">Grams, optional</span>

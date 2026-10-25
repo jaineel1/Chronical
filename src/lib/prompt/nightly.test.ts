@@ -129,6 +129,19 @@ describe('tonightBlock', () => {
     expect(block).toContain("Today's quests from the last letter, 1 of 2 done. Done: Easy 5 km. Not done: Message Mentor.");
   });
 
+  it('names what was not logged so it reads as unknown, not zero', () => {
+    expect(block).toContain('Not logged: water, steps, calories for 2 of 2 meals. These are unknown, not zero: do not count them as misses or guess them.');
+    const empty = tonightBlock({ ...TONIGHT, log: { date: '2026-10-18' }, meals: [] });
+    expect(empty).toContain('Not logged: weight, sleep, mood, screen time, water, steps, meals.');
+    const full = tonightBlock({ ...TONIGHT, log: { ...TONIGHT.log!, waterL: 3, steps: 9000 }, meals: [{ slot: 'lunch', name: 'Dal rice', nutrition: { kcal: 540 } }] });
+    expect(full).not.toContain('Not logged');
+  });
+
+  it('carries how many pieces a meal was', () => {
+    const md = tonightBlock({ ...TONIGHT, meals: [{ slot: 'snack', name: 'Banana', count: 2, nutrition: { grams: 240, kcal: 210 } }] });
+    expect(md).toContain('Meals: snack Banana (2 pieces; known: 240 g · 210 kcal)');
+  });
+
   it('explains each routine outcome', () => {
     expect(block).toContain('Routines. The app has already scored them: Body +3 · Skin 0 · Mind +1 · Work 0 · Dopamine -1.');
     expect(block).toContain('- done: Gym (Body/Strength, weight 3), streak 15');

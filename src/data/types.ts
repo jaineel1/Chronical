@@ -365,6 +365,8 @@ export interface Food extends Base {
   tags: string[];
   nutrition?: Nutrition;
   nutritionFrom?: NutritionSource;
+  /** How many pieces the usual portion is ("1 banana"), so a logged count can scale it. */
+  count?: number;
 }
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -378,6 +380,8 @@ export interface Meal extends Base {
   /** This portion. Copied from the saved meal when logged, filled in by Claude's ## MEALS otherwise. */
   nutrition?: Nutrition;
   nutritionFrom?: NutritionSource;
+  /** How many pieces, for "2 bananas". Grams, when known, stay in `nutrition.grams`. */
+  count?: number;
 }
 
 /* ------------------------------- progress photos ----------------------------- */

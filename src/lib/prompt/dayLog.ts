@@ -113,7 +113,7 @@ export interface TonightInput {
   routines: TonightRoutine[];
   /** What the app's routine scoring gives each pillar tonight. */
   routineScore: Partial<Record<Pillar, number>>;
-  meals: { slot: MealSlot; name: string; feltAfter?: number; nutrition?: Nutrition }[];
+  meals: { slot: MealSlot; name: string; feltAfter?: number; nutrition?: Nutrition; count?: number }[];
   /** Averages of the 7 days before tonight, for "Today at a glance". */
   week?: WeekAverages;
   questions: { text: string; answer?: string }[];
@@ -206,6 +206,29 @@ export function glanceBlock(t: TonightInput): string {
   return lines.length > 1 ? lines.join('\n') : `${lines[0]}\nNothing logged yet tonight.`;
 }
 
+/** What the day has no figure for, in plain words, so a reader treats it as unknown rather than zero. */
+export function untrackedOf(log: LoggedDay): string[] {
+  const out: string[] = [];
+  if (typeof log.weightKg !== 'number') out.push('weight');
+  if (typeof log.sleepHours !== 'number') out.push('sleep');
+  if (typeof log.mood !== 'number') out.push('mood');
+  if (typeof log.screenMin !== 'number') out.push('screen time');
+  if (typeof log.waterL !== 'number') out.push('water');
+  if (typeof log.steps !== 'number') out.push('steps');
+  return out;
+}
+
+/** `untrackedOf` plus the meals: none at all, or how many have no calories. */
+function untrackedWithMeals(log: LoggedDay, meals: { nutrition?: Nutrition }[]): string[] {
+  const out = untrackedOf(log);
+  if (!meals.length) out.push('meals');
+  else {
+    const missing = meals.length - sumNutrition(meals.map((m) => m.nutrition)).counted;
+    if (missing) out.push(`calories for ${missing} of ${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}`);
+  }
+  return out;
+}
+
 /** Everything logged tonight, in full. */
 export function tonightBlock(t: TonightInput): string {
   const log = t.log ?? { date: t.date };
@@ -237,6 +260,8 @@ export function tonightBlock(t: TonightInput): string {
     numbers.push(`screen ${formatScreen(log.screenMin)}${vs}`);
   }
   lines.push(numbers.length ? `Numbers: ${numbers.join(' · ')}` : 'Numbers: none logged tonight.');
+  const untracked = untrackedWithMeals(log, t.meals);
+  if (untracked.length) lines.push(`Not logged: ${untracked.join(', ')}. These are unknown, not zero: do not count them as misses or guess them.`);
   lines.push(
     `Urges resisted ${log.urgesResisted ?? 0} · scroll sessions ${log.scrollSessions ?? 0} · phone-free evening: ${log.phoneFreeEvening ? 'yes' : 'no'}`,
   );
@@ -249,7 +274,7 @@ export function tonightBlock(t: TonightInput): string {
       `Meals: ${t.meals
         .map((m) => {
           const known = formatNutrition(m.nutrition);
-          const notes = [m.feltAfter ? `felt ${m.feltAfter} of 5 after` : '', known ? `known: ${known}` : ''].filter(Boolean);
+          const notes = [m.count !== undefined ? `${n1(m.count)} ${m.count === 1 ? 'piece' : 'pieces'}` : '', m.feltAfter ? `felt ${m.feltAfter} of 5 after` : '', known ? `known: ${known}` : ''].filter(Boolean);
           return `${m.slot} ${m.name}${notes.length ? ` (${notes.join('; ')})` : ''}`;
         })
         .join(' · ')}`,

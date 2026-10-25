@@ -22,7 +22,7 @@ import {
 } from './types';
 import type { Food, Meal, MealSlot, Note, Nutrition, NutritionSource, Photo, PhotoAngle, StarredAffirmation, TimetableEntry } from './types';
 import { photoPath } from '@/lib/photos';
-import { matchEstimates, nutritionOf, scaleNutrition, type MealEstimate } from '@/lib/nutrition';
+import { matchEstimates, nutritionOf, scalePortion, type MealEstimate } from '@/lib/nutrition';
 
 /* ------------------------------------------------------------------ */
 /* Generic helpers                                                     */
@@ -533,10 +533,22 @@ export const mealRepo = {
   },
   /** Log a saved meal. Its usual numbers come along, scaled to `grams` when both are known. */
   async addFood(date: string, food: Food, slot: MealSlot, grams?: number): Promise<Meal> {
-    const nutrition = food.nutrition ? scaleNutrition(food.nutrition, grams) : grams !== undefined ? { grams } : undefined;
-    const row = stamp<Meal>({ date, foodId: food.id, slot, nutrition, nutritionFrom: food.nutrition ? food.nutritionFrom : undefined });
+    return mealRepo.addPortion(date, food, slot, { grams });
+  },
+  /** Log a saved meal as `count` pieces and/or `grams` ("2 bananas, 240 g"); see `scalePortion`. */
+  async addPortion(date: string, food: Food, slot: MealSlot, portion: { grams?: number; count?: number }): Promise<Meal> {
+    const nutrition = scalePortion(food.nutrition, food.count, portion);
+    const copied = !!food.nutrition && !!nutrition && Object.keys(nutrition).some((k) => k !== 'grams');
+    const row = stamp<Meal>({ date, foodId: food.id, slot, nutrition, nutritionFrom: copied ? food.nutritionFrom : undefined, count: portion.count });
     await db.meals.put(row);
     return row;
+  },
+  async setCount(id: string, count: number | undefined): Promise<void> {
+    await db.transaction('rw', db.meals, async () => {
+      const meal = await db.meals.get(id);
+      if (!meal) throw new Error(`No meal ${id}`);
+      await db.meals.put({ ...meal, count, updatedAt: nowIso() });
+    });
   },
   async setNutrition(id: string, nutrition: Nutrition | undefined, from: NutritionSource): Promise<void> {
     await db.transaction('rw', db.meals, async () => {
@@ -563,7 +575,7 @@ export const mealRepo = {
         const nutrition = nutritionOf(estimate);
         if (meal.nutritionFrom !== 'you') await db.meals.put({ ...meal, nutrition, nutritionFrom: 'claude', updatedAt: now });
         const food = foods.get(meal.foodId);
-        if (food && food.nutritionFrom !== 'you') await db.foods.put({ ...food, nutrition, nutritionFrom: 'claude', updatedAt: now });
+        if (food && food.nutritionFrom !== 'you') await db.foods.put({ ...food, nutrition, nutritionFrom: 'claude', count: meal.count, updatedAt: now });
       }
       return unmatched.map((u) => u.name);
     });

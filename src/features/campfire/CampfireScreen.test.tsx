@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { db } from '@/data/db';
 import { MemoryRouter } from 'react-router';
 import { ShellProvider } from '@/app/shellContext';
 import { dayLogRepo, profileRepo, resetAll } from '@/data/repo';
-import { nowIso, todayKey } from '@/lib/dates';
+import { addDays, nowIso, todayKey } from '@/lib/dates';
 import { CampfireScreen, countLogged } from './CampfireScreen';
 import { fireScale, progressLine } from './FireScene';
 import { inferSlot } from './MealsSection';
@@ -74,6 +74,36 @@ describe('CampfireScreen', () => {
     expect(prompt).toMatchObject({ kind: 'weekly', model: 'Sonnet', parsedOk: true });
     expect((await dayLogRepo.get(todayKey()))?.quests.map((q) => q.text)).toEqual(['Three runs']);
   });
+
+  it('fills in yesterday from ?day=yesterday, and hides the switch on the first night', async () => {
+    const view = renderAt('/campfire');
+    expect(await screen.findByTestId('copy-prompt', {}, { timeout: 4000 })).toHaveTextContent("Send tonight's log");
+    expect(screen.queryByRole('group', { name: 'Which night' })).not.toBeInTheDocument();
+    view.unmount();
+
+    const yesterday = addDays(todayKey(), -1);
+    await profileRepo.update({ startedAt: `${addDays(todayKey(), -3)}T12:00:00.000Z` });
+    await dayLogRepo.update(yesterday, { briefMd: 'Day 3. A letter.' });
+    renderAt('/campfire?day=yesterday');
+    expect(await screen.findByText("Yesterday's letter is in.", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Which night' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit the log' }));
+    expect(await screen.findByTestId('copy-prompt')).toHaveTextContent("Send yesterday's log");
+    expect(screen.getByRole('link', { name: 'Goals' })).toHaveAttribute('href', '/edit/goals');
+    expect(screen.queryByTestId('review-links')).not.toBeInTheDocument();
+  }, 15_000);
+
+  it('logs a meal with a count and grams', async () => {
+    renderAt('/campfire');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a meal' }, { timeout: 4000 }));
+    fireEvent.change(screen.getByLabelText('Meal'), { target: { value: 'Banana' } });
+    fireEvent.change(screen.getByLabelText('How many, optional'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Grams, optional'), { target: { value: '240' } });
+    fireEvent.click(within(screen.getByTestId('meal-adder')).getByRole('button', { name: 'Add' }));
+    expect(await screen.findByRole('button', { name: 'Remove Banana' })).toHaveTextContent('2 × Banana · 240 g');
+    const [meal] = await db.meals.toArray();
+    expect(meal).toMatchObject({ count: 2, nutrition: { grams: 240 } });
+  }, 10_000);
 
   it('keeps a reply without a letter as a draft and says why', async () => {
     renderAt('/campfire');

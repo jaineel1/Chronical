@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Page } from '@/app/Shell';
 import { useShellBar } from '@/app/shellContext';
@@ -11,7 +11,7 @@ import { planClose, summariseNightWarnings } from '@/lib/game/streaks';
 import { MODEL_LABEL } from '@/lib/prompt/shared';
 import { PromptHandoff } from '@/ui/PromptHandoff';
 import { ExtrasSection } from './ExtrasSection';
-import { Section, SectionHeader } from '@/ui/primitives';
+import { Chip, Section, SectionHeader } from '@/ui/primitives';
 import { FireScene } from './FireScene';
 import { IntakeSection } from './IntakeSection';
 import { LifeFeed } from './LifeFeed';
@@ -33,15 +33,43 @@ export function CampfireScreen() {
   const view = params.get('view');
   const review = view === 'weekly' || view === 'monthly' ? view : null;
   const rollover = profile?.settings.rolloverHour ?? DEFAULT_ROLLOVER_HOUR;
-  const date = todayKey(rollover, now);
+  const today = todayKey(rollover, now);
+  // ?day=yesterday fills in last night when it was missed. Not offered before the game's first night.
+  const hasYesterday = !!profile && dayNoFor(profile.startedAt, addDays(today, -1), rollover) >= 1;
+  const past = !review && hasYesterday && params.get('day') === 'yesterday';
+  const date = past ? addDays(today, -1) : today;
   const night = profile ? dayNoFor(profile.startedAt, date, rollover) : undefined;
   const title = review === 'weekly' ? 'Weekly review' : review === 'monthly' ? 'Monthly digest' : 'Campfire';
-  useShellBar(title, night !== undefined ? `Night ${night}, ${clockTime(now)}` : undefined);
+  useShellBar(title, night !== undefined ? (past ? `Night ${night}, yesterday` : `Night ${night}, ${clockTime(now)}`) : undefined);
 
   if (!profile || night === undefined) return <Page>{null}</Page>;
   // Keyed so a new night (4 AM rollover) or a different review starts with fresh state.
-  if (review) return <ReviewPanel key={`${review}-${date}`} kind={review} date={date} onBack={() => setParams({})} />;
-  return <NightLog key={date} date={date} night={night} profile={profile} onReview={(kind) => setParams({ view: kind })} />;
+  if (review) return <ReviewPanel key={`${review}-${today}`} kind={review} date={today} onBack={() => setParams({})} />;
+  return (
+    <NightLog
+      key={date}
+      date={date}
+      night={night}
+      past={past}
+      profile={profile}
+      dayPicker={hasYesterday ? <DayPicker past={past} onPick={(p) => setParams(p ? { day: 'yesterday' } : {})} /> : null}
+      onReview={(kind) => setParams({ view: kind })}
+    />
+  );
+}
+
+/** Tonight or yesterday: the one switch for logging a missed night. */
+function DayPicker({ past, onPick }: { past: boolean; onPick: (past: boolean) => void }) {
+  return (
+    <div role="group" aria-label="Which night" className="flex gap-1.5 px-2.5 pb-1">
+      <Chip active={!past} onClick={() => onPick(false)}>
+        Tonight
+      </Chip>
+      <Chip active={past} onClick={() => onPick(true)}>
+        Yesterday
+      </Chip>
+    </div>
+  );
 }
 
 /** Items the fire counts: each scheduled routine, the four numbers, a meal, the felt line, the lesson. */
@@ -59,7 +87,22 @@ export function countLogged(scheduled: RoutineWithLog[], log: DayLog | null, mea
   return { logged: items.filter(Boolean).length, total: items.length };
 }
 
-function NightLog({ date, night, profile, onReview }: { date: string; night: number; profile: Profile; onReview: (kind: 'weekly' | 'monthly') => void }) {
+function NightLog({
+  date,
+  night,
+  past,
+  profile,
+  dayPicker,
+  onReview,
+}: {
+  date: string;
+  night: number;
+  /** The night is yesterday's, filled in late. */
+  past: boolean;
+  profile: Profile;
+  dayPicker: ReactNode;
+  onReview: (kind: 'weekly' | 'monthly') => void;
+}) {
   const log = useDayLog(date);
   const yesterday = useDayLog(addDays(date, -1));
   const routines = useRoutinesForDate(date);
@@ -98,8 +141,9 @@ function NightLog({ date, night, profile, onReview }: { date: string; night: num
   return (
     <Page wide>
       <div className="flex flex-col gap-2 lg:max-w-[760px]">
+      {dayPicker}
       <FireScene logged={logged} total={total} />
-      {log?.briefMd ? <LetterIn editing={editing} summary={log.summaryMd} rantReply={editing ? undefined : log.rantReplyMd} onEdit={() => setEditing(true)} /> : null}
+      {log?.briefMd ? <LetterIn past={past} editing={editing} summary={log.summaryMd} rantReply={editing ? undefined : log.rantReplyMd} onEdit={() => setEditing(true)} /> : null}
       </div>
       {editing ? (
         <>
@@ -131,7 +175,7 @@ function NightLog({ date, night, profile, onReview }: { date: string; night: num
             <PromptHandoff
               promptMd={promptMd}
               model={ctx.model}
-              copyLabel="Send tonight's log"
+              copyLabel={past ? "Send yesterday's log" : "Send tonight's log"}
               onCopied={async () => {
                 setSendError(undefined);
                 try {
@@ -150,17 +194,18 @@ function NightLog({ date, night, profile, onReview }: { date: string; night: num
           </div>
         </>
       ) : null}
-      <div className="lg:max-w-[760px]">
-        <ReviewLinks date={date} onReview={onReview} />
+      <div className="flex flex-col gap-2.5 lg:max-w-[760px]">
+        {!past ? <ReviewLinks date={date} onReview={onReview} /> : null}
+        <EditLinks />
       </div>
     </Page>
   );
 }
 
-function LetterIn({ editing, summary, rantReply, onEdit }: { editing: boolean; summary?: string; rantReply?: string; onEdit: () => void }) {
+function LetterIn({ past, editing, summary, rantReply, onEdit }: { past: boolean; editing: boolean; summary?: string; rantReply?: string; onEdit: () => void }) {
   return (
     <div className="flex flex-col gap-1 px-2.5 pb-1" data-testid="letter-in">
-      <span>Tonight's letter is in.</span>
+      <span>{past ? "Yesterday's letter is in." : "Tonight's letter is in."}</span>
       {rantReply ? (
         <p className="m-0 text-mid">
           <span className="text-ink">On your rant: </span>
@@ -205,6 +250,9 @@ function LessonField({ date, log, books }: { date: string; log: DayLog | null; b
           </>
         ) : null}
       </div>
+      <span className="self-start">
+        <TextLink to="/edit/books">{books.length ? 'Change books' : 'Add the book you are reading'}</TextLink>
+      </span>
       <LineInput
         id="lesson-line"
         value={log?.lessonApplied ?? ''}
@@ -242,6 +290,18 @@ function Questions({ date, night, log }: { date: string; night: number; log: Day
         ))}
       </Section>
     </>
+  );
+}
+
+/** Where to change what the night is measured against. */
+function EditLinks() {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-faint px-2.5 pt-2.5" data-testid="edit-links">
+      <span className="text-mid">Change</span>
+      <TextLink to="/edit/goals">Goals</TextLink>
+      <TextLink to="/edit/books">Books</TextLink>
+      <TextLink to="/vault/settings">Targets</TextLink>
+    </div>
   );
 }
 

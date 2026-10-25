@@ -33,7 +33,7 @@ import { planClose, streakFromLogs } from '@/lib/game/streaks';
 import { isPeriodQuest, isPeriodWarning } from '@/lib/parse/weekly';
 import { compressDayLog, shortRoutineName, tonightBlock, type PromptNote, type TomorrowInput, type TonightInput, type TonightRoutine, type WeekAverages } from '@/lib/prompt/dayLog';
 import { ownThings, planLinks, withLinks } from '@/lib/web/link';
-import { sumNutrition } from '@/lib/nutrition';
+import { portionName, sumNutrition } from '@/lib/nutrition';
 import { photoProgressLine } from '@/lib/photos';
 import { DEEP_DAYS } from '@/lib/prompt/deep';
 import type { NightlyInput, PromptGoal } from '@/lib/prompt/nightly';
@@ -146,10 +146,10 @@ function dayNo(world: World, date: string): number {
   return dayNoFor(world.startedAt, date, world.rollover);
 }
 
-function mealsOn(world: World, date: string): { slot: MealSlot; name: string; feltAfter?: number; nutrition?: Nutrition }[] {
+function mealsOn(world: World, date: string): { slot: MealSlot; name: string; feltAfter?: number; nutrition?: Nutrition; count?: number }[] {
   return [...(world.meals.get(date) ?? [])]
     .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot] || a.createdAt.localeCompare(b.createdAt))
-    .map((m) => ({ slot: m.slot, name: world.foods.get(m.foodId)?.name ?? 'something', feltAfter: m.feltAfter, nutrition: m.nutrition }));
+    .map((m) => ({ slot: m.slot, name: world.foods.get(m.foodId)?.name ?? 'something', feltAfter: m.feltAfter, nutrition: m.nutrition, count: m.count }));
 }
 
 function mean(values: (number | undefined)[]): number | undefined {
@@ -201,7 +201,7 @@ function compressedLine(world: World, date: string): string | undefined {
     world.dayLogs.get(date) ?? { date },
     done,
     skipped,
-    meals.map((m) => m.name),
+    meals.map((m) => portionName(m.name, m.count)),
     { dayNo: n, intake: counted ? total : undefined },
   );
 }
