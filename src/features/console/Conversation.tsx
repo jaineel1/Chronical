@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { applyHealthLine } from '@/features/health/apply';
+import { healthFiledText } from '@/features/health/filedText';
 import type { SampleEffort } from '@/lib/claude/host';
 import { KeptChip } from './bits';
 
@@ -146,6 +148,8 @@ export function PendingTile({ session: s, inset = false }: { session: VoiceSessi
   const [working, setWorking] = useState(false);
   if (!s.pending.length) return null;
   const run = async (fn: () => Promise<void> | void) => {
+    // Inside the press (iOS): the device's voice stays unlocked for what Claude says next.
+    s.voice.unlock();
     setWorking(true);
     try {
       await fn();
@@ -525,6 +529,7 @@ export function Conversation({
   const photoCount = s.looking ? Math.max(1, s.turns[s.turns.map((t) => t.who).lastIndexOf('you')]?.photos?.length ?? 1) : 0;
   const status = s.looking && !s.writing && s.mood === 'thinking' ? (photoCount > 1 ? 'Looking at the photos' : 'Looking at the photo') : statusOf(s, elapsed);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [healthNote, setHealthNote] = useState('');
   const [dragging, setDragging] = useState(false);
   /** A hands-free conversation or "Hey Claude" is on: the microphone stays open between turns. */
   const conversing = v.mode === 'chat' || v.mode === 'wake';
@@ -558,8 +563,23 @@ export function Conversation({
     kt.refocus();
     setIdeas(false);
     stick.current = true;
-    if (photos.length) s.ask(line, { images: photos.map((p) => p.blob), photoIds: photos.map((p) => p.id) });
-    else s.ask(line);
+    if (photos.length) {
+      s.ask(line, { images: photos.map((p) => p.blob), photoIds: photos.map((p) => p.id) });
+      return;
+    }
+    if (!/^health\b/i.test(line)) {
+      setHealthNote('');
+      s.ask(line);
+      return;
+    }
+    // A line from the Health shortcut is filed as numbers here; anything else goes to Claude.
+    void applyHealthLine(line, { today: s.date }).then(
+      (r) => {
+        if (!r) return s.ask(line);
+        setHealthNote(healthFiledText(r.kept, r.refused));
+      },
+      () => s.ask(line),
+    );
   }
 
   const images = (list: FileList | readonly File[] | null | undefined): File[] => Array.from(list ?? []).filter((f) => looksLikeImage(f));
@@ -630,6 +650,8 @@ export function Conversation({
   }, [s.draft, text]);
 
   const ask = (line: string) => {
+    // A starter chip is a press: the device's voice is unlocked inside it, for the answer.
+    v.unlock();
     setIdeas(false);
     stick.current = true;
     s.ask(line);
@@ -914,7 +936,10 @@ export function Conversation({
                   {i === lastGm && s.answerPace && s.thinkDeeper && !t.cut ? (
                     <button
                       type="button"
-                      onClick={() => s.thinkDeeper!()}
+                      onClick={() => {
+                        v.unlock();
+                        s.thinkDeeper!();
+                      }}
                       className="min-h-11 cursor-pointer self-start border-0 bg-transparent p-0 text-[13px] text-ash underline underline-offset-4 hover:text-chalk"
                       data-testid="think-deeper"
                     >
@@ -955,6 +980,11 @@ export function Conversation({
       </div>
 
       {/* The composer: never locks. While an answer is written it offers Stop, and a new line cuts in. */}
+      {healthNote ? (
+        <p className="shrink-0 px-4 pb-1 text-[13px] text-ash" role="status" data-testid="health-filed">
+          {healthNote}
+        </p>
+      ) : null}
       <form
         onSubmit={send}
         className={`flex shrink-0 flex-col gap-2 border-t border-line px-4 pt-3 ${layout === 'sheet' ? 'pb-[calc(env(safe-area-inset-bottom)+12px)]' : 'pb-4'}`}
@@ -969,7 +999,20 @@ export function Conversation({
             {s.notice}
           </p>
         ) : null}
-        {v.note ? <p className="m-0 text-[13px] text-ash">{v.note}</p> : null}
+        {v.note ? (
+          <p className="m-0 text-[13px] text-ash" role="status" data-testid="voice-note">
+            {v.note}
+          </p>
+        ) : kt.available && !kt.on && layout === 'sheet' && !empty ? (
+          <p className="m-0 text-[13px] text-ash" data-testid="keyboard-talk-hint">
+            Tap the mic to talk.
+          </p>
+        ) : null}
+        {v.voiceNote ? (
+          <p className="m-0 text-[13px] text-ash" role="status" data-testid="voice-none">
+            {v.voiceNote}
+          </p>
+        ) : null}
         {busy ? (
           <p className="m-0 flex items-center gap-2 text-[13px] text-ash" data-testid="cut-hint">
             <Dots />
@@ -1038,7 +1081,7 @@ export function Conversation({
             {...kt.field}
             onKeyDown={onKey}
             onPaste={onPaste}
-            className="min-h-12 flex-1 resize-none rounded-[24px] border-0 bg-slate-2 px-4 py-3 text-[15px] leading-[1.4] text-chalk outline-none focus-visible:outline-2 focus-visible:outline-ember"
+            className="min-h-12 flex-1 resize-none rounded-[24px] border-0 bg-slate-2 px-4 py-3 text-[16px] leading-[1.4] text-chalk lg:text-[15px] outline-none focus-visible:outline-2 focus-visible:outline-ember"
             data-testid="voice-text"
           />
           {v.canListen ? (

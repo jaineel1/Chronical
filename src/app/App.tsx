@@ -30,6 +30,7 @@ const MoreScreen = lazy(() => import('@/features/more/MoreScreen').then((m) => (
 const ReadScreen = lazy(() => import('@/features/more/ReadScreen').then((m) => ({ default: m.ReadScreen })));
 const SiriScreen = lazy(() => import('@/features/more/SiriScreen').then((m) => ({ default: m.SiriScreen })));
 const SpeedScreen = lazy(() => import('@/features/more/SpeedScreen').then((m) => ({ default: m.SpeedScreen })));
+const VoiceCheckScreen = lazy(() => import('@/features/more/VoiceCheckScreen').then((m) => ({ default: m.VoiceCheckScreen })));
 const GoalsScreen = lazy(() => import('@/features/goals/GoalsScreen').then((m) => ({ default: m.GoalsScreen })));
 const FeelingsScreen = lazy(() => import('@/features/feelings/FeelingsScreen').then((m) => ({ default: m.FeelingsScreen })));
 const FoodScreen = lazy(() => import('@/features/food/FoodScreen').then((m) => ({ default: m.FoodScreen })));
@@ -41,6 +42,7 @@ const VoiceSessionProvider = lazy(() => import('@/features/console/session').the
 const ConsoleScreen = lazy(() => import('@/features/console/ConsoleScreen').then((m) => ({ default: m.ConsoleScreen })));
 const TalkScreen = lazy(() => import('@/features/talk/TalkScreen').then((m) => ({ default: m.TalkScreen })));
 const SyncScreen = lazy(() => import('@/features/vault/SyncScreen').then((m) => ({ default: m.SyncScreen })));
+const HealthScreen = lazy(() => import('@/features/health/HealthScreen').then((m) => ({ default: m.HealthScreen })));
 const MoneyScreen = lazy(() => import('@/features/money/MoneyScreen').then((m) => ({ default: m.MoneyScreen })));
 const TodosScreen = lazy(() => import('@/features/todos/TodosScreen').then((m) => ({ default: m.TodosScreen })));
 const StudyScreen = lazy(() => import('@/features/study/StudyScreen').then((m) => ({ default: m.StudyScreen })));
@@ -104,7 +106,9 @@ export function App() {
                 <Route path="read" element={<ReadScreen />} />
                 <Route path="more" element={<MoreScreen />} />
                 <Route path="siri" element={<SiriScreen />} />
+                <Route path="health" element={<HealthScreen />} />
                 <Route path="speed" element={<SpeedScreen />} />
+                <Route path="voicecheck" element={<VoiceCheckScreen />} />
                 <Route path="goals/*" element={<GoalsScreen />} />
                 <Route path="food/*" element={<FoodScreen />} />
                 <Route path="feelings/*" element={<FeelingsScreen />} />

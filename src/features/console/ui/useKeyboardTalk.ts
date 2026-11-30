@@ -93,9 +93,14 @@ export function useKeyboardTalk({
     available,
     on,
     start() {
-      // Inside the tap: the device voice may speak later, and the keyboard comes up.
+      // Inside the tap, nothing awaited: iOS raises the keyboard only for a focus made in the tap itself.
+      const el = field.current;
+      if (el) {
+        el.readOnly = false;
+        el.focus({ preventScroll: true });
+      }
       v.unlock();
-      field.current?.focus();
+      v.clearNote?.();
       talk.start();
     },
     stop: () => talk.stop(),

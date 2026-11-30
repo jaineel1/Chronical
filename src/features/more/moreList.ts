@@ -24,6 +24,7 @@ export function moreGroups(hosted: boolean): MoreGroup[] {
   ];
   if (hosted) day.push({ label: 'Promises and quests', what: "What you said you would do, and the letter's quests", to: '/', state: { open: 'quests' } });
   if (hosted) day.push({ label: 'Talk from anywhere', what: 'Send a line with "Hey Siri, Chronicle"', to: '/siri' });
+  day.push({ label: 'Apple Health', what: 'Steps, sleep and weight from your iPhone, once a day', to: '/health' });
   if (hosted) day.push({ label: 'Google Calendar', what: 'Send your schedule to your calendar, with phone alerts', to: '/calendar' });
   day.push({ label: 'Money', what: 'What went out and came in, by day and category', to: '/money' });
 
@@ -51,6 +52,7 @@ export function moreGroups(hosted: boolean): MoreGroup[] {
     { label: 'Progress photos', what: 'Your photos by day, side by side', to: '/progress' },
   ];
   if (hosted) data.push({ label: 'Speed check', what: 'How fast Claude answers here, at each speed', to: '/speed' });
+  if (hosted) data.push({ label: 'Voice check', what: 'Whether the mic and the voice work in this view', to: '/voicecheck' });
 
   return [
     { title: 'The day', items: day },

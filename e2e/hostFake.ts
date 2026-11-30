@@ -389,3 +389,93 @@ export async function withCalendar(context: BrowserContext, cal: FakeCalendarHos
   await context.exposeFunction('__calOp', (kind: string, tool: string, input: Record<string, unknown> | null) => cal.op(kind, tool, input));
   await context.addInitScript(installCalendar);
 }
+
+/* ------------------------------ Voice faults ------------------------------ */
+
+/**
+ * How the host's microphone and voice misbehave in a context (the Claude iPhone app was seen to offer
+ * them and do nothing). `dictation: 'dead'`: offered, `start()` resolves, nothing ever comes.
+ * `tts: 'rejects'`: offered, every `speak()` rejects. `synth`: install a fake `speechSynthesis` that
+ * speaks at once and records each utterance with sound in `window.__synth.said`.
+ */
+export interface VoiceFaults {
+  dictation?: 'dead';
+  tts?: 'rejects';
+  synth?: boolean;
+}
+
+declare global {
+  interface Window {
+    __synth?: { said: string[]; silent: number };
+    __dictationStarts?: number;
+  }
+}
+
+function installVoiceFaults(faults: VoiceFaults) {
+  if (faults.synth) {
+    const h = { said: [] as string[], silent: 0 };
+    window.__synth = h;
+    type U = { text: string; volume: number; onstart?: (e: unknown) => void; onend?: (e: unknown) => void; onerror?: (e: unknown) => void };
+    const queue: U[] = [];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = () => {
+      const u = queue[0];
+      if (!u) return;
+      if (u.volume > 0 && u.text) h.said.push(u.text);
+      else h.silent++;
+      u.onstart?.({});
+      timer = setTimeout(() => {
+        queue.shift();
+        u.onend?.({});
+        next();
+      }, 100);
+    };
+    class FakeUtterance {
+      volume = 1;
+      rate = 1;
+      voice: unknown = null;
+      constructor(public text: string) {}
+    }
+    const synth = {
+      speak: (u: U) => {
+        queue.push(u);
+        if (queue.length === 1) setTimeout(next, 0);
+      },
+      cancel: () => {
+        clearTimeout(timer);
+        queue.splice(0).forEach((u) => u.onerror?.({ error: 'interrupted' }));
+      },
+      getVoices: () => [{ name: 'Fake Samantha', lang: 'en-US', voiceURI: 'fake-sam', default: true }],
+      addEventListener: () => undefined,
+      resume: () => undefined,
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true });
+  }
+  const host = (window as unknown as { claude?: { use: (name: string) => Promise<unknown> } }).claude;
+  if (!host) return;
+  const use = host.use;
+  const dictation = {
+    start: async () => {
+      window.__dictationStarts = (window.__dictationStarts ?? 0) + 1;
+    },
+    stop: async () => undefined,
+    onPartial: () => undefined,
+    onFinal: () => undefined,
+    onState: () => undefined,
+  };
+  const tts = {
+    speak: async () => {
+      throw Object.assign(new Error('Speech is not available here.'), { code: 'unavailable' });
+    },
+    stop: () => undefined,
+    onState: () => undefined,
+  };
+  host.use = async (name: string) =>
+    name === 'dictation' && faults.dictation === 'dead' ? dictation : name === 'tts' && faults.tts === 'rejects' ? tts : use(name);
+}
+
+/** Give a context made by `hostContext` a microphone and a voice that misbehave as `faults` says. */
+export async function withVoiceFaults(context: BrowserContext, faults: VoiceFaults): Promise<void> {
+  await context.addInitScript(installVoiceFaults, faults);
+}

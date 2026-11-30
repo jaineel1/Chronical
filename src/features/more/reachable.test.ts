@@ -16,6 +16,7 @@ const ROUTE_FILES: { file: string; base: string }[] = [
 
 /** Screens of the claude.ai build only: elsewhere they send the player on to More. */
 const HOSTED_ONLY = new Set(['/siri', '/calendar', '/speed']);
+HOSTED_ONLY.add('/voicecheck');
 
 /** Two paths for one screen: `/sync` is the Vault's sync, outside the onboarding guard. */
 const SAME_SCREEN: Record<string, string> = { '/vault/sync': '/sync' };

@@ -35,6 +35,16 @@ export interface Synth {
   cancel(): void;
   getVoices(): SynthVoice[];
   addEventListener?(type: 'voiceschanged', fn: () => void): void;
+  /** Older WebKit has only the property. */
+  onvoiceschanged?: (() => void) | null;
+  /** iOS pauses the queue while the page is hidden; this picks it up again. */
+  resume?(): void;
+}
+
+/** The parts of `document` used here: a hidden page pauses the queue on iOS. */
+export interface SynthDoc {
+  visibilityState: string;
+  addEventListener(type: 'visibilitychange', fn: () => void): void;
 }
 
 export interface DeviceVoiceOption {
@@ -82,6 +92,26 @@ export function pickDefaultVoice(voices: readonly SynthVoice[]): SynthVoice | un
   );
 }
 
+/** A piece longer than this is cut at a comma or a space: iOS cuts an utterance off after about 15 seconds. */
+export const MAX_UTTERANCE_CHARS = 180;
+
+/** Cut one long sentence into pieces of at most `max` characters, at a comma or semicolon when there is one, else a space. */
+export function chunksOf(sentence: string, max = MAX_UTTERANCE_CHARS): string[] {
+  const out: string[] = [];
+  let rest = sentence.trim();
+  while (rest.length > max) {
+    const head = rest.slice(0, max + 1);
+    let cut = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '));
+    if (cut < max / 3) cut = head.lastIndexOf(' ');
+    else cut += 1;
+    if (cut < max / 3) cut = max;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
 /** One utterance per sentence: short ones start sooner and do not hit the browsers' long-utterance bugs. */
 export function sentencesOf(text: string): string[] {
   return text
@@ -103,7 +133,17 @@ function safeStore(): Store | undefined {
   }
 }
 
-export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) => SynthUtterance; store?: Store }): BrowserVoice {
+export interface BrowserVoiceDeps {
+  synth: Synth;
+  utter: (text: string) => SynthUtterance;
+  store?: Store;
+  /** The page: while it is hidden a silent queue is not a broken voice, and on return the queue is resumed. */
+  doc?: SynthDoc;
+  /** Leave a tick between a cancel and the next speak (iOS drops a speak that follows a cancel at once). */
+  tickAfterCancel?: boolean;
+}
+
+export function createBrowserVoice(deps: BrowserVoiceDeps): BrowserVoice {
   const { synth, utter } = deps;
   const store = deps.store ?? safeStore();
   const subs = new Set<() => void>();
@@ -123,6 +163,15 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
   let startedInBatch = false;
   let startTimer: ReturnType<typeof setTimeout> | undefined;
   let unlocked = false;
+  /** When the last silent unlock went out, and whether it is still out. */
+  let unlockAt = -Infinity;
+  let unlockOut = false;
+  /** Utterances in flight, held so the browser does not drop them (and their events) early. */
+  const live = new Set<SynthUtterance>();
+  /** A cancel happened in this tick: speaks wait for the next one. */
+  let justCancelled = false;
+  let deferred: SynthUtterance[] = [];
+  const hidden = () => deps.doc?.visibilityState === 'hidden';
 
   const offered = (): SynthVoice[] => {
     const en = all.filter((v) => /^en\b|^en[-_]/i.test(v.lang));
@@ -149,7 +198,25 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
     emit();
   };
   loadVoices();
-  synth.addEventListener?.('voiceschanged', loadVoices);
+  // Empty until this fires on iOS and Chrome: meanwhile utterances go out with no voice set (the default).
+  if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', loadVoices);
+  else if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices;
+  deps.doc?.addEventListener('visibilitychange', () => {
+    if (deps.doc?.visibilityState !== 'visible' || pending === 0) return;
+    try {
+      synth.resume?.();
+    } catch {
+      /* the next answer starts a fresh queue */
+    }
+  });
+
+  const hold = (u: SynthUtterance) => live.add(u);
+  const release = (u: SynthUtterance) => live.delete(u);
+  const send = (u: SynthUtterance) => {
+    hold(u);
+    if (justCancelled) deferred.push(u);
+    else synth.speak(u);
+  };
 
   const clearStart = () => {
     if (startTimer !== undefined) clearTimeout(startTimer);
@@ -173,9 +240,28 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
     pending = 0;
     clearStart();
     startedInBatch = false;
+    deferred = [];
+    live.clear();
     try {
       // Only when something of ours is queued: a cancel would also kill the silent unlock utterance.
-      if (busy) synth.cancel();
+      if (busy) {
+        synth.cancel();
+        if (deps.tickAfterCancel) {
+          justCancelled = true;
+          setTimeout(() => {
+            justCancelled = false;
+            const out = deferred;
+            deferred = [];
+            for (const u of out) {
+              try {
+                synth.speak(u);
+              } catch {
+                failed();
+              }
+            }
+          }, 0);
+        }
+      }
     } catch {
       /* nothing to stop */
     }
@@ -199,8 +285,32 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
       return () => void subs.delete(fn);
     },
     unlock() {
-      if (unlocked) return;
+      if (unlocked) {
+        // Every later press: one more empty utterance, so iOS keeps the voice unlocked. Not while ours speak.
+        const now = Date.now();
+        if (pending > 0 || speaking || unlockOut || now - unlockAt < 50) return;
+        unlockAt = now;
+        try {
+          const u = utter('');
+          u.volume = 0;
+          unlockOut = true;
+          const off = () => {
+            unlockOut = false;
+            release(u);
+          };
+          u.onend = off;
+          u.onerror = off;
+          hold(u);
+          synth.speak(u);
+          // An empty utterance may fire nothing at all: do not wait on it for ever.
+          setTimeout(off, START_MS);
+        } catch {
+          unlockOut = false;
+        }
+        return;
+      }
       unlocked = true;
+      unlockAt = Date.now();
       try {
         const u = utter('Ready');
         u.volume = 0;
@@ -214,9 +324,12 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
           }
         };
         u.onerror = (e) => {
+          release(u);
           if (e?.error === 'interrupted' || e?.error === 'canceled') interrupted = true;
           else if (!started) failed();
         };
+        u.onend = () => release(u);
+        hold(u);
         synth.speak(u);
         // Cut off by a cancel before it could start says nothing either way: the first real answer decides.
         setTimeout(() => {
@@ -228,20 +341,27 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
     },
     speak(text, opts = {}) {
       const rate = typeof opts.rate === 'number' && Number.isFinite(opts.rate) ? Math.min(1.5, Math.max(0.7, opts.rate)) : 1;
-      const parts = sentencesOf(text);
+      const parts = sentencesOf(text).flatMap((p) => chunksOf(p));
       if (!parts.length) return;
       const mine = gen;
       const voice = chosen() ?? null;
       if (pending === 0) {
         startedInBatch = false;
         clearStart();
-        startTimer = setTimeout(() => {
-          startTimer = undefined;
-          if (gen !== mine || startedInBatch) return;
-          // Queued and silent: this device's voice does not work here. Drop the queue; the answer is on screen.
-          failed();
-          cancel();
-        }, START_MS);
+        const arm = (): ReturnType<typeof setTimeout> =>
+          setTimeout(() => {
+            startTimer = undefined;
+            if (gen !== mine || startedInBatch) return;
+            // A hidden page holds the queue: that says nothing about the voice. Look again later.
+            if (hidden()) {
+              startTimer = arm();
+              return;
+            }
+            // Queued and silent: this device's voice does not work here. Drop the queue; the answer is on screen.
+            failed();
+            cancel();
+          }, START_MS);
+        startTimer = arm();
       }
       for (const part of parts) {
         let u: SynthUtterance;
@@ -266,11 +386,13 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
           if (changed) emit();
         };
         u.onend = () => {
+          release(u);
           if (gen !== mine) return;
           pending--;
           settle();
         };
         u.onerror = (e) => {
+          release(u);
           if (gen !== mine) return;
           pending--;
           if (!started && e?.error !== 'interrupted' && e?.error !== 'canceled') failed();
@@ -278,8 +400,9 @@ export function createBrowserVoice(deps: { synth: Synth; utter: (text: string) =
         };
         pending++;
         try {
-          synth.speak(u);
+          send(u);
         } catch {
+          release(u);
           pending--;
           failed();
           settle();
@@ -389,7 +512,12 @@ export function getBrowserVoice(): BrowserVoice | null {
   const Utterance = w?.SpeechSynthesisUtterance;
   voice =
     synth && Utterance
-      ? createBrowserVoice({ synth: synth as unknown as Synth, utter: (text) => new Utterance(text) as unknown as SynthUtterance })
+      ? createBrowserVoice({
+          synth: synth as unknown as Synth,
+          utter: (text) => new Utterance(text) as unknown as SynthUtterance,
+          doc: typeof document === 'undefined' ? undefined : document,
+          tickAfterCancel: true,
+        })
       : null;
   getCues();
   armGesture();

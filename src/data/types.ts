@@ -336,6 +336,12 @@ export interface DayLog extends Base {
   plan?: PlanBlock[];
   /** Review cards graded that day, by grade (one small object per day). Recall = (hard + good + easy) / all. */
   cardsReviewed?: { again: number; hard: number; good: number; easy: number };
+  /**
+   * The numbers an Apple Health line wrote on this day (`src/features/health/apply.ts`), by field. A field
+   * whose value still equals this came from Health and a later line may replace it; one that differs is his
+   * own and is never written over. Absent on days Health never touched.
+   */
+  fromHealth?: { steps?: number; sleepHours?: number; weightKg?: number; workoutMin?: number };
 }
 
 /** One block of a day Claude planned (or the player edited). Times are 'HH:MM', 24-hour. */

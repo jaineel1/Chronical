@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { START_MS, createBrowserVoice, pickDefaultVoice, sentencesOf, type Synth, type SynthUtterance, type SynthVoice } from './browserVoice';
+import { MAX_UTTERANCE_CHARS, START_MS, chunksOf, createBrowserVoice, pickDefaultVoice, sentencesOf, type Synth, type SynthUtterance, type SynthVoice } from './browserVoice';
 
 /** A speechSynthesis that the test drives: utterances wait in `queue` until the test starts or ends them. */
 function fakeSynth(voices: SynthVoice[] = []) {
@@ -131,5 +131,75 @@ describe('browser voice, unlock and cancel', () => {
     vi.advanceTimersByTime(START_MS + 10);
     expect(v.state().works).toBeNull();
     vi.useRealTimers();
+  });
+});
+
+describe('browser voice, iOS quirks', () => {
+  it('every later press sends one more silent utterance, but not while it speaks', () => {
+    const f = fakeSynth();
+    const v = createBrowserVoice({ synth: f.synth, utter: f.utter, store: store() });
+    v.unlock();
+    f.start();
+    f.end();
+    vi.advanceTimersByTime(100);
+    v.unlock();
+    expect(f.said).toEqual(['Ready', '']);
+    expect(f.queue.at(-1)!.volume).toBe(0);
+    f.end();
+    vi.advanceTimersByTime(100);
+    v.speak('Hello there.');
+    f.start();
+    v.unlock();
+    expect(f.said).toEqual(['Ready', '', 'Hello there.']);
+  });
+
+  it('speaks with no voice set while the list is empty, and picks one when voiceschanged comes (property fallback)', () => {
+    let voices: SynthVoice[] = [];
+    const f = fakeSynth();
+    const synth: Synth = { speak: f.synth.speak, cancel: f.synth.cancel, getVoices: () => voices, onvoiceschanged: null };
+    const v = createBrowserVoice({ synth, utter: f.utter, store: store() });
+    v.speak('One.');
+    expect(f.queue[0]!.voice).toBeNull();
+    voices = [{ name: 'Samantha', lang: 'en-US', voiceURI: 'sam' }];
+    synth.onvoiceschanged?.();
+    expect(v.state().voiceId).toBe('sam');
+  });
+
+  it('leaves a tick between a cancel and the next speak', () => {
+    const f = fakeSynth();
+    const v = createBrowserVoice({ synth: f.synth, utter: f.utter, store: store(), tickAfterCancel: true });
+    v.speak('One.');
+    v.cancel();
+    v.speak('Two.');
+    expect(f.said).toEqual(['One.']);
+    vi.advanceTimersByTime(0);
+    expect(f.said).toEqual(['One.', 'Two.']);
+  });
+
+  it('cuts a very long sentence into pieces', () => {
+    const f = fakeSynth();
+    const v = createBrowserVoice({ synth: f.synth, utter: f.utter, store: store() });
+    const long = `${'word '.repeat(30).trim()}, ${'more '.repeat(30).trim()}.`;
+    v.speak(long);
+    expect(f.said.length).toBeGreaterThan(1);
+    expect(f.said.every((p) => p.length <= MAX_UTTERANCE_CHARS)).toBe(true);
+    expect(chunksOf('short one.')).toEqual(['short one.']);
+  });
+
+  it('a hidden page is not a broken voice, and the queue resumes when it comes back', () => {
+    const f = fakeSynth();
+    const resume = vi.fn();
+    const synth: Synth = { ...f.synth, resume };
+    let onVis: (() => void) | undefined;
+    const doc = { visibilityState: 'hidden', addEventListener: (_: 'visibilitychange', fn: () => void) => void (onVis = fn) };
+    const v = createBrowserVoice({ synth, utter: f.utter, store: store(), doc });
+    v.speak('Hello there.');
+    vi.advanceTimersByTime(START_MS * 3);
+    expect(v.state().works).toBeNull();
+    doc.visibilityState = 'visible';
+    onVis?.();
+    expect(resume).toHaveBeenCalled();
+    f.start();
+    expect(v.state().works).toBe(true);
   });
 });

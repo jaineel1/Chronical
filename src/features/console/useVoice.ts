@@ -14,9 +14,30 @@
  * only when it does not. While that voice speaks, and for `ECHO_TAIL_MS` after, what the microphone hears
  * is its echo and is dropped, except a stop command or "Hey Claude" with words (`echoDecision`).
  * Answers are spoken sentence by sentence as they stream (`nextSpeech`), on either voice.
+ *
+ * Nothing fails silently (`@/lib/claude/failover`): a microphone start that throws or shows no sign of
+ * listening within `MIC_START_MS` marks host dictation dead for the page (`canListen` false, so the mic
+ * button becomes keyboard talk), and a platform `speak` that throws or does not start within
+ * `TTS_START_MS` hands that piece and the rest to the browser's voice for the page. With neither voice,
+ * `voiceNote` says so once and nothing claims to speak.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getCues, type DeviceVoiceOption } from '@/lib/claude/browserVoice';
+import {
+  DEAD_MIC_REASONS,
+  MIC_FAILOVER_NOTE,
+  MIC_START_MS,
+  NO_VOICE_NOTE,
+  PASSING_MIC_CODES,
+  TTS_START_MS,
+  failoverState,
+  killHostVoice,
+  killMic,
+  micDead,
+  reviveMic,
+  subscribeFailover,
+  watchStart,
+} from '@/lib/claude/failover';
 import { useBrowserVoice, useDictationHub, useTtsHub } from '@/lib/claude/useHost';
 import { DEFAULT_RATE, SPEECH_START, VOICES, clampRate, nextSpeech, type SpeechProgress, type VoiceName } from '@/lib/claude/voice';
 import { AWAKE_MS, CHAT_SILENCE_MS, ECHO_TAIL_MS, SILENCE_MS, afterWake, echoDecision, isGoodbye, isStopCommand, joinHeard } from './wake';
@@ -114,6 +135,10 @@ export interface Voice {
   answersSpoken: boolean;
   /** Why listening ended, when the player did not end it. */
   note?: string;
+  /** Forget `note` (keyboard talk started). Optional for fakes in tests. */
+  clearNote?(): void;
+  /** Set when an answer was to be read aloud and no voice works in this view. Optional for fakes. */
+  voiceNote?: string;
   /**
    * The main microphone control. Off: open the microphone, for a conversation (hands-free) or one thing.
    * Talk: send what was said. Chat or wake: end it. Call straight from a press.
@@ -172,6 +197,12 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
   const [sounds, setSoundsState] = useState(() => readPref(SOUNDS_KEY) !== 'off');
   const [rate, setRateState] = useState(readRate);
   const [note, setNote] = useState<string>();
+  const flags = useSyncExternalStore(subscribeFailover, failoverState, failoverState);
+  const hostOk = !!tts && flags.hostVoice === null;
+  const hostOkRef = useRef(hostOk);
+  hostOkRef.current = hostOk;
+  /** An answer was to be read aloud (so a missing voice is worth saying). */
+  const [voiceless, setVoiceless] = useState(false);
 
   const modeRef = useRef<Mode>('off');
   const buffer = useRef('');
@@ -236,7 +267,7 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
     const m = modeRef.current;
     const deviceOk = !!device && deviceWorks.current !== false;
     if (m === 'chat' || m === 'wake') return deviceOk ? 'device' : null;
-    if (m === 'off') return tts ? 'host' : deviceOk ? 'device' : null;
+    if (m === 'off') return tts && hostOkRef.current ? 'host' : deviceOk ? 'device' : null;
     return null;
   }, [device, tts]);
 
@@ -247,9 +278,30 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
     try {
       while (hostQueue.current.length && hostGen.current === g) {
         const piece = hostQueue.current.shift()!;
+        // Resolves when the piece is spoken: the next one follows it. It must show it started, though.
+        const w = watchStart({
+          begin: () => tts.speak(piece, { voice: prefs.current.voiceName, rate: prefs.current.rate }),
+          listen: (sign) => tts.subscribe((state) => state === 'speaking' && sign(true)),
+          resolvedIsSign: true,
+          timeoutMs: TTS_START_MS,
+        });
+        const first = await w.outcome;
+        if (first.kind !== 'started') {
+          // Claude's voice does not work in this view: this piece and the rest go to the device's voice.
+          killHostVoice(first.kind === 'silent' ? 'silent' : first.message);
+          try {
+            tts.stop();
+          } catch {
+            /* it was not speaking */
+          }
+          if (hostGen.current !== g) break;
+          const rest = [piece, ...hostQueue.current];
+          hostQueue.current = [];
+          if (device && deviceWorks.current !== false) for (const p of rest) device.speak(p, { rate: prefs.current.rate });
+          break;
+        }
         try {
-          // Resolves when the piece is spoken: the next one follows it.
-          await tts.speak(piece, { voice: prefs.current.voiceName, rate: prefs.current.rate });
+          await w.done;
         } catch {
           if (hostGen.current === g) hostQueue.current = [];
           break;
@@ -288,6 +340,9 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
       } else if (e === 'device') {
         for (const piece of r.pieces) device!.speak(piece, { rate: prefs.current.rate });
       }
+      // Something was to be read aloud: if no voice turns out to work, that is said once, under the talk.
+      if (r.pieces.length && e !== null) setVoiceless(true);
+      else if (r.pieces.length && prefs.current.speakOn && modeRef.current === 'off') setVoiceless(true);
       // A conversation listens again: at once when the answer is shown, not spoken; when the voice stops otherwise.
       if (done && modeRef.current === 'chat' && !(e === 'device' && (r.pieces.length > 0 || deviceSpeaking.current))) cue('ready');
     },
@@ -510,6 +565,8 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
         if (state === 'listening') {
           listened.current = true;
           idleOwed.current = false;
+          // It did start after all, only late: the next press may use it again.
+          if (micDead() === 'silent') reviveMic();
         }
         if (state !== 'idle') {
           setLive(state === 'listening');
@@ -558,16 +615,43 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
       bypass.current = false;
       setMode(next);
       gen.current += 1;
+      const g = gen.current;
       listened.current = false;
-      // Straight from the press, with nothing awaited before it: the platform requires that.
-      hub.start().catch((e: unknown) => {
-        const code = (e as { code?: string } | null)?.code;
-        if (modeRef.current === next) setMode('off');
-        if (code && END_NOTE[code]) setNote(END_NOTE[code]);
+      // Straight from the press, with nothing awaited before it: the platform requires that. Watched: a
+      // start that throws, or shows no sign of listening in time, gives the microphone up for this page.
+      const w = watchStart({
+        begin: () => hub.start(),
+        listen: (sign) =>
+          hub.subscribe({
+            onPartial: () => sign(true),
+            onFinal: () => sign(true),
+            onState: (state, reason) => {
+              if (state !== 'idle') sign(true);
+              else if (reason && DEAD_MIC_REASONS.has(reason)) sign({ failed: reason });
+            },
+          }),
+        timeoutMs: MIC_START_MS,
       });
       unlock();
+      void w.outcome.then((o) => {
+        if (o.kind === 'started') return;
+        if (o.kind === 'threw' && o.code && PASSING_MIC_CODES.has(o.code)) {
+          if (gen.current === g && modeRef.current === next) setMode('off');
+          if (END_NOTE[o.code]) setNote(END_NOTE[o.code]);
+          return;
+        }
+        killMic(o.kind === 'silent' ? 'silent' : o.message);
+        if (gen.current !== g) return;
+        clearTimers();
+        takeBuffer();
+        setMode('closing');
+        void stopHub().then(() => {
+          if (gen.current === g && modeRef.current === 'closing') setMode('off');
+        });
+        setNote(MIC_FAILOVER_NOTE);
+      });
     },
-    [hub, hush, setMode, sleep, unlock],
+    [clearTimers, hub, hush, setMode, sleep, stopHub, takeBuffer, unlock],
   );
 
   /** Switch what counts while the microphone stays open; words heard so far go where the player can see them. */
@@ -645,14 +729,17 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
 
   const setDeviceVoice = useCallback((id: string) => device?.setVoice(id), [device]);
 
+  const clearNote = useCallback(() => setNote(undefined), []);
+
   const deviceOk = !!device && deviceState.works !== false;
   const answersSpoken =
-    speakOn && (mode === 'chat' || mode === 'wake' ? deviceOk : mode === 'off' ? !!tts || deviceOk : false);
+    speakOn && (mode === 'chat' || mode === 'wake' ? deviceOk : mode === 'off' ? hostOk || deviceOk : false);
+  const voiceNote = voiceless && speakOn && !hostOk && !deviceOk ? NO_VOICE_NOTE : undefined;
 
   return {
-    canListen: !!hub,
-    canSpeak: !!tts || !!device,
-    hostVoice: !!tts,
+    canListen: !!hub && flags.mic === null,
+    canSpeak: hostOk || !!device,
+    hostVoice: hostOk,
     mode,
     live,
     awake,
@@ -671,6 +758,8 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
     setSounds,
     answersSpoken,
     note,
+    clearNote,
+    voiceNote,
     toggle,
     toggleWake,
     endListening,

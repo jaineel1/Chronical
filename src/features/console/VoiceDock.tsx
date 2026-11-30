@@ -71,6 +71,8 @@ export function VoiceDock() {
   }
 
   function press() {
+    // Inside the tap (iOS): the device's voice is unlocked for the answers to come.
+    s?.voice.unlock();
     if (open && pathname !== '/') close();
     else s?.openTalk?.();
   }
