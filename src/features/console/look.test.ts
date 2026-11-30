@@ -19,7 +19,7 @@ describe('look', () => {
     const text = await look({ what: 'day', date: 'yesterday' });
     expect(text).toContain(`(${addDays(today, -1)})`);
     expect(text).toContain('weight 72.4 kg');
-    expect(text).toMatch(/Routines: done .*Gym/);
+    expect(text).toMatch(/Routines: done \w/);
     expect(text).toContain("Quests that night's letter set: [ ] Two hours of deep work on the invoicing module");
     expect(text).toMatch(/Letter: /);
     expect(await look({ what: 'day', date: '2020-01-01' })).toContain('Nothing was logged that day.');

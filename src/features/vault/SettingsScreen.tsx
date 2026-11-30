@@ -10,6 +10,7 @@ import { readNumber } from '@/features/campfire/ExtrasSection';
 import { CheckRow, Select } from '@/features/onboarding/ui';
 import { useSavedField } from './useSavedField';
 import { VaultPage } from './VaultPage';
+import { DayOneField } from './DayOneField';
 
 export function SettingsScreen() {
   const profile = useProfile();
@@ -68,6 +69,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
 
       <SectionHeader title="Days" />
       <Section className="gap-4 pb-2">
+        <DayOneField />
         <Field label="The game day ends at" hint={rolloverNote(rollover)}>
           <Select
             value={rollover}
