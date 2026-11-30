@@ -99,3 +99,14 @@ describe('the template', () => {
     expect(healthValueText('resting', 58)).toBe('resting heart rate 58 bpm');
   });
 });
+
+describe('Shortcut lists', () => {
+  it('adds up the buckets of a total and keeps the first reading', () => {
+    expect(parseHealthLine('health steps=4084 / 0', '2026-11-30')?.values).toEqual({ steps: 4084 });
+    expect(parseHealthLine('health steps=4000 / 84 weight=72.4 / 72.9', '2026-11-30')?.values).toEqual({ steps: 4084, weight: 72.4 });
+    expect(parseHealthLine('health steps=4084, 10', '2026-11-30')?.values).toEqual({ steps: 4094 });
+  });
+  it('still refuses prose', () => {
+    expect(parseHealthLine('health is fine today', '2026-11-30')).toBeNull();
+  });
+});

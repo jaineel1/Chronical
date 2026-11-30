@@ -16,6 +16,9 @@ export const HEALTH_DAYS_BACK = 7;
 
 export type HealthKey = 'steps' | 'sleep' | 'weight' | 'active' | 'resting' | 'workout' | 'distance';
 
+/** Keys whose Shortcut buckets add up to the day's total. */
+const SUMMED = new Set<HealthKey>(['steps', 'sleep', 'active', 'workout', 'distance']);
+
 /** Day-log numbers a Health value goes into. */
 export type HealthLogField = 'steps' | 'sleepHours' | 'weightKg' | 'workoutMin';
 
@@ -144,6 +147,12 @@ export function parseHealthLine(text: string, today: string): ParsedHealthLine |
   for (const w of words) {
     const lower = w.toLowerCase().replace(/,$/, '');
     if (!w.includes('=')) {
+      // A Shortcut list ("4084 / 0", "4084, 0") spills its other items after the first pair's value.
+      const last = pairs[pairs.length - 1];
+      if (last && (w === '/' || w === ',' || /^-?\d+(\.\d+)?,?$/.test(w))) {
+        if (w !== '/' && w !== ',') last[1] = `${last[1]}|${w.replace(/,$/, '')}`;
+        continue;
+      }
       if (dateWord === undefined && (DAY_RE.test(lower) || lower === 'today' || lower === 'yesterday')) {
         dateWord = lower;
         continue;
@@ -181,7 +190,10 @@ export function parseHealthLine(text: string, today: string): ParsedHealthLine |
       // A Shortcut variable with no sample that day comes out empty: nothing to keep, nothing wrong.
       continue;
     }
-    const n = healthNumber(v, info);
+    const items = v.split('|').filter((x) => x.trim());
+    const nums = items.map((x) => healthNumber(x, info));
+    // Several buckets of one day: totals add up, a reading (weight, resting heart rate) keeps the first.
+    const n = nums.some((x) => x === null) ? null : SUMMED.has(key) ? nums.reduce<number>((a, b) => a + (b ?? 0), 0) : (nums[0] ?? null);
     if (n === null) {
       out.refused.push(`${key}=${v.slice(0, 20)}: not a number`);
       continue;
