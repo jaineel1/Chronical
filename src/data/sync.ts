@@ -54,7 +54,7 @@ function parseRemote(text: string): BackupFile {
 }
 
 /** Every row needs a string id and updatedAt to be merged; refuse anything else before writing. */
-function asTables(file: BackupFile, where: string): SyncTables {
+export function asTables(file: BackupFile, where: string): SyncTables {
   const out: SyncTables = {};
   for (const [name, rows] of Object.entries(file.tables)) {
     if (!Array.isArray(rows)) throw new Error(`The data on ${where} is damaged: ${name} is not a list. Nothing was changed.`);
@@ -85,7 +85,7 @@ function mapProfile(tables: SyncTables, fn: (p: ProfileRow) => ProfileRow): Sync
   return profiles ? { ...tables, profile: (profiles as ProfileRow[]).map(fn) } : tables;
 }
 
-function withoutSecrets(tables: SyncTables): SyncTables {
+export function withoutSecrets(tables: SyncTables): SyncTables {
   return mapProfile(tables, (p) => {
     if (!p.settings || !('apiKey' in p.settings)) return p;
     const { apiKey: _drop, ...settings } = p.settings;
@@ -93,12 +93,12 @@ function withoutSecrets(tables: SyncTables): SyncTables {
   });
 }
 
-function withApiKey(tables: SyncTables, apiKey: unknown): SyncTables {
+export function withApiKey(tables: SyncTables, apiKey: unknown): SyncTables {
   if (typeof apiKey !== 'string' || !apiKey) return tables;
   return mapProfile(tables, (p) => (p.settings ? { ...p, settings: { ...p.settings, apiKey } } : p));
 }
 
-function localApiKey(tables: SyncTables): unknown {
+export function localApiKey(tables: SyncTables): unknown {
   return (tables.profile as ProfileRow[] | undefined)?.find((p) => p.id === 'me')?.settings?.apiKey;
 }
 
@@ -107,7 +107,7 @@ function serialize(tables: SyncTables): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
-function canonical(tables: SyncTables): string {
+export function canonical(tables: SyncTables): string {
   const names = Object.keys(tables).sort();
   return JSON.stringify(names.map((n) => [n, [...(tables[n] ?? [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))]));
 }
@@ -125,7 +125,7 @@ function commitMessage(): string {
  * GitHub was being read is never overwritten: a row is replaced only by a newer version, and removed
  * only if it is still exactly the version the merge saw.
  */
-async function applyLocally(snapshot: SyncTables, merged: SyncTables): Promise<{ received: number; removed: number }> {
+export async function applyLocally(snapshot: SyncTables, merged: SyncTables): Promise<{ received: number; removed: number }> {
   let received = 0;
   let removed = 0;
   await db.transaction('rw', TABLE_NAMES.map((n) => db.table(n)), async () => {

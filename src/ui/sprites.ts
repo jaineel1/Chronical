@@ -81,7 +81,18 @@ export const MOON_PALETTE = { x: PAPER.mid } as const;
 
 /** 8×8 campfire. y flame tip, o flame, r embers, w logs. */
 export const FIRE_MAP = ['...y....', '..yy..y.', '..oyy.y.', '.ooyyoy.', '.ooooyo.', 'rooooor.', '.rrrrrr.', '..wwww..'] as const;
-export const FIRE_PALETTE = { y: PAPER.red, o: PAPER.red, r: PAPER.mid, w: PAPER.ink } as const;
+/** Ember art: the warm tones the kept pixel art (fire, sun, map regions) is drawn in on dark tiles. */
+export const EMBER_ART = {
+  tip: '#ffd28f',
+  flame: '#ff8a1f',
+  coal: '#d4580a',
+  log: '#8b5e3c',
+  chalk: '#f3f1ec',
+  ash: '#a2a5ad',
+  line: '#4b4e55',
+} as const;
+
+export const FIRE_PALETTE = { y: EMBER_ART.tip, o: EMBER_ART.flame, r: EMBER_ART.coal, w: EMBER_ART.log } as const;
 
 /** Region landmarks, 7 wide. */
 export const MOUNTAIN_MAP = ['...x...', '..xxx..', '.xxxxx.', '.xxxxx.', 'xxxxxxx'] as const;
@@ -94,6 +105,9 @@ export const MID_PALETTE = { x: PAPER.mid } as const;
 export const INK_PALETTE = { x: PAPER.ink } as const;
 
 import type { Pillar } from '@/data/types';
+
+/** The pillar colours (tokens.css), for pixel art drawn in a pillar's colour. */
+export const PILLAR_ART: Record<Pillar, string> = { BODY: '#ff7a93', SKIN: '#4fd1c5', MIND: '#a996ff', WORK: '#62a8ff', DOPAMINE: '#b8e04f' };
 
 export const PILLAR_ICON: Record<Pillar, readonly string[]> = {
   BODY: MOUNTAIN_MAP,

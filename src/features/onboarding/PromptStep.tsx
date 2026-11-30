@@ -102,7 +102,7 @@ export function PromptStep() {
       <SectionHeader title="Hand it to Claude" note={MODEL_LABEL.origin} />
       <Section className="gap-3">
         <p>Copy the prompt, paste it into a new chat with Claude, then paste Claude&apos;s whole reply below.</p>
-        <p className="text-mid">Claude turns your sheet into skills, routines, goals and your first morning letter. You review all of it before anything is created.</p>
+        <p className="text-ash">Claude turns your sheet into skills, routines, goals and your first morning letter. You review all of it before anything is created.</p>
         <PromptHandoff
           promptMd={promptMd}
           model={MODEL_LABEL.origin}
@@ -117,11 +117,11 @@ export function PromptStep() {
               <Button variant="outline" onClick={askWithKey} disabled={apiState.status === 'asking'}>
                 {apiState.status === 'asking' ? 'Asking Claude, about a minute' : 'Send it with my API key'}
               </Button>
-              {apiState.status === 'failed' ? <span className="text-red">{apiState.error}</span> : null}
+              {apiState.status === 'failed' ? <span className="text-bad">{apiState.error}</span> : null}
             </div>
           ) : null}
         </PromptHandoff>
-        <p className="text-mid">No Claude today? Skip it. The prompt waits in the Vault, under Origin Sheet, and the game starts without a letter.</p>
+        <p className="text-ash">No Claude today? Skip it. The prompt waits in the Vault, under Origin Sheet, and the game starts without a letter.</p>
       </Section>
     </WizardFrame>
   );

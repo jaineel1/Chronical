@@ -59,18 +59,18 @@ function DayEditorView({ date }: { date: string }) {
   return (
     <Page>
       <SaveProvider value={run}>
-        <div className="flex items-center justify-between gap-3 px-2.5 pb-2">
+        <div className="flex items-center justify-between gap-3">
           <TextLink to="/edit/days">All past days</TextLink>
-          <span role="status" aria-live="polite" className="text-mid">
+          <span role="status" aria-live="polite" className="text-ash">
             {saved ? 'Saved' : ''}
           </span>
         </div>
         {error ? (
-          <div role="alert" className="px-2.5 pb-2">
+          <div role="alert" className="px-1">
             <ErrorText>{error}</ErrorText>
           </div>
         ) : null}
-        <p className="m-0 px-2.5 pb-3 text-mid">Letter, quests and stats come from the reply; re-paste it at the Campfire to change them.</p>
+        <p className="m-0 px-1 text-[14px] text-ash">Letter, quests and stats come from the reply; re-paste it at the Campfire to change them.</p>
 
         <SectionHeader title="The numbers" note="saves when you leave a box" />
         <Section className="gap-4">
@@ -131,7 +131,7 @@ function DayEditorView({ date }: { date: string }) {
         <Section className="gap-4">
           <TextField label="Felt line" value={log?.feltLine ?? ''} placeholder="One line on how the day felt" onSave={(v) => save({ feltLine: v || undefined })} />
           <label className="flex flex-col gap-1">
-            <span className="text-mid">Lesson from a book</span>
+            <span className="text-ash">Lesson from a book</span>
             <Select
               value={log?.lessonBookId ?? ''}
               onChange={(e) => {

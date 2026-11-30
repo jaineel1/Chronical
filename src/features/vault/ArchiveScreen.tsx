@@ -11,9 +11,9 @@ import { RowLink, VaultPage } from './VaultPage';
 
 /** Red "no reply", red "did not parse", or mid "parsed". */
 export function ReplyTag({ prompt }: { prompt: Prompt }) {
-  if (!prompt.replyMd) return <span className="shrink-0 text-red">no reply</span>;
-  if (!prompt.parsedOk) return <span className="shrink-0 text-red">did not parse</span>;
-  return <span className="shrink-0 text-mid">parsed</span>;
+  if (!prompt.replyMd) return <span className="shrink-0 text-bad">no reply</span>;
+  if (!prompt.parsedOk) return <span className="shrink-0 text-bad">did not parse</span>;
+  return <span className="shrink-0 text-ash">parsed</span>;
 }
 
 export function ArchiveList() {
@@ -30,10 +30,10 @@ export function ArchiveList() {
         <TextInput type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search prompts and replies" aria-label="Search prompts and replies" />
         {prompts === undefined ? null : total === 0 ? (
           <div className="pt-2">
-            <Empty action={<Link to="/campfire">Open the Campfire</Link>}>Your first prompt is written at the Campfire tonight.</Empty>
+            <Empty action={<Link to="/campfire" className="link">Open the Campfire</Link>}>Your first prompt is written at the Campfire tonight.</Empty>
           </div>
         ) : shown.length === 0 ? (
-          <p className="pt-2 text-mid">Nothing matches “{query.trim()}”.</p>
+          <p className="pt-2 text-ash">Nothing matches “{query.trim()}”.</p>
         ) : (
           <div className="flex flex-col" data-testid="archive-list">
             {shown.map((p) => (
@@ -67,7 +67,7 @@ function CopyButton({ text, label, testId }: { text: string; label: string; test
       >
         {state === 'ok' ? 'Copied' : label}
       </Button>
-      {state === 'failed' ? <span className="text-red">Copy was blocked. Select the text and copy it yourself.</span> : null}
+      {state === 'failed' ? <span className="text-bad">Copy was blocked. Select the text and copy it yourself.</span> : null}
     </span>
   );
 }
@@ -89,7 +89,7 @@ export function ArchiveDetail() {
   if (prompt === null)
     return (
       <VaultPage title="Archive" back={back}>
-        <Empty action={<Link to="/vault/archive">Back to the Archive</Link>}>This prompt is no longer here.</Empty>
+        <Empty action={<Link to="/vault/archive" className="link">Back to the Archive</Link>}>This prompt is no longer here.</Empty>
       </VaultPage>
     );
 
@@ -102,7 +102,7 @@ export function ArchiveDetail() {
         <>
           <SectionHeader title={`${kind} · ${prompt.model}`} note={<ReplyTag prompt={prompt} />} />
           <Section className="gap-3">
-            <p className="text-mid">
+            <p className="text-ash">
               {prompt.replyMd
                 ? 'Claude replied. Your State of Me is rewritten; add what you want from the suggestions below.'
                 : 'Not run yet. Copy it into Claude and paste the reply here: it rewrites your State of Me and suggests skills, routines and goals to add.'}
@@ -124,7 +124,7 @@ export function ArchiveDetail() {
                 <TextArea readOnly value={prompt.replyMd} rows={12} aria-label="Reply" data-testid="archive-reply" />
                 <span className="flex flex-wrap items-baseline gap-3">
                   <CopyButton text={prompt.replyMd} label="Copy reply" />
-                  {prompt.repliedAt ? <span className="text-mid">Pasted {formatStamp(prompt.repliedAt)}</span> : null}
+                  {prompt.repliedAt ? <span className="text-ash">Pasted {formatStamp(prompt.repliedAt)}</span> : null}
                 </span>
               </>
             ) : prompt.kind === 'nightly' ? (
@@ -132,7 +132,7 @@ export function ArchiveDetail() {
                 Open Campfire to paste
               </Link>
             ) : (
-              <p className="text-mid">No reply was pasted for this prompt. Copy it again to run it.</p>
+              <p className="text-ash">No reply was pasted for this prompt. Copy it again to run it.</p>
             )}
           </Section>
         </>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { MEAL_SLOTS, foodRepo, mealRepo } from '@/data/repo';
 import type { Food, MealSlot } from '@/data/types';
 import { formatNutrition, portionName, sumNutrition } from '@/lib/nutrition';
@@ -22,7 +22,7 @@ export function MealsSection({ date, meals, foods }: { date: string; meals: Meal
     <>
       <SectionHeader title="Meals" note={note} />
       <Section>
-        <div className="flex flex-wrap gap-1.5" data-testid="meals">
+        <div className="flex flex-wrap gap-2" data-testid="meals">
           {meals.map(({ meal, name }) => {
             const numbers = formatNutrition(meal.nutrition).split(' · ').slice(0, 2).join(' · ');
             return (
@@ -32,22 +32,22 @@ export function MealsSection({ date, meals, foods }: { date: string; meals: Meal
                 title="Tap to remove"
                 aria-label={`Remove ${name}`}
                 onClick={() => void mealRepo.remove(meal.id)}
-                className="cursor-pointer border border-faint bg-transparent px-[9px] py-[3px]"
+                className="raised inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-slate-2 px-3.5 text-left text-[14px] hover:bg-line"
               >
                 {portionName(name, meal.count)}
-                {numbers ? <span className="text-mid"> · {numbers}</span> : null}
+                {numbers ? <span className="whitespace-pre text-ash"> · {numbers}</span> : null}
               </button>
             );
           })}
           {!adding ? (
-            <button type="button" onClick={() => setAdding(true)} className="cursor-pointer border border-walnut bg-transparent px-2.5 py-[3px] text-walnut">
+            <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-9 cursor-pointer items-center rounded-full border-[1.5px] border-dashed border-line bg-transparent px-3.5 text-[14px] text-chalk hover:border-ash">
               Add a meal
             </button>
           ) : null}
         </div>
-        {adding ? <MealAdder date={date} count={meals.length} foods={foods} onClose={() => setAdding(false)} /> : null}
+        {adding ? <MealAdder date={date} shown={meals.map((m) => m.meal.id)} foods={foods} onClose={() => setAdding(false)} /> : null}
         {meals.length ? (
-          <span className="text-mid" data-testid="meals-total">
+          <span className="text-[13px] text-ash" data-testid="meals-total">
             {counted ? `Today: ${formatNutrition(total, { grams: false })}${counted < meals.length ? `, ${counted} of ${meals.length} meals counted` : ''}.` : ''}
             {counted < meals.length ? `${counted ? ' ' : ''}Opus fills in the rest when you paste tonight's reply.` : ''}
           </span>
@@ -57,7 +57,15 @@ export function MealsSection({ date, meals, foods }: { date: string; meals: Meal
   );
 }
 
-function MealAdder({ date, count, foods, onClose }: { date: string; count: number; foods: Food[]; onClose: () => void }) {
+function MealAdder({ date, shown, foods, onClose }: { date: string; shown: string[]; foods: Food[]; onClose: () => void }) {
+  // The slot counts the meals already on the day. `shown` comes from a live query and lags a write, so the
+  // meals this adder sent that the list does not show yet are counted too: two quick adds never share a slot.
+  const sending = useRef(0);
+  const sent = useRef(new Set<string>());
+  const [, setWrites] = useState(0);
+  const visible = new Set(shown);
+  for (const id of sent.current) if (visible.has(id)) sent.current.delete(id);
+  const count = shown.length + sending.current + sent.current.size;
   const [name, setName] = useState('');
   const [gramsText, setGramsText] = useState('');
   const [countText, setCountText] = useState('');
@@ -78,18 +86,30 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
   async function add(foodName: string) {
     const clean = foodName.trim();
     if (!clean || badGrams || badCount) return;
-    const food = await foodRepo.ensure(clean);
-    await mealRepo.addPortion(date, food, effectiveSlot, { grams: grams ?? undefined, count: pieces ?? undefined });
-    setName('');
-    setGramsText('');
-    setCountText('');
+    // What the boxes held when this meal was sent. The write is async: anything typed while it runs
+    // belongs to the next meal, so only boxes that still hold the sent text are cleared afterwards.
+    const boxes = { name, gramsText, countText };
+    // Read the count now, not from this render: an earlier add may still be on its way.
+    const mealSlot = chosenSlot ? slot : inferSlot(shown.length + sending.current + sent.current.size);
+    sending.current += 1;
+    try {
+      const food = await foodRepo.ensure(clean);
+      const meal = await mealRepo.addPortion(date, food, mealSlot, { grams: grams ?? undefined, count: pieces ?? undefined });
+      sent.current.add(meal.id);
+    } finally {
+      sending.current -= 1;
+      setWrites((n) => n + 1);
+    }
+    setName((now) => (now === boxes.name ? '' : now));
+    setGramsText((now) => (now === boxes.gramsText ? '' : now));
+    setCountText((now) => (now === boxes.countText ? '' : now));
     setChosenSlot(false);
   }
 
   return (
-    <div className="flex flex-col gap-2" data-testid="meal-adder">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+    <div className="flex flex-col gap-3" data-testid="meal-adder">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-[160px] flex-1 basis-full sm:basis-0">
           <TextInput
             className="font-serif"
             value={name}
@@ -104,9 +124,9 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
             }}
           />
         </div>
-        <span className="flex w-14 items-baseline gap-1">
+        <span className="flex w-[84px] items-center gap-1.5">
           <TextInput
-            className={`text-right ${badCount ? 'text-red' : ''}`}
+            className={`text-right ${badCount ? 'text-bad' : ''}`}
             value={countText}
             placeholder="count"
             aria-label="How many, optional"
@@ -117,11 +137,11 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
               if (e.key === 'Enter') void add(name);
             }}
           />
-          <span className="text-mid">×</span>
+          <span className="text-ash">×</span>
         </span>
-        <span className="flex w-20 items-baseline gap-1">
+        <span className="flex w-[100px] items-center gap-1.5">
           <TextInput
-            className={`text-right ${badGrams ? 'text-red' : ''}`}
+            className={`text-right ${badGrams ? 'text-bad' : ''}`}
             value={gramsText}
             placeholder="grams"
             aria-label="Grams, optional"
@@ -132,13 +152,13 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
               if (e.key === 'Enter') void add(name);
             }}
           />
-          <span className="text-mid">g</span>
+          <span className="text-ash">g</span>
         </span>
         <Button variant="outline" disabled={!name.trim() || badGrams || badCount} onClick={() => void add(name)}>
           Add
         </Button>
       </div>
-      <div role="group" aria-label="Which meal" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Which meal" className="flex flex-wrap gap-2">
         {MEAL_SLOTS.map((s) => (
           <Chip
             key={s}
@@ -153,15 +173,15 @@ function MealAdder({ date, count, foods, onClose }: { date: string; count: numbe
         ))}
       </div>
       {suggestions.length ? (
-        <div className="flex flex-col gap-1">
-          <span className="text-mid">{name.trim() ? 'Tap to add' : 'Eaten before'}</span>
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] text-ash">{name.trim() ? 'Tap to add' : 'Eaten before'}</span>
+          <div className="flex flex-wrap gap-2">
             {suggestions.map((f) => {
               const kcal = f.nutrition?.kcal;
               return (
                 <Chip key={f.id} onClick={() => void add(f.name)}>
                   {f.name}
-                  {typeof kcal === 'number' ? <span className="text-mid"> · {Math.round(kcal)} kcal</span> : null}
+                  {typeof kcal === 'number' ? <span className="text-ash"> · {Math.round(kcal)} kcal</span> : null}
                 </Chip>
               );
             })}

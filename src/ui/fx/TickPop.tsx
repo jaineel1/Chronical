@@ -7,7 +7,7 @@ import '@/theme/anim-rewards.css';
 export function TickPop({ nonce, text, className = '' }: { nonce: number | undefined; text: string; className?: string }) {
   if (nonce === undefined) return null;
   return (
-    <span key={nonce} aria-hidden="true" className={`rw-float absolute top-0 whitespace-nowrap text-mid ${className}`} data-testid="tick-pop">
+    <span key={nonce} aria-hidden="true" className={`rw-float absolute top-0 whitespace-nowrap text-ash ${className}`} data-testid="tick-pop">
       {text}
     </span>
   );

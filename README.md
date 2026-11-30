@@ -10,7 +10,8 @@ month digests, tonight), you copy it, paste it into Claude, and paste the reply 
 into the morning letter, three quests, stat changes, warnings, an insight and a lesson. Every prompt/reply pair
 is kept as a dataset so a local model can take over later.
 
-Everything lives on your device (IndexedDB). Nothing leaves it except what you copy yourself.
+Everything lives on your device (IndexedDB). Nothing leaves it except what you copy yourself. The claude.ai
+build below is the one exception you opt into: it asks Claude directly and keeps the game in your Claude account.
 
 ## Run it
 
@@ -44,6 +45,39 @@ with *Contents: read and write* on that repo only, and choose which side to keep
 merges with the repo when it opens and when it goes to the background. The token stays on the device; it is
 never written into the site, a backup or the repo.
 
+## The claude.ai build
+
+The same app, published as a claude.ai artifact and opened inside Claude. What it adds:
+
+- **One tap to Claude.** Every hand-off (origin, nightly, weekly, monthly, skill rank, lore) has *Ask Claude*:
+  the prompt goes to Claude on your account and the reply is read straight back. *Copy the prompt instead* still works.
+- **A conversation with Claude** is the home screen, beside tiles of the day (now and next, level, today's
+  routines, pillars, numbers, promises and quests, what Claude knows). Say or type anything; Claude (Opus) answers
+  with the whole game in view. Today's log, the mind web, the day plan and your promises are written at once;
+  changes to the game itself (routines, goals, timetable, targets, State of Me, skills and sub-stats, new people,
+  starting fresh) wait for your yes. *Speak* (or Space) opens the microphone for one thing; a pause sends it.
+  A new line cuts in on an answer; *Stop* or Esc stops it.
+- **"Hey Claude".** The microphone stays open (up to 60 minutes while the page is in view) and only what follows
+  the phrase is taken. Answers in this mode are shown, not spoken: the platform does not speak while it listens.
+- **The save in your Claude account.** The game is kept in your private part of the artifact's store and comes
+  back on any device you open it on. The API key is never written there.
+
+Where voice works: dictation exists only in Chromium tabs and the Claude desktop app. Not in Safari, Firefox or
+the Claude mobile apps; there, type instead. Everything else works in every browser.
+
+To move a game between this page and the standalone apps, use Vault, Data, *Copy backup* on one side and *Paste a
+backup* on the other; update the standalone build to this version first.
+
+Publish it:
+
+```
+npm run artifact     # build, then write dist-artifact/site/
+```
+
+Publish `dist-artifact/site` as an artifact with six capabilities: `sample`, `db`, `user`, `dictation`, `tts`,
+`desktop`. The first time, bring in a backup file from the welcome screen and allow Claude when asked. See
+[docs/claude-build.md](docs/claude-build.md) for the owner's guide.
+
 ## Night 1
 
 See [docs/night-1.md](docs/night-1.md) for the first evening: onboarding, the origin prompt, the first Campfire,
@@ -61,7 +95,8 @@ Prefer to look around first? *Try the demo first* on the welcome screen seeds a 
 ## Project layout
 
 See [ARCHITECTURE.md](ARCHITECTURE.md). In one paragraph: `src/app` is the shell and router, `src/ui` the
-Paper design system (tokens, primitives, pixel sprites, the copy→paste hand-off component), `src/data` the
+Ember design system (tokens, primitives, line icons, pixel sprites, the copy→paste hand-off component; see
+[docs/design-ember.md](docs/design-ember.md)), `src/data` the
 Dexie schema, repositories and live hooks, `src/lib` the pure logic (game math, prompt builders, parsers,
 the Origin Sheet compiler, dates), and `src/features/*` one folder per screen.
 
@@ -69,8 +104,10 @@ the Origin Sheet compiler, dates), and `src/features/*` one folder per screen.
 
 v1 is the web app: all seven screens (Onboarding, Morning, Campfire, You, Map, People, Vault) plus the editors,
 the paste loop with six prompt kinds (origin, nightly, weekly, monthly, skill rank, lore), the demo world,
-JSON backups and the JSONL dataset export. 330+ unit tests and a Playwright suite that plays Night 1 end to end
-on phone and desktop. Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`; turn on
+JSON backups and the JSONL dataset export. The Windows app, the iPhone build and GitHub sync carry the same game.
+The claude.ai build adds one-tap Claude on every hand-off, the conversation home screen with "Hey Claude", and the
+save in the Claude account; every other build is unchanged. 650+ unit tests and a Playwright suite that plays Night 1
+end to end on phone and desktop. Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`; turn on
 *Settings → Pages → Source: GitHub Actions* once).
-Later phases (see the spec): sync across devices, progress photos, money, health sync, wardrobe, native
-notifications via Capacitor, and a local model fine-tuned on your own prompt/reply pairs.
+Later phases (see the spec): money, health sync, wardrobe, and a local model fine-tuned on your own
+prompt/reply pairs.

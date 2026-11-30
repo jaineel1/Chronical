@@ -1,0 +1,18 @@
+/* The notebook page: read in the gym, on a phone. 16px, roomy lines, under 65 characters on desktop. */
+.nb-body {
+  max-width: 65ch;
+}
+.nb-body .md {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.nb-body .md h3 {
+  font-size: 19px;
+  margin-top: 1.1em;
+}
+.nb-body .md h4 {
+  margin-top: 0.9em;
+}
+.nb-body .md > :first-child {
+  margin-top: 0;
+}

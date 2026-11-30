@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Check, TextInput } from '@/ui/primitives';
+import { BUTTON_CLASS, Check, TextInput } from '@/ui/primitives';
 
 /** The current time, refreshed every `intervalMs`. */
 export function useNow(intervalMs = 20_000): Date {
@@ -37,12 +37,12 @@ export function useIsDesktop(): boolean {
   return useMediaQuery('(min-width: 1024px)');
 }
 
-/** The 2px line under the scene text: faint track, ink fill. `value` is 0..1. */
+/** A thin round progress line. `value` is 0..1. */
 export function ProgressLine({ value, label }: { value: number; label: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
-    <div role="img" aria-label={label} className="h-[2px] bg-faint">
-      <div className="h-[2px] bg-ink" style={{ width: `${pct}%` }} />
+    <div role="img" aria-label={label} className="bar-track h-1 overflow-hidden rounded-full">
+      <div className="h-1 rounded-full bg-current" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -73,32 +73,42 @@ export function LiveCheck({
   );
 }
 
-/** A text button (walnut, no box). The shared Button's text variant keeps the md padding, so this stays local. */
+/** A text button (chalk, underlined, no box). */
 export function TextButton({ className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
-      className={`cursor-pointer border-0 bg-transparent p-0 text-left text-walnut disabled:cursor-default disabled:opacity-50 ${className}`}
+      className={`link cursor-pointer border-0 bg-transparent p-0 text-left disabled:cursor-default disabled:opacity-50 ${className}`}
       {...rest}
     />
   );
 }
 
-/** Square outline button for steppers. */
+/** Round slate-2 button for steppers. */
 export function StepButton({ className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
-      className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border border-walnut bg-transparent text-walnut disabled:cursor-default disabled:opacity-50 ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-2 text-[18px] text-chalk hover:bg-line active:scale-[0.96] disabled:cursor-default disabled:opacity-50 ${className}`}
       {...rest}
     />
   );
 }
 
-/** A link that looks like the walnut primary button. */
-export function ButtonLink({ to, children, className = '' }: { to: string; children: ReactNode; className?: string }) {
+/** A link that looks like a Button: the ember pill by default, the slate-2 pill with `variant="outline"`. */
+export function ButtonLink({
+  to,
+  children,
+  className = '',
+  variant = 'primary',
+}: {
+  to: string;
+  children: ReactNode;
+  className?: string;
+  variant?: 'primary' | 'outline';
+}) {
   return (
-    <Link to={to} className={`inline-flex h-11 items-center justify-center whitespace-nowrap bg-walnut px-4 text-paper no-underline ${className}`}>
+    <Link to={to} className={`${BUTTON_CLASS.base} ${BUTTON_CLASS[variant]} ${className}`}>
       {children}
     </Link>
   );
@@ -107,7 +117,7 @@ export function ButtonLink({ to, children, className = '' }: { to: string; child
 /** A link that looks like a text button. */
 export function TextLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="text-walnut no-underline">
+    <Link to={to} className="link">
       {children}
     </Link>
   );

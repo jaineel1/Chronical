@@ -29,6 +29,10 @@ describe('todaysQuestProgress', () => {
     const log = { quests: [q('a', true), q('b', false), q(`${PERIOD_QUEST_PREFIX.weekly}x`, true)] } as unknown as DayLog;
     expect(todaysQuestProgress(log)).toEqual({ done: 1, total: 2 });
   });
+  it('leaves out the promises made to the console', () => {
+    const log = { quests: [q('a', false), { ...q('p', true), by: 'talk' }] } as unknown as DayLog;
+    expect(todaysQuestProgress(log)).toEqual({ done: 0, total: 1 });
+  });
   it('is empty without a brief', () => {
     expect(todaysQuestProgress(null)).toEqual({ done: 0, total: 0 });
     expect(todaysQuestProgress(undefined)).toEqual({ done: 0, total: 0 });

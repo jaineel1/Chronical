@@ -51,7 +51,7 @@ export function BossCard() {
   return (
     <section data-testid="boss-card" aria-label="Boss of the week">
       <SectionHeader title="Boss of the week" note={note} />
-      <Section className="py-2.5">
+      <Section className="gap-3">
         <div className="flex items-start gap-4">
           <div className="relative shrink-0">
             <PixelSprite
@@ -63,7 +63,7 @@ export function BossCard() {
               className={animClass}
             />
             {hit ? (
-              <span key={`dmg-${hit.key}`} aria-hidden="true" className="boss-dmg absolute -top-1 right-0 text-red">
+              <span key={`dmg-${hit.key}`} aria-hidden="true" className="boss-dmg absolute -top-1 right-0 text-bad">
                 −{hit.amount}
               </span>
             ) : null}
@@ -71,9 +71,9 @@ export function BossCard() {
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 break-words">{boss.name}</span>
-              <span className="shrink-0 text-mid">{PILLAR_LABEL[boss.pillar]}</span>
+              <span className="shrink-0 text-ash">{PILLAR_LABEL[boss.pillar]}</span>
             </span>
-            {boss.taunt ? <span className="text-mid">{boss.taunt}</span> : null}
+            {boss.taunt ? <span className="text-ash">{boss.taunt}</span> : null}
             <div className="flex items-center gap-3">
               <span className="shrink-0">HP</span>
               <Bar value={state.remaining} max={state.hp} label={`Boss HP ${state.remaining} of ${state.hp}`} />
@@ -85,15 +85,15 @@ export function BossCard() {
           </div>
         </div>
         <div className="flex flex-col">
-          <span className="text-mid">Weak to</span>
+          <span className="pb-1 text-[13px] text-ash">Weak to</span>
           {state.hits.map((h, i) => (
-            <div key={`${h.name}-${i}`} className="flex items-baseline justify-between gap-3 border-b border-faint py-1 last:border-b-0">
+            <div key={`${h.name}-${i}`} className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-b-0">
               <span className="min-w-0 break-words">{h.name}</span>
-              <span className="shrink-0 text-mid">{h.weight ? `${h.weight} a hit, ${h.damage} dealt` : 'not one of your routines'}</span>
+              <span className="shrink-0 text-[13px] text-ash">{h.weight ? `${h.weight} a hit, ${h.damage} dealt` : 'not one of your routines'}</span>
             </div>
           ))}
         </div>
-        {boss.reward && !state.defeated ? <span className="text-mid">Reward: {boss.reward}</span> : null}
+        {boss.reward && !state.defeated ? <span className="text-ash">Reward: {boss.reward}</span> : null}
       </Section>
     </section>
   );

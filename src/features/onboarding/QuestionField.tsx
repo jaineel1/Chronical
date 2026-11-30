@@ -10,14 +10,14 @@ const NUMBER_CLASS = '[appearance:textfield] [&::-webkit-inner-spin-button]:appe
 /** The question, with its hint tucked under it in a quieter serif so it never reads as the next label. */
 function QuestionLabel({ q }: { q: Question }) {
   return (
-    <>
+    <span className="block text-[15px] text-chalk">
       {q.text}
-      {q.hint ? <span className="mt-0.5 block font-serif text-[15px] leading-[1.4] italic">{q.hint}</span> : null}
-    </>
+      {q.hint ? <span className="mt-0.5 block font-serif text-[15px] leading-[1.4] text-ash italic">{q.hint}</span> : null}
+    </span>
   );
 }
 
-const NEEDED = <span className="text-red">The game needs this one.</span>;
+const NEEDED = <span className="text-bad">The game needs this one.</span>;
 
 /** Number input that keeps what is typed ("7.") while storing a number or nothing. */
 function NumberInput({ id, value, onChange, q }: { id: string; value: number | undefined; onChange: (n: number | undefined) => void; q: Question }) {
@@ -54,10 +54,10 @@ function ChoiceGroup({ q, missing, children, after }: { q: Question; missing: bo
   const labelId = `${useId()}-label`;
   return (
     <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
-      <span id={labelId} className="text-mid">
+      <span id={labelId} className="text-[15px] text-chalk">
         <QuestionLabel q={q} />
       </span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
       {after}
       {missing ? NEEDED : null}
     </div>
@@ -97,11 +97,11 @@ export function QuestionField({ q, answers, setAnswer, missing = false }: { q: Q
     case 'N':
       body = (
         <Field label={label} hint={below}>
-          <span className="flex items-baseline gap-3">
+          <span className="flex items-center gap-3">
             <span className="w-28 shrink-0">
               <NumberInput id={inputId} q={q} value={numberValue(raw)} onChange={(n) => setAnswer(q.id, n ?? null)} />
             </span>
-            {q.unit ? <span className="text-mid">{q.unit}</span> : null}
+            {q.unit ? <span className="text-[14px] text-ash">{q.unit}</span> : null}
             {q.unitFree ? (
               <span className="w-24 shrink-0">
                 <TextInput

@@ -2,7 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie';
 import { db, TABLE_NAMES, type TableName } from './db';
 import { newId } from './ids';
 import { migrateTables, SCHEMA_VERSION, type Tables } from './migrations';
-import { nowIso } from '@/lib/dates';
+import { addDays, nowIso } from '@/lib/dates';
 import {
   DEFAULT_SETTINGS,
   PILLARS,
@@ -485,6 +485,36 @@ export const noteRepo = {
   async remove(id: string): Promise<void> {
     await db.notes.delete(id);
   },
+  /**
+   * Rewrite the one note of `date` and `kind` that `match` picks, from the text it holds right now,
+   * in a single transaction: `next` gets the current text (undefined when there is no such note) and
+   * returns the new one. Two writers adding to the same note can therefore never drop each other's
+   * lines. With `create: false` a note that is not there is left absent (it was deleted on purpose).
+   * Returns the note as written, or undefined when nothing was written.
+   */
+  async revise(
+    date: string,
+    kind: Note['kind'],
+    match: (note: Note) => boolean,
+    next: (current: string | undefined) => string,
+    opts: { create?: boolean } = {},
+  ): Promise<Note | undefined> {
+    return db.transaction('rw', db.notes, async () => {
+      const existing = (await db.notes.where('date').equals(date).sortBy('at')).find((n) => n.kind === kind && match(n));
+      if (!existing && opts.create === false) return undefined;
+      const text = next(existing?.text).trim();
+      if (!text) return existing;
+      if (existing) {
+        if (text === existing.text) return existing;
+        const row: Note = { ...existing, text, updatedAt: nowIso() };
+        await db.notes.put(row);
+        return row;
+      }
+      const row = stamp<Note>({ date, kind, text, at: nowIso() });
+      await db.notes.put(row);
+      return row;
+    });
+  },
 };
 
 export const timetableRepo = {
@@ -515,6 +545,39 @@ export const timetableRepo = {
     });
   },
 };
+
+/**
+ * A new weekly timetable from `from` on, keeping the past as it was: entries in force on or after
+ * `from` (on the weekdays in `days`, or all of them) end the day before; entries that would only have
+ * started on or after `from` never applied to a lived day, so they are removed. Then the new entries
+ * start on `from`. One transaction. Returns how many were ended, removed and added.
+ */
+export async function replaceTimetableFrom(
+  from: string,
+  entries: Omit<TimetableEntry, keyof Base | 'from' | 'to'>[],
+  days?: readonly number[],
+): Promise<{ ended: number; removed: number; added: number }> {
+  const scope = days?.length ? new Set(days) : undefined;
+  const yesterday = addDays(from, -1);
+  return db.transaction('rw', db.timetable, async () => {
+    let ended = 0;
+    let removed = 0;
+    const now = nowIso();
+    for (const e of await db.timetable.toArray()) {
+      if (scope && !scope.has(e.day)) continue;
+      if (e.to && e.to < from) continue;
+      if (e.from && e.from >= from) {
+        await db.timetable.delete(e.id);
+        removed++;
+      } else {
+        await db.timetable.put({ ...e, to: yesterday, updatedAt: now });
+        ended++;
+      }
+    }
+    await db.timetable.bulkPut(entries.map((e) => stamp<TimetableEntry>({ ...e, from })));
+    return { ended, removed, added: entries.length };
+  });
+}
 
 export const MEAL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 

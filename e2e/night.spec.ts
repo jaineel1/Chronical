@@ -54,7 +54,7 @@ test.describe('the night loop', () => {
     await startDemo(page);
 
     await page.goto('/#/campfire');
-    await expect(page.locator('header')).toContainText(/Night 23, \d{2}:\d{2}/);
+    await expect(page.getByTestId('day-header')).toContainText('Today');
     await expect(page.getByTestId('fire-scene')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('campfire-start.png'), fullPage: true });
 

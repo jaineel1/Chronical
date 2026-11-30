@@ -105,6 +105,21 @@ describe('CampfireScreen', () => {
     expect(meal).toMatchObject({ count: 2, nutrition: { grams: 240 } });
   }, 10_000);
 
+  it('keeps a meal typed while the previous one is still saving', async () => {
+    renderAt('/campfire');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a meal' }, { timeout: 4000 }));
+    const box = screen.getByLabelText('Meal');
+    fireEvent.change(box, { target: { value: 'Banana' } });
+    fireEvent.click(within(screen.getByTestId('meal-adder')).getByRole('button', { name: 'Add' }));
+    // The first save is still on its way to IndexedDB: the next meal is typed now.
+    fireEvent.change(box, { target: { value: 'Poha with peanuts' } });
+    expect(await screen.findByRole('button', { name: 'Remove Banana' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Meal')).toHaveValue('Poha with peanuts');
+    fireEvent.keyDown(screen.getByLabelText('Meal'), { key: 'Enter' });
+    expect(await screen.findByRole('button', { name: 'Remove Poha with peanuts' })).toBeInTheDocument();
+    expect(await db.meals.count()).toBe(2);
+  }, 10_000);
+
   it('keeps a reply without a letter as a draft and says why', async () => {
     renderAt('/campfire');
     fireEvent.change(await screen.findByTestId('reply-text'), { target: { value: 'Great day, keep going.' } });

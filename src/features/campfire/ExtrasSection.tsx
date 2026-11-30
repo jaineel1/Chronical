@@ -30,11 +30,11 @@ function NumberBox({ label, unit, value, integer, onSave }: { label: string; uni
     if (v !== value) void onSave(v);
   };
   return (
-    <label className="flex items-baseline justify-between gap-3">
+    <label className="flex items-center justify-between gap-3">
       <span>{label}</span>
-      <span className="flex items-baseline gap-1.5">
+      <span className="flex items-center gap-2">
         <TextInput
-          className={`w-20 text-right ${bad ? 'text-red' : ''}`}
+          className={`w-24 text-right ${bad ? 'text-bad' : ''}`}
           inputMode={integer ? 'numeric' : 'decimal'}
           value={text}
           placeholder="--"
@@ -45,7 +45,7 @@ function NumberBox({ label, unit, value, integer, onSave }: { label: string; uni
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
         />
-        <span className="w-10 text-mid">{unit}</span>
+        <span className="w-8 text-[13px] text-ash">{unit}</span>
       </span>
     </label>
   );
@@ -53,8 +53,8 @@ function NumberBox({ label, unit, value, integer, onSave }: { label: string; uni
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-mid">{title}</span>
+    <div className="flex flex-col gap-2.5 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <span className="text-[13px] text-ash">{title}</span>
       {children}
     </div>
   );
@@ -68,13 +68,13 @@ export function ExtrasSection({ date, log, meals }: { date: string; log: DayLog 
   return (
     <>
       <SectionHeader title="More of today" note="fill what you know" />
-      <Section className="gap-4">
+      <Section className="gap-3">
         <Group title="Body">
           <NumberBox label="Water" unit="L" value={log?.waterL} onSave={(v) => save({ waterL: v })} />
           <NumberBox label="Steps" unit="" integer value={log?.steps} onSave={(v) => save({ steps: v })} />
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <span className="shrink-0">Workout</span>
-            <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className="flex min-w-0 max-w-[260px] flex-1 items-center gap-1.5">
               <span className="min-w-0 flex-1">
                 <LineInput id="workout-type" label="Workout type" value={log?.workoutType ?? ''} placeholder="Gym, run, yoga" onSave={(v) => save({ workoutType: v || undefined })} />
               </span>
@@ -88,7 +88,7 @@ export function ExtrasSection({ date, log, meals }: { date: string; log: DayLog 
           <Counter label="Alcohol, drinks" value={log?.alcoholDrinks ?? 0} onChange={(v) => save({ alcoholDrinks: v || undefined })} />
           <div className="flex items-baseline justify-between gap-3">
             <span>Protein</span>
-            <span className="text-mid" data-testid="protein-total">
+            <span className="text-right text-[13px] text-ash" data-testid="protein-total">
               {typeof total.proteinG === 'number' ? `${Math.round(total.proteinG)} g from ${counted} of ${meals.length} meals` : 'from your meals, once they have numbers'}
             </span>
           </div>

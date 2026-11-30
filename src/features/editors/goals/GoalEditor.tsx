@@ -10,10 +10,15 @@ import { LoreSection } from '../lib/LoreSection';
 import { Missing } from '../lib/Missing';
 import { goalProgressLabel } from '../lib/progress';
 import { goalRepo, type MilestoneDraft, type VisionDraft } from '../lib/repos';
-import { ChipChoice, ChoiceGroup, ConfirmAction, ErrorText, SaveBar, numberOrUndefined, useGoBack } from '../lib/ui';
+import { ChipChoice, ChoiceGroup, ConfirmAction, ErrorText, SaveBar, Select, numberOrUndefined, useGoBack } from '../lib/ui';
 import { useDraft } from '../lib/useDraft';
 import { useGoalBundle, type GoalBundle } from '../queries';
+import { isStage } from '@/features/programs/stages';
+import { stageDrafts, stageErrors, stageRows, type StageRow } from '@/features/programs/stageForm';
+import { usePageTitles, useTrackerNames } from '@/features/programs/queries';
+import { useToday } from '../lib/useToday';
 import { ImagePicker } from './ImagePicker';
+import { StagesSection } from './StagesSection';
 
 const STATUSES: readonly GoalStatus[] = ['active', 'paused', 'done'];
 
@@ -46,6 +51,11 @@ interface GoalForm {
   why: string;
   targetDate: string;
   status: GoalStatus;
+  /** The notebook page with its method and the tracker that measures it, by name; '' for none. */
+  page: string;
+  tracker: string;
+  /** Milestones with a start: the program's stages. */
+  stages: StageRow[];
   milestones: MilestoneRow[];
   vision: VisionRow[];
 }
@@ -59,7 +69,10 @@ function toForm(b: GoalBundle | null, pillar: Pillar | ''): GoalForm {
     why: b?.goal.why ?? '',
     targetDate: b?.goal.targetDate ?? '',
     status: b?.goal.status ?? 'active',
-    milestones: (b?.milestones ?? []).map((m) => ({
+    page: b?.goal.page ?? '',
+    tracker: b?.goal.tracker ?? '',
+    stages: stageRows(b?.milestones ?? []),
+    milestones: (b?.milestones ?? []).filter((m) => !isStage(m)).map((m) => ({
       key: m.id,
       id: m.id,
       title: m.title,
@@ -93,11 +106,12 @@ interface GoalErrors {
   title?: string;
   pillar?: string;
   milestones: Record<string, string>;
+  stages: Record<string, string>;
   vision: Record<string, string>;
 }
 
 function validate(f: GoalForm): GoalErrors {
-  const e: GoalErrors = { milestones: {}, vision: {} };
+  const e: GoalErrors = { milestones: {}, stages: stageErrors(f.stages), vision: {} };
   if (!f.title.trim()) e.title = 'Give the goal a name.';
   if (!f.pillar) e.pillar = 'Pick the region it belongs to.';
   for (const m of f.milestones) {
@@ -112,13 +126,18 @@ function validate(f: GoalForm): GoalErrors {
   return e;
 }
 
+/** The choices, with the stored name kept as one even when it no longer resolves. */
+function withCurrent(names: readonly string[], current: string): string[] {
+  return current && !names.includes(current) ? [current, ...names] : [...names];
+}
+
 function deleteQuestion(title: string, milestones: number): string {
   const what = milestones ? ` and its ${milestones === 1 ? 'milestone' : `${milestones} milestones`}` : '';
   return `Delete ${title}${what}? Routines and vision items that point at it are kept, unlinked.`;
 }
 
 function errorCount(e: GoalErrors): number {
-  return (e.title ? 1 : 0) + (e.pillar ? 1 : 0) + Object.keys(e.milestones).length + Object.keys(e.vision).length;
+  return (e.title ? 1 : 0) + (e.pillar ? 1 : 0) + Object.keys(e.milestones).length + Object.keys(e.stages).length + Object.keys(e.vision).length;
 }
 
 export function GoalEditor() {
@@ -139,8 +158,11 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
   const [saving, setSaving] = useState(false);
   const goBack = useGoBack('/edit/goals');
   const navigate = useNavigate();
-  const errors = tried ? validate(draft) : { milestones: {}, vision: {} };
+  const errors = tried ? validate(draft) : { milestones: {}, stages: {}, vision: {} };
   const goal = bundle?.goal;
+  const today = useToday();
+  const pages = usePageTitles() ?? [];
+  const trackers = useTrackerNames() ?? [];
 
   const setMilestone = (key: string, patch: Partial<MilestoneRow>) => set({ milestones: draft.milestones.map((m) => (m.key === key ? { ...m, ...patch } : m)) });
   const setVision = (key: string, patch: Partial<VisionRow>) => set({ vision: draft.vision.map((v) => (v.key === key ? { ...v, ...patch } : v)) });
@@ -177,8 +199,17 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
         unlockedAt: v.unlockedAt,
       }));
       await goalRepo.save(
-        { id: goal?.id, title: draft.title.trim(), pillar: draft.pillar, why: draft.why.trim(), targetDate: draft.targetDate || undefined, status: draft.status },
-        milestones,
+        {
+          id: goal?.id,
+          title: draft.title.trim(),
+          pillar: draft.pillar,
+          why: draft.why.trim(),
+          targetDate: draft.targetDate || undefined,
+          status: draft.status,
+          page: draft.page || undefined,
+          tracker: draft.tracker || undefined,
+        },
+        [...stageDrafts(draft.stages, nowIso), ...milestones],
         vision,
       );
       goBack();
@@ -192,7 +223,7 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
     <Page>
       <form onSubmit={save} noValidate className="flex flex-col gap-2" aria-label={goal ? `Edit ${goal.title}` : 'New goal'}>
         <SectionHeader title={goal ? goal.title : 'New goal'} note={goal ? goal.status : 'a district on the map'} />
-        <div className="flex flex-col gap-4 px-2.5 pt-1 pb-3">
+        <div className="sec-body flex flex-col gap-4">
           <Field label="Goal">
             <TextInput value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="Sub-4 marathon" aria-invalid={!!errors.title} />
             {errors.title ? <ErrorText>{errors.title}</ErrorText> : null}
@@ -209,16 +240,38 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
           <ChoiceGroup label="Status">
             <ChipChoice options={STATUSES} value={draft.status} onChange={(s) => set({ status: s })} />
           </ChoiceGroup>
+          <Field label="Method page" hint="The notebook page that says how.">
+            <Select value={draft.page} onChange={(e) => set({ page: e.target.value })}>
+              <option value="">None</option>
+              {withCurrent(pages, draft.page).map((t) => (
+                <option key={t} value={t}>
+                  {pages.includes(t) ? t : `${t} (not in the notebook)`}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Measured by" hint="The tracker that shows progress.">
+            <Select value={draft.tracker} onChange={(e) => set({ tracker: e.target.value })}>
+              <option value="">None</option>
+              {withCurrent(trackers, draft.tracker).map((t) => (
+                <option key={t} value={t}>
+                  {trackers.includes(t) ? t : `${t} (no such tracker)`}
+                </option>
+              ))}
+            </Select>
+          </Field>
         </div>
 
+        <StagesSection rows={draft.stages} onChange={(stages) => set({ stages })} errors={errors.stages} today={today} />
+
         <SectionHeader title="Milestones" note={`progress ${preview.label}`} />
-        <div className="flex flex-col px-2.5 pb-3">
+        <div className="sec-body flex flex-col">
           {draft.milestones.length === 0 ? (
-            <p className="m-0 py-2 text-mid">Add the steps that prove progress. A number and a target make the bar move on its own.</p>
+            <p className="m-0 py-2 text-ash">Add the steps that prove progress. A number and a target make the bar move on its own.</p>
           ) : null}
           <ol className="m-0 flex list-none flex-col p-0" aria-label="Milestones">
             {draft.milestones.map((m, i) => (
-              <li key={m.key} className={`flex flex-col gap-3 py-3 ${i ? 'border-t border-faint' : ''}`}>
+              <li key={m.key} className={`flex flex-col gap-3 py-3 ${i ? 'border-t border-line' : ''}`}>
                 <Field label={`Milestone ${i + 1}`}>
                   <TextInput value={m.title} onChange={(e) => setMilestone(m.key, { title: e.target.value })} placeholder="Half marathon under 1:55" />
                 </Field>
@@ -246,7 +299,7 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
                 {errors.milestones[m.key] ? <ErrorText>{errors.milestones[m.key]}</ErrorText> : null}
                 <button
                   type="button"
-                  className="cursor-pointer self-start border-0 bg-transparent p-0 text-mid"
+                  className="cursor-pointer self-start border-0 bg-transparent p-0 text-ash"
                   onClick={() => set({ milestones: draft.milestones.filter((x) => x.key !== m.key) })}
                 >
                   Remove milestone {i + 1}
@@ -260,11 +313,11 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
         </div>
 
         <SectionHeader title="Vision" note="what reaching it buys" />
-        <div className="flex flex-col px-2.5 pb-3">
-          {draft.vision.length === 0 ? <p className="m-0 py-2 text-mid">Picture what this goal buys you, and what it costs in routines.</p> : null}
+        <div className="sec-body flex flex-col">
+          {draft.vision.length === 0 ? <p className="m-0 py-2 text-ash">Picture what this goal buys you, and what it costs in routines.</p> : null}
           <ol className="m-0 flex list-none flex-col p-0" aria-label="Vision items">
             {draft.vision.map((v, i) => (
-              <li key={v.key} className={`flex flex-col gap-3 py-3 ${i ? 'border-t border-faint' : ''}`}>
+              <li key={v.key} className={`flex flex-col gap-3 py-3 ${i ? 'border-t border-line' : ''}`}>
                 <Field label="Picture">
                   <TextInput value={v.title} onChange={(e) => setVision(v.key, { title: e.target.value })} placeholder="Finisher medal, under four hours" />
                 </Field>
@@ -278,7 +331,7 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
                 {errors.vision[v.key] ? <ErrorText>{errors.vision[v.key]}</ErrorText> : null}
                 <button
                   type="button"
-                  className="cursor-pointer self-start border-0 bg-transparent p-0 text-mid"
+                  className="cursor-pointer self-start border-0 bg-transparent p-0 text-ash"
                   onClick={() => set({ vision: draft.vision.filter((x) => x.key !== v.key) })}
                 >
                   Remove from the vision board
@@ -299,7 +352,7 @@ function GoalFormView({ bundle }: { bundle: GoalBundle | null }) {
           <div className="pt-4">
             <LoreSection type="goal" itemId={goal.id} />
           </div>
-          <div className="px-2.5 pt-6">
+          <div className="px-1 pt-3">
             <ConfirmAction
               label="Delete this goal"
               question={deleteQuestion(goal.title, bundle?.milestones.length ?? 0)}

@@ -8,6 +8,7 @@ import type { DayLog, Meal, Photo, Routine, RoutineLog } from '@/data/types';
 import { addDays, weekdayOf } from '@/lib/dates';
 import { isScheduled } from './daily';
 import { levelFromPoints } from './level';
+import { isPromise } from './quests';
 
 export type BadgeSprite = 'flame' | 'moon' | 'letter' | 'shoe' | 'drop' | 'dumbbell' | 'bowl' | 'camera' | 'star' | 'flag';
 
@@ -183,7 +184,8 @@ function questsBadge(dayLogs: BadgeInput['dayLogs'], target: number): Badge {
   let earnedOn: string | undefined;
   for (const d of sorted) {
     for (const q of d.quests ?? []) {
-      if (!q.done) continue;
+      // Promises made to the console are not quests the game set.
+      if (!q.done || isPromise(q)) continue;
       done++;
       if (done === target) earnedOn = d.date;
     }

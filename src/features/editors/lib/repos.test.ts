@@ -24,11 +24,14 @@ describe('world repositories', () => {
   it('archives and restores a routine to the end of the list', async () => {
     const gym = ids.routines.gym!;
     await routineOrderRepo.archive(gym);
-    expect((await db.routines.get(gym))?.archived).toBe(true);
+    const archived = await db.routines.get(gym);
+    expect(archived?.archived).toBe(true);
+    expect(archived?.archivedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     await routineOrderRepo.restore(gym);
     const r = await db.routines.get(gym);
     expect(r?.archived).toBe(false);
     expect(r?.sortOrder).toBe(8);
+    expect(r && 'archivedAt' in r).toBe(false);
   });
 
   it('saves a goal with milestone and vision diffs', async () => {

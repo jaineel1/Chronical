@@ -9,14 +9,16 @@ import { levelFromPoints } from '@/lib/game/level';
 import { dueHint, goalProgressLabel, isMetric, nextDueMilestone } from '@/features/editors/lib/progress';
 import { TextLink } from '@/features/editors/lib/ui';
 import { useToday } from '@/features/editors/lib/useToday';
+import { programStageLabel } from '@/features/programs/stages';
 import { PixelSprite } from '@/ui/PixelSprite';
 import { Bar, Empty, SectionHeader } from '@/ui/primitives';
-import { MID_PALETTE, PILLAR_ICON } from '@/ui/sprites';
+import { PILLAR_ART, PILLAR_ICON } from '@/ui/sprites';
 import { useMapData, useMapRoutines } from './queries';
-import { FLAG_MAP, SHIELD_MAP, shieldPalette } from './mapSprites';
+import { SHIELD_MAP, shieldPalette } from './mapSprites';
 import { shieldState, type ShieldState } from './shields';
 
-const FOG: CSSProperties = { backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 6px, var(--color-faint) 6px 7px)' };
+/** The lowest region's fog: hatching in the hairline colour over the tile. */
+const FOG: CSSProperties = { backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 7px, var(--color-line) 7px 8px)' };
 
 export function MapScreen() {
   useShellBar('Map', '5 regions, 20 districts');
@@ -39,7 +41,7 @@ export function MapScreen() {
       {empty ? (
         <Empty action={<TextLink to="/edit/goals/new">Add a goal</TextLink>}>Put the first goal on the map.</Empty>
       ) : null}
-      <div className="grid grid-cols-1 gap-[10px] pt-0.5 lg:grid-cols-2 lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {regions.map(({ pillar, level }) => (
           <Region
             key={pillar}
@@ -56,10 +58,10 @@ export function MapScreen() {
         ))}
       </div>
       {routines.routines.length > 0 ? (
-        <span className="px-2.5 text-mid">Shields: one per routine per week. Faint is spent. Red outline: today is not done.</span>
+        <span className="px-1 text-[13px] text-ash">Shields: one per routine per week. Faint is spent. Red outline: today is not done.</span>
       ) : null}
       {!empty ? (
-        <TextLink to="/edit/goals/new" className="px-2.5 pt-1">
+        <TextLink to="/edit/goals/new" className="px-1">
           Add a goal
         </TextLink>
       ) : null}
@@ -101,30 +103,35 @@ function Region({
   const own = routines.filter((r) => r.pillar === pillar);
 
   return (
-    <section aria-labelledby={`region-${pillar}`} data-fog={fog ? 'true' : undefined} className="flex flex-col border border-faint" style={fog ? FOG : undefined}>
-      <div className={`px-2.5 py-1.5 ${fog ? 'bg-paper-2/60' : 'bg-paper-2'}`}>
-        <div className={`flex items-center gap-[10px] ${dim}`}>
-          <PixelSprite map={PILLAR_ICON[pillar]} palette={MID_PALETTE} scale={2} />
-          <h2 id={`region-${pillar}`} className="m-0 flex-1 text-[16px] font-normal">
-            {label}
-          </h2>
-          <span aria-label={`level ${level.toFixed(1)}`}>{level.toFixed(1)}</span>
-        </div>
+    <section
+      aria-labelledby={`region-${pillar}`}
+      data-fog={fog ? 'true' : undefined}
+      className="tile flex flex-col gap-3 px-[18px] py-4 lg:p-5"
+      style={fog ? FOG : undefined}
+    >
+      <div className={`flex items-center gap-3 ${dim}`}>
+        <PixelSprite map={PILLAR_ICON[pillar]} palette={{ x: PILLAR_ART[pillar] }} scale={3} />
+        <h2 id={`region-${pillar}`} className="m-0 flex-1 font-display text-[17px] leading-[1.25] font-semibold">
+          {label}
+        </h2>
+        <span className="figure text-[22px]" aria-label={`level ${level.toFixed(1)}`}>
+          {level.toFixed(1)}
+        </span>
       </div>
-      <div className="flex flex-col gap-2 px-2.5 py-2">
-        <div className={`flex flex-col gap-2 ${dim}`}>
+      <div className="flex flex-col gap-2">
+        <div className={`flex flex-col gap-3 ${dim}`}>
           {goals.map((g) => (
-            <GoalRow key={g.id} goal={g} milestones={milestonesByGoal.get(g.id) ?? []} />
+            <GoalRow key={g.id} goal={g} milestones={milestonesByGoal.get(g.id) ?? []} today={today} />
           ))}
-          {goals.length === 0 && invite ? <span className="text-mid">No {label} goal on the map yet.</span> : null}
-          {due ? <span className="text-mid">{dueHint(due.milestone.title, due.days)}</span> : null}
+          {goals.length === 0 && invite ? <span className="text-ash">No {label} goal on the map yet.</span> : null}
+          {due ? <span className="text-[13px] text-ash">{dueHint(due.milestone.title, due.days)}</span> : null}
           {pillar === 'MIND' ? (
-            <Link to="/people" className="self-start no-underline">
+            <Link to="/people" className="link self-start">
               Open the people tree
             </Link>
           ) : null}
           {own.length > 0 ? (
-            <div className="flex flex-col gap-1 border-t border-faint pt-2">
+            <div className="flex flex-col gap-1 border-t border-line pt-3">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid={`shields-${pillar}`}>
                 {own.map((r) => (
                   <ShieldMark key={r.id} routine={r} state={shieldState(r, today, doneToday.has(r.id))} />
@@ -132,12 +139,12 @@ function Region({
               </div>
             </div>
           ) : null}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between text-[14px]">
             <TextLink to={`/edit/goals/new?pillar=${pillar}`}>+ goal</TextLink>
             <TextLink to="/edit/routines">Options</TextLink>
           </div>
         </div>
-        {fog ? <span className="text-mid">Still in fog. The lowest region clears as it levels.</span> : null}
+        {fog ? <span className="text-[13px] text-ash">Still in fog. The lowest region clears as it levels.</span> : null}
       </div>
     </section>
   );
@@ -164,20 +171,21 @@ function progressLabel(goal: Goal, milestones: Milestone[]): { value: number; la
   return { value: p.value, label: `${milestones.filter((m) => m.doneAt).length} of ${milestones.length}` };
 }
 
-function GoalRow({ goal, milestones }: { goal: Goal; milestones: Milestone[] }) {
+function GoalRow({ goal, milestones, today }: { goal: Goal; milestones: Milestone[]; today: string }) {
   const p = progressLabel(goal, milestones);
+  const stage = goal.status === 'active' ? programStageLabel(milestones, today) : undefined;
   return (
-    <Link to={`/edit/goals/${goal.id}`} className="flex flex-col gap-1 text-ink no-underline">
+    <Link to={`/edit/goals/${goal.id}`} className="raised flex flex-col gap-1.5 rounded-inner bg-slate-2/60 px-3.5 py-3 text-chalk no-underline hover:bg-slate-2">
       <span className="flex items-start gap-2">
-        <PixelSprite map={FLAG_MAP} palette={MID_PALETTE} scale={2} className="mt-[3px]" />
         <span className="line-clamp-2 min-w-0 flex-1 break-words">{goal.title}</span>
-        {goal.targetDate ? <span className="shrink-0 text-mid">by {formatShortDate(goal.targetDate)}</span> : null}
+        {goal.targetDate ? <span className="shrink-0 text-[13px] text-ash">by {formatShortDate(goal.targetDate)}</span> : null}
       </span>
-      <span className="flex items-center gap-[10px] pl-[18px]">
+      {stage ? <span className="text-[13px] text-ash">{stage}</span> : null}
+      <span className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1">
-          <Bar value={p.value * 100} max={100} />
+          <Bar value={p.value * 100} max={100} pillar={goal.pillar} />
         </span>
-        <span className="w-16 shrink-0 text-right text-mid">{p.label}</span>
+        <span className="min-w-16 shrink-0 text-right text-[13px] text-ash">{p.label}</span>
       </span>
     </Link>
   );
@@ -185,24 +193,24 @@ function GoalRow({ goal, milestones }: { goal: Goal; milestones: Milestone[] }) 
 
 function Vision({ items }: { items: VisionItem[] }) {
   return (
-    <section aria-label="Vision" className="flex flex-col gap-2 pt-3">
+    <section aria-label="Vision" className="flex flex-col">
       <SectionHeader title="Vision" note={items.length ? `${items.length} on the board` : 'what the goals buy'} />
-      <div className="flex flex-col px-2.5">
+      <div className="sec-body flex flex-col">
         {items.map((v, i) => (
           <Link
             key={v.id}
             to={`/edit/goals/vision/${v.id}`}
-            className={`flex items-start gap-3 py-2 text-ink no-underline ${i > 0 ? 'border-t border-faint' : ''}`}
+            className={`flex items-start gap-3 py-2.5 text-chalk no-underline ${i > 0 ? 'border-t border-line' : ''}`}
           >
-            {v.imageDataUrl ? <img src={v.imageDataUrl} alt="" className="h-10 w-10 shrink-0 object-cover" /> : null}
-            <span className="flex min-w-0 flex-col">
+            {v.imageDataUrl ? <img src={v.imageDataUrl} alt="" className="h-12 w-12 shrink-0 rounded-chip object-cover" /> : null}
+            <span className="flex min-w-0 flex-col gap-0.5">
               <span>{v.title}</span>
-              {v.gives ? <span className="text-mid">Gives: {v.gives}</span> : null}
-              {v.habitCost ? <span>Costs: {v.habitCost}</span> : null}
+              {v.gives ? <span className="text-[13px] text-ash">Gives: {v.gives}</span> : null}
+              {v.habitCost ? <span className="text-[13px]">Costs: {v.habitCost}</span> : null}
             </span>
           </Link>
         ))}
-        <TextLink to="/edit/goals/vision/new" className="pt-1">
+        <TextLink to="/edit/goals/vision/new" className="pt-2">
           Add to the vision board
         </TextLink>
       </div>

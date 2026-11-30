@@ -60,7 +60,7 @@ function BookFormView({ row }: { row: Book | null }) {
     <Page>
       <form onSubmit={save} noValidate className="flex flex-col gap-2" aria-label={row ? `Edit ${row.title}` : 'New book'}>
         <SectionHeader title={row ? row.title : 'New book'} note={row ? BOOK_STATUS_LABEL[row.status].toLowerCase() : 'lessons you apply'} />
-        <div className="flex flex-col gap-4 px-2.5 pt-1 pb-3">
+        <div className="sec-body flex flex-col gap-4">
           <Field label="Title">
             <TextInput value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="Deep Work" aria-invalid={!!titleError} />
             {titleError ? <ErrorText>{titleError}</ErrorText> : null}
@@ -81,7 +81,7 @@ function BookFormView({ row }: { row: Book | null }) {
           <div className="pt-4">
             <LoreSection type="book" itemId={row.id} />
           </div>
-          <div className="px-2.5 pt-6">
+          <div className="px-1 pt-3">
             <ConfirmAction
               label="Delete this book"
               question={`Delete ${row.title} and its lessons?`}
@@ -115,13 +115,13 @@ function Lessons({ bookId }: { bookId: string }) {
   }
 
   return (
-    <section aria-label="Lessons" className="flex flex-col gap-2 pt-4">
+    <section aria-label="Lessons" className="flex flex-col gap-2">
       <SectionHeader title="Lessons" note={lessons?.length ? `${lessons.length} kept` : 'none yet'} />
-      <div className="flex flex-col gap-3 px-2.5">
+      <div className="sec-body flex flex-col gap-3">
         {lessons?.length ? (
           <ul className="m-0 flex list-none flex-col p-0">
             {lessons.map((l, i) => (
-              <li key={l.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 ${i ? 'border-t border-faint' : ''}`}>
+              <li key={l.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 ${i ? 'border-t border-line' : ''}`}>
                 <span className="min-w-0 flex-1">{l.text}</span>
                 <ConfirmAction
                   quiet
@@ -131,7 +131,7 @@ function Lessons({ bookId }: { bookId: string }) {
                   askingClassName="basis-full order-last"
                   onConfirm={() => lessonRepo.remove(l.id)}
                 />
-                <span className="basis-full text-mid">
+                <span className="basis-full text-ash">
                   {l.appliedCount === 0
                     ? 'Not applied yet'
                     : `Applied ${l.appliedCount === 1 ? 'once' : `${l.appliedCount} times`}${l.lastApplied ? `, last on ${formatShortDate(l.lastApplied)}` : ''}`}
@@ -140,7 +140,7 @@ function Lessons({ bookId }: { bookId: string }) {
             ))}
           </ul>
         ) : null}
-        <form onSubmit={add} className="flex flex-col gap-3 border border-dashed border-faint p-3" aria-label="Add a lesson">
+        <form onSubmit={add} className="flex flex-col gap-3 border border-dashed border-line p-3" aria-label="Add a lesson">
           <Field label="A lesson, as something to do">
             <TextInput value={text} onChange={(e) => setText(e.target.value)} placeholder="Schedule the block the night before." />
           </Field>

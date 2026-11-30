@@ -9,7 +9,7 @@ export function PillarSelect({ value, label, onChange }: { value: Pillar | undef
   return (
     <select
       aria-label={label}
-      className="border-0 border-b border-faint bg-transparent py-1 text-ink outline-none focus:border-ink"
+      className="field min-h-11 rounded-inner border-0 bg-slate-2 px-3.5 py-2 text-chalk outline-none"
       value={value ?? ''}
       onChange={(e) => onChange(pillarFromLabel(e.target.value))}
     >
@@ -44,10 +44,10 @@ export function QuestEditor({
         {quests.map((q, i) => (
           <div key={q.id} className="flex flex-col gap-1.5">
             <TextInput className="font-serif text-[16px]" aria-label={`Quest ${i + 1}`} value={q.text} onChange={(e) => set(i, { text: e.target.value })} />
-            <TextInput className="font-serif text-[16px] text-mid" aria-label={`Reward for quest ${i + 1}`} placeholder="Reward" value={q.reward ?? ''} onChange={(e) => set(i, { reward: e.target.value })} />
+            <TextInput className="font-serif text-[16px] text-ash" aria-label={`Reward for quest ${i + 1}`} placeholder="Reward" value={q.reward ?? ''} onChange={(e) => set(i, { reward: e.target.value })} />
             <div className="flex items-center gap-4">
               <PillarSelect value={q.pillar} label={`Pillar for quest ${i + 1}`} onChange={(pillar) => set(i, { pillar })} />
-              <Button variant="text" className="text-mid" aria-label={`Delete quest ${i + 1}`} onClick={() => setQuests(quests.filter((_, j) => j !== i))}>
+              <Button variant="text" className="text-ash" aria-label={`Delete quest ${i + 1}`} onClick={() => setQuests(quests.filter((_, j) => j !== i))}>
                 Delete
               </Button>
             </div>

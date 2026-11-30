@@ -35,10 +35,10 @@ function MealRow({ item, n }: { item: DayMeal; n: number }) {
     return mealRepo.setNutrition(meal.id, Object.keys(next).length ? next : undefined, 'you');
   };
   return (
-    <li className="flex flex-col gap-3 border-t border-faint pt-4 first:border-t-0 first:pt-0" aria-label={`Meal ${n}`}>
+    <li className="flex flex-col gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0" aria-label={`Meal ${n}`}>
       <div className="grid grid-cols-[8rem_1fr] gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-mid">Slot of meal {n}</span>
+          <span className="text-ash">Slot of meal {n}</span>
           <Select value={meal.slot} onChange={(e) => void run(() => mealEditRepo.update(meal.id, { slot: e.target.value as MealSlot }))}>
             {MEAL_SLOTS.map((s) => (
               <option key={s} value={s}>
@@ -103,21 +103,21 @@ function AddMeal({ date }: { date: string }) {
   }
 
   return (
-    <form onSubmit={add} aria-label="Add a meal" className="flex flex-col gap-3 border border-dashed border-faint p-3">
+    <form onSubmit={add} aria-label="Add a meal" className="flex flex-col gap-3 border border-dashed border-line p-3">
       <ChoiceGroup label="Add a meal">
         <ChipChoice options={MEAL_SLOTS} value={slot} onChange={setSlot} />
       </ChoiceGroup>
       <div className="grid grid-cols-[1fr_5rem_6rem] gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-mid">New meal name</span>
+          <span className="text-ash">New meal name</span>
           <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Dal, rice and curd" autoComplete="off" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-mid">Count</span>
+          <span className="text-ash">Count</span>
           <TextInput value={count} onChange={(e) => setCount(e.target.value)} inputMode="decimal" placeholder="2" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-mid">Grams, optional</span>
+          <span className="text-ash">Grams, optional</span>
           <TextInput value={grams} onChange={(e) => setGrams(e.target.value)} inputMode="decimal" />
         </label>
       </div>

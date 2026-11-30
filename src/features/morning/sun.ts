@@ -1,9 +1,9 @@
 import type { DayLog } from '@/data/types';
-import { isPeriodQuest } from '@/lib/parse/weekly';
+import { letterQuests } from '@/lib/game/quests';
 
-/** Today's quests on the latest brief (weekly and monthly quests excluded, as in "Today's quests"). */
+/** Today's quests on the latest brief (weekly and monthly quests and promises excluded, as in "Today's quests"). */
 export function todaysQuestProgress(source: DayLog | null | undefined): { done: number; total: number } {
-  const quests = source ? source.quests.filter((q) => !isPeriodQuest(q)) : [];
+  const quests = source ? letterQuests(source.quests) : [];
   return { done: quests.filter((q) => q.done).length, total: quests.length };
 }
 

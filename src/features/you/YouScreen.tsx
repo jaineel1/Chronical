@@ -6,18 +6,18 @@ import { usePillars, useProfile, useSubStats } from '@/data/hooks';
 import { PILLARS, PILLAR_LABEL, SUBSTATS, type Pillar, type PillarState, type Skill, type SubStatState } from '@/data/types';
 import { dayNumber } from '@/lib/dates';
 import { levelFromPoints, playerPoints } from '@/lib/game/level';
+import { playerSummary } from '@/lib/game/xp';
 import { nextMilestoneLine, skillBand } from '@/features/editors/lib/skills';
 import { TextLink } from '@/features/editors/lib/ui';
-import { PixelSprite } from '@/ui/PixelSprite';
 import { Button, Empty, SectionHeader, StatRow } from '@/ui/primitives';
-import { HERO_MAP, HERO_PALETTE, SUN_MAP, SUN_PALETTE } from '@/ui/sprites';
 import { ProgressTeaser } from '@/features/progress/ProgressTeaser';
+import { XpScene } from '@/features/morning/XpScene';
 import { Achievements } from './Achievements';
 import { RankPanel } from './RankPanel';
 import { useSkills } from './queries';
 
-/** DotGothic16 draws Latin at half an em: 8px a character at 16px. */
-const CHAR_PX = 8;
+/** Onest at 15px averages a little under 7.5px a character. */
+const CHAR_PX = 7.5;
 
 export function YouScreen() {
   const profile = useProfile();
@@ -34,35 +34,23 @@ export function YouScreen() {
 
   return (
     <Page wide>
-      <div className="grid grid-cols-1 gap-x-10 gap-y-2 lg:grid-cols-2 lg:items-start">
-        <div className="flex min-w-0 flex-col gap-2">
-          <Scene />
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+        <div className="flex min-w-0 flex-col gap-3">
+          <XpScene summary={playerSummary(pillars)} />
           <Pillars pillars={pillars} subs={subs} />
           <ProgressTeaser />
         </div>
-        <div className="flex min-w-0 flex-col gap-2 lg:pt-1">
+        <div className="flex min-w-0 flex-col gap-3">
           <Skills skills={skills} ranking={ranking} onRank={() => setRanking((v) => !v)} />
           {ranking ? <RankPanel onClose={() => setRanking(false)} /> : null}
           <Achievements />
         </div>
       </div>
-      <p className="mt-3 border-t border-faint px-2.5 pt-2 text-mid">Wardrobe opens in chapter 3, with your real clothes.</p>
-      <TextLink to="/edit" className="px-2.5">
+      <p className="m-0 px-1 pt-1 text-[13px] text-ash">Wardrobe opens in chapter 3, with your real clothes.</p>
+      <TextLink to="/edit" className="px-1">
         Edit your world
       </TextLink>
     </Page>
-  );
-}
-
-/** The hero on a hairline of ground, the sun in the corner. Its own block: nothing overlaps it. */
-function Scene() {
-  return (
-    <div className="relative flex items-end justify-center pt-1 pb-3">
-      {/* On phones the mockup's sun sits 12px into the right gutter; on desktop it stays in its column. */}
-      <PixelSprite map={SUN_MAP} palette={SUN_PALETTE} scale={3} className="absolute top-1 -right-3 lg:right-1.5" />
-      <PixelSprite map={HERO_MAP} palette={HERO_PALETTE} scale={6} label="Your character" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-[10px] h-[2px] bg-faint" />
-    </div>
   );
 }
 
@@ -78,9 +66,9 @@ function Pillars({ pillars, subs }: { pillars: Record<Pillar, PillarState>; subs
     });
 
   return (
-    <section aria-label="Pillars" className="flex flex-col gap-2">
+    <section aria-label="Pillars" className="flex flex-col">
       <SectionHeader title="Pillars" note="no level cap" />
-      <div className="flex flex-col gap-[5px] px-2.5">
+      <div className="sec-body flex flex-col">
         {PILLARS.map((p) => {
           const expanded = open.has(p);
           const onKey = (e: KeyboardEvent) => {
@@ -99,15 +87,17 @@ function Pillars({ pillars, subs }: { pillars: Record<Pillar, PillarState>; subs
                 aria-label={`${PILLAR_LABEL[p]}, level ${levelFromPoints(pillars[p]?.points ?? 0).toFixed(1)}`}
                 onClick={() => toggle(p)}
                 onKeyDown={onKey}
-                className="cursor-pointer"
+                className="-mx-2 flex min-h-11 cursor-pointer items-center rounded-inner px-2 hover:bg-slate-2/60"
               >
-                <StatRow name={PILLAR_LABEL[p]} value={levelFromPoints(pillars[p]?.points ?? 0)} />
+                <div className="min-w-0 flex-1">
+                  <StatRow pillar={p} name={PILLAR_LABEL[p]} value={levelFromPoints(pillars[p]?.points ?? 0)} />
+                </div>
               </div>
               {expanded ? (
-                <div id={`substats-${p}`} className="flex flex-col gap-[5px]">
+                <div id={`substats-${p}`} className="flex flex-col gap-2 pb-2">
                   {SUBSTATS[p].map((name) => {
                     const s = subs.find((x) => x.pillar === p && x.name === name);
-                    return <StatRow key={name} sub name={name} value={levelFromPoints(s?.points ?? 0)} />;
+                    return <StatRow key={name} sub pillar={p} name={name} value={levelFromPoints(s?.points ?? 0)} />;
                   })}
                 </div>
               ) : null}
@@ -125,28 +115,28 @@ function Skills({ skills, ranking, onRank }: { skills: Skill[]; ranking: boolean
   const milestone = nextMilestoneLine(skills);
 
   return (
-    <section aria-label="Skills" className="flex flex-col gap-2">
+    <section aria-label="Skills" className="flex flex-col">
       <SectionHeader title="Skills, ranked by Claude" note="out of 100" />
       {skills.length === 0 ? (
-        <div className="px-2.5">
+        <div className="sec-body">
           <Empty action={<TextLink to="/edit/skills/new">Add a skill</TextLink>}>Add a skill the game master can rank.</Empty>
         </div>
       ) : (
-        <div className="flex flex-col gap-1.5 px-2.5">
+        <div className="sec-body flex flex-col">
           {skills.map((s) => (
-            <Link key={s.id} to={`/edit/skills/${s.id}`} className="text-ink no-underline" aria-label={`${s.name}, ${Math.round(s.level)} of 100, ${skillBand(s.level)}`}>
+            <Link key={s.id} to={`/edit/skills/${s.id}`} className="-mx-2 flex min-h-10 items-center rounded-inner px-2 text-chalk no-underline hover:bg-slate-2/60 [&>*]:flex-1" aria-label={`${s.name}, ${Math.round(s.level)} of 100, ${skillBand(s.level)}`}>
               <StatRow
                 name={s.name}
                 value={s.level}
                 max={100}
                 nameWidth={nameWidth}
                 format={(v) => String(Math.round(v))}
-                trailing={<span className="w-16 shrink-0 text-right text-mid">{skillBand(s.level).toLowerCase()}</span>}
+                trailing={<span className="w-[68px] shrink-0 text-right text-[13px] text-ash">{skillBand(s.level).toLowerCase()}</span>}
               />
             </Link>
           ))}
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <span className="min-w-0 text-mid">{milestone ?? 'Claude writes the next milestone for each skill when it ranks them.'}</span>
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <span className="min-w-0 text-[13px] text-ash">{milestone ?? 'Claude writes the next milestone for each skill when it ranks them.'}</span>
             <Button variant="outline" onClick={onRank} aria-expanded={ranking} className="shrink-0">
               Rank again
             </Button>

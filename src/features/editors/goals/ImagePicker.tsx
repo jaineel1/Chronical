@@ -9,14 +9,14 @@ export function ImagePicker({ value, onChange }: { value?: string; onChange: (da
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-mid">Photo, optional</span>
+      <span className="text-ash">Photo, optional</span>
       <div className="flex flex-wrap items-center gap-3">
         {value ? (
           <img src={value} alt="The chosen photo" className="h-10 w-10 shrink-0 object-cover" />
         ) : (
-          <span aria-hidden="true" className="h-10 w-10 shrink-0 border border-dashed border-faint" />
+          <span aria-hidden="true" className="h-10 w-10 shrink-0 border border-dashed border-line" />
         )}
-        <label htmlFor={id} className="cursor-pointer text-walnut">
+        <label htmlFor={id} className="cursor-pointer link">
           {busy ? 'Reading the photo' : value ? 'Change the photo' : 'Choose a photo'}
         </label>
         <input
@@ -40,7 +40,7 @@ export function ImagePicker({ value, onChange }: { value?: string; onChange: (da
           }}
         />
         {value ? (
-          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-mid" onClick={() => onChange(undefined)}>
+          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-ash" onClick={() => onChange(undefined)}>
             Remove the photo
           </button>
         ) : null}

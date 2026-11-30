@@ -45,7 +45,7 @@ export function OriginScreen() {
         note={profile.stateOfMeAt ? `updated ${formatShortDate(toDayKey(new Date(profile.stateOfMeAt)))}` : 'not written yet'}
       />
       <Section className="gap-2 pb-2">
-        <p className="text-mid">The game master reads this every night. Keep it true; edit it when your life changes.</p>
+        <p className="text-ash">The game master reads this every night. Keep it true; edit it when your life changes.</p>
         <TextArea
           value={stateOfMe}
           rows={14}
@@ -66,7 +66,7 @@ export function OriginScreen() {
               Undo changes
             </Button>
           ) : null}
-          {saved ? <span className="text-mid">Saved. Tonight's prompt uses it.</span> : null}
+          {saved ? <span className="text-ash">Saved. Tonight's prompt uses it.</span> : null}
         </span>
       </Section>
 
@@ -74,23 +74,21 @@ export function OriginScreen() {
         title="Origin Sheet"
         note={sheet ? `${countWords(sheet).toLocaleString('en-IN')} words` : undefined}
         action={
-          <Link to="/onboarding/part/1?edit=1" className="text-walnut no-underline" data-testid="edit-answers">
+          <Link to="/onboarding/part/1?edit=1" className="link" data-testid="edit-answers">
             Edit answers
           </Link>
         }
       />
       {sheet ? (
-        <>
+        <Section className="gap-3 pb-2">
           <SheetView md={sheet} limitParts={wholeSheet ? undefined : 1} />
-          <Section className="pb-2">
-            <Button variant="text" className="self-start px-0!" onClick={() => setWholeSheet((v) => !v)}>
-              {wholeSheet ? 'Show less' : 'Show the whole sheet'}
-            </Button>
-          </Section>
-        </>
+          <Button variant="text" className="self-start px-0!" onClick={() => setWholeSheet((v) => !v)}>
+            {wholeSheet ? 'Show less' : 'Show the whole sheet'}
+          </Button>
+        </Section>
       ) : (
         <Section className="pb-2">
-          <Empty action={<Link to="/onboarding/part/1?edit=1">Answer the Origin Sheet</Link>}>The sheet is empty. It takes about 40 minutes and saves as you go.</Empty>
+          <Empty action={<Link to="/onboarding/part/1?edit=1" className="link">Answer the Origin Sheet</Link>}>The sheet is empty. It takes about 40 minutes and saves as you go.</Empty>
         </Section>
       )}
 
@@ -98,14 +96,14 @@ export function OriginScreen() {
       <Section className="gap-3 pb-2">
         {sheet ? (
           <>
-            <p className="text-mid">
+            <p className="text-ash">
               Claude rereads the sheet and rewrites the State of Me. Skills, routines and goals you do not have yet come back as suggestions to add.
               {settings.excludeMoney ? ' Money stays out.' : ''}
             </p>
             <OriginRerun promptMd={promptMd} />
           </>
         ) : (
-          <p className="text-mid">Answer the sheet first; the prompt is built from it.</p>
+          <p className="text-ash">Answer the sheet first; the prompt is built from it.</p>
         )}
       </Section>
     </VaultPage>

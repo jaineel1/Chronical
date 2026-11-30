@@ -1,0 +1,301 @@
+/**
+ * The digest: one small document beside the save, `data/users/<id>/digest`, that a scheduled Claude run
+ * outside the page reads without reading the whole game: the scheduled run that sends the owner one push
+ * a day, and Claude in another chat or behind Siri when he asks about his day (`src/features/more/siri.ts`).
+ * The page keeps it current with no model call: built after a save round from what is in this browser,
+ * and written only when its content (everything but `at`) differs from what this page last wrote or read
+ * there. Never written on a timer by itself.
+ *
+ * Plain strings a person could read; each cut at 120 characters, each list capped, the whole document
+ * under 3 KB. With `settings.excludeMoney`, bills and anything in the money area stay out, and amounts
+ * are taken out of free text.
+ */
+import { isOpen } from '@/data/datedRepo';
+import { cardRepo } from '@/data/cardRepo';
+import { db } from '@/data/db';
+import type { HostStore } from '@/data/hostSave';
+import { routineLogRepo, routineRepo, timetableRepo } from '@/data/repo';
+import type { DatedItem, DayLog, Goal, Milestone, Routine } from '@/data/types';
+import { withoutAmounts } from '@/features/upcoming/horizon';
+import { dayShort, hoursOf, hoursText, lateWords } from '@/features/upcoming/when';
+import { currentStage } from '@/features/programs/stages';
+import { DEFAULT_ROLLOVER_HOUR, addDays, dayNumber, daysBetween, nowIso, todayKey, weekdayOf } from '@/lib/dates';
+import { areaOf } from '@/lib/game/areas';
+import { isScheduled } from '@/lib/game/daily';
+import { letterQuests, promisesIn } from '@/lib/game/quests';
+import { sayDo } from '@/lib/game/sayDo';
+import { TALK_NOTE_TITLE, parseTalk, parseTalkAll, unfiledJots } from '@/lib/prompt/talk';
+import { buildTimeline } from '@/lib/schedule/schedule';
+import { briefDigestLines } from '@/features/brief/build';
+import { readBrief } from '@/features/brief/read';
+
+export interface HostDigest {
+  /** ISO time this content was written. */
+  at: string;
+  /** The game day, 'YYYY-MM-DD'. */
+  day: string;
+  dayNo: number;
+  name: string;
+  late: string[];
+  today: string[];
+  routinesLeft: string[];
+  doneToday: number;
+  /** Names of today's routines already done. */
+  done: string[];
+  /** Today's timetable, plan blocks and routine windows in order: "18:00-19:00 Gym", a done one ends " (done)". */
+  plan: string[];
+  tomorrow: string[];
+  /** What is dated in the six days after tomorrow: "Mon 30 Nov exam: OS mid-sem". */
+  soon: string[];
+  week: string;
+  stage: string;
+  kept: string;
+  cardsDue: number;
+  jots: number;
+  /**
+   * The most urgent lines of the briefing (`src/features/brief/build.ts`): late and due today, then the
+   * next 7 days and exams in 14, "Send the invoice (2 days late)". At most 5. Optional: older digests lack it.
+   */
+  brief?: string[];
+}
+
+export type HostDigestContent = Omit<HostDigest, 'at'>;
+
+export const DIGEST_DOC = 'digest';
+export const DIGEST_TEXT_CHARS = 120;
+export const DIGEST_MAX_BYTES = 3000;
+export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5 } as const;
+/** How far ahead `soon` looks, counted from today. */
+const SOON_DAYS = 7;
+/** How far back an undone promise still counts as late (as on the coming-up tile). */
+const PROMISE_LATE_DAYS = 14;
+/** How far back unfiled jots are carried into a new day (as in the console). */
+const CARRY_DAYS = 3;
+
+function cut(text: string): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length <= DIGEST_TEXT_CHARS ? t : `${t.slice(0, DIGEST_TEXT_CHARS - 1).trimEnd()}…`;
+}
+
+const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
+
+/** Longest lists lose their last lines first until the document fits. */
+function fit(d: HostDigest): HostDigest {
+  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief'] as const;
+  const len = (k: (typeof lists)[number]) => d[k]?.length ?? 0;
+  while (bytes(d) > DIGEST_MAX_BYTES) {
+    const longest = [...lists].sort((a, b) => len(b) - len(a))[0]!;
+    if (!len(longest)) break;
+    d[longest]!.pop();
+  }
+  return d;
+}
+
+/** "exam: OS mid-sem" */
+function itemText(i: DatedItem, money: boolean): string {
+  return `${i.kind}: ${money ? i.text : withoutAmounts(i.text)}`;
+}
+
+function talkJots(note: { text: string } | undefined): { unfiled: number; answered: boolean } {
+  if (!note) return { unfiled: 0, answered: false };
+  return { unfiled: unfiledJots(parseTalk(note.text)).length, answered: parseTalkAll(note.text).some((t) => t.who === 'gm') };
+}
+
+/**
+ * The digest of the game in this browser for the game day of `now`, or undefined when there is no game.
+ * A few indexed reads; no model call.
+ */
+export async function buildDigest(now: Date = new Date()): Promise<HostDigest | undefined> {
+  const profile = await db.profile.get('me');
+  if (!profile) return undefined;
+  const rollover = profile.settings?.rolloverHour ?? DEFAULT_ROLLOVER_HOUR;
+  const money = !profile.settings?.excludeMoney;
+  const today = todayKey(rollover, now);
+  const tomorrow = addDays(today, 1);
+  const freshDay = profile.freshStartAt ? profile.freshStartAt.slice(0, 10) : '';
+
+  const [dated, logs, routines, routineLogs, due, notes, goals, milestones, timetable] = await Promise.all([
+    db.dated.toArray(),
+    db.dayLogs.where('date').between(addDays(today, -PROMISE_LATE_DAYS), today, true, true).toArray(),
+    routineRepo.listActive(),
+    routineLogRepo.forDate(today),
+    cardRepo.due(today),
+    db.notes.where('date').between(addDays(today, -CARRY_DAYS), today, true, true).toArray(),
+    db.goals.toArray(),
+    db.milestones.toArray(),
+    timetableRepo.list(),
+  ]);
+
+  const allowed = (i: DatedItem) => money || (i.kind !== 'bill' && i.area !== 'money');
+  const open = dated.filter((i) => isOpen(i) && allowed(i)).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99') || a.createdAt.localeCompare(b.createdAt));
+  const text = (s: string) => (money ? s : withoutAmounts(s));
+
+  // Late: dated items, then promises of the last two weeks not kept (a fresh start lets go of older ones).
+  const late: string[] = open.filter((i) => i.date < today).map((i) => `${itemText(i, money)} (${lateWords(daysBetween(i.date, today))})`);
+  const byDate = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+  for (const log of byDate) {
+    if (log.date >= today || log.date < freshDay) continue;
+    for (const q of promisesIn(log.quests ?? [])) if (!q.done) late.push(`promised: ${text(q.text)} (${lateWords(daysBetween(log.date, today))})`);
+  }
+
+  // Today: timed items first (time first), then untimed, then today's promises and the letter's quests.
+  const todayItems = open.filter((i) => i.date === today);
+  const todayLines = [...todayItems.filter((i) => i.time).map((i) => `${i.time} ${itemText(i, money)}`), ...todayItems.filter((i) => !i.time).map((i) => itemText(i, money))];
+  const todayLog = byDate.find((l) => l.date === today);
+  for (const q of promisesIn(todayLog?.quests ?? [])) if (!q.done) todayLines.push(`promised: ${text(q.text)}`);
+  const brief = [...byDate].reverse().find((l) => !!l.briefMd);
+  if (brief && addDays(brief.date, 1) === today) {
+    const written = brief.repliedAt ?? brief.updatedAt;
+    if (!(profile.freshStartAt && written < profile.freshStartAt)) {
+      for (const q of letterQuests(brief.quests ?? [])) if (!q.done) todayLines.push(`quest: ${text(q.text)}`);
+    }
+  }
+
+  const tomorrowItems = open.filter((i) => i.date === tomorrow);
+  const tomorrowLines = [...tomorrowItems.filter((i) => i.time).map((i) => `${i.time} ${itemText(i, money)}`), ...tomorrowItems.filter((i) => !i.time).map((i) => itemText(i, money))];
+  const soonLines = open.filter((i) => i.date > tomorrow && i.date <= addDays(today, SOON_DAYS)).map((i) => `${dayShort(i.date)} ${i.time ? `${i.time} ` : ''}${itemText(i, money)}`);
+
+  // Routines scheduled today, as the Today tile counts them.
+  const weekday = weekdayOf(today);
+  const doneIds = new Set(routineLogs.filter((l) => l.done).map((l) => l.routineId));
+  const scheduled = routines.filter((r: Routine) => isScheduled(r, weekday));
+  const shownRoutine = (r: Routine) => money || areaOf(r) !== 'money';
+  const routinesLeft = scheduled.filter((r) => !doneIds.has(r.id) && shownRoutine(r)).map((r) => text(r.name));
+  const doneToday = scheduled.filter((r) => doneIds.has(r.id)).length;
+  const done = scheduled.filter((r) => doneIds.has(r.id) && shownRoutine(r)).map((r) => text(r.name));
+
+  // The day's clock: timetable, plan blocks and routine windows. Timed dated items are in `today` already.
+  const planLines = buildTimeline({ date: today, weekday, entries: timetable, routines: routines.filter(shownRoutine), plan: todayLog?.plan ?? [] })
+    .filter((b) => b.kind !== 'break')
+    .map((b) => {
+      const isDone = b.kind === 'plan' ? b.done === true : b.kind === 'routine' && doneIds.has(b.id.slice('routine:'.length));
+      return `${b.start}-${b.end} ${text(b.title)}${isDone ? ' (done)' : ''}`;
+    });
+
+  const weekHours = hoursOf(open.filter((i) => i.date <= addDays(today, 6)));
+  const week = weekHours ? `${hoursText(weekHours)} of work due in the next 7 days` : '';
+
+  const s = sayDo(logs as Pick<DayLog, 'date' | 'quests'>[], today);
+  const kept = s.week.made ? `kept ${s.week.kept} of ${s.week.made} promises this week` : '';
+
+  // Jots: unfiled lines today, and earlier days' ones carried until Claude answers today.
+  const isTalk = (n: { kind: string; text: string }) => n.kind === 'rant' && n.text.startsWith(TALK_NOTE_TITLE);
+  const todayTalk = talkJots(notes.find((n) => n.date === today && isTalk(n)));
+  let jots = todayTalk.unfiled;
+  if (!todayTalk.answered) {
+    for (let i = 1; i <= CARRY_DAYS; i++) {
+      const t = talkJots(notes.find((n) => n.date === addDays(today, -i) && isTalk(n)));
+      jots += t.unfiled;
+      if (t.answered) break;
+    }
+  }
+
+  const briefLines = briefDigestLines((await readBrief(now)) ?? [], DIGEST_CAPS.brief);
+
+  return fit({
+    at: nowIso(),
+    day: today,
+    dayNo: profile.startedAt ? dayNumber(profile.startedAt, rollover, now) : 0,
+    name: cut(profile.displayName ?? ''),
+    late: late.slice(0, DIGEST_CAPS.late).map(cut),
+    today: todayLines.slice(0, DIGEST_CAPS.today).map(cut),
+    routinesLeft: routinesLeft.slice(0, DIGEST_CAPS.routinesLeft).map(cut),
+    doneToday,
+    done: done.slice(0, DIGEST_CAPS.done).map(cut),
+    plan: planLines.slice(0, DIGEST_CAPS.plan).map(cut),
+    tomorrow: tomorrowLines.slice(0, DIGEST_CAPS.tomorrow).map(cut),
+    soon: soonLines.slice(0, DIGEST_CAPS.soon).map(cut),
+    week: cut(week),
+    stage: cut(stageLine(goals, milestones, today, money)),
+    kept,
+    cardsDue: due.length,
+    jots,
+    brief: briefLines.map(cut),
+  });
+}
+
+/** "Invoicing module: stage 3 of 3, Send and track, 5 days left": the running stage that ends soonest. */
+export function stageLine(goals: readonly Goal[], milestones: readonly Milestone[], today: string, money = true): string {
+  let best: { line: string; end: string } | undefined;
+  for (const g of goals) {
+    if (g.status !== 'active') continue;
+    if (!money && areaOf(g) === 'money') continue;
+    const cur = currentStage(
+      milestones.filter((m) => m.goalId === g.id),
+      today,
+    );
+    if (!cur || cur.state !== 'running') continue;
+    const end = cur.stage.dueDate ?? '9999-12-31';
+    const left = cur.stage.dueDate ? daysBetween(today, cur.stage.dueDate) : undefined;
+    const leftText = left === undefined ? '' : left === 0 ? ', ends today' : `, ${left} day${left === 1 ? '' : 's'} left`;
+    const name = cur.stage.title.trim() || cur.stage.focus?.trim() || '';
+    const line = `${g.title}: stage ${cur.n} of ${cur.of}${name ? `, ${money ? name : withoutAmounts(name)}` : ''}${leftText}`;
+    if (!best || end < best.end) best = { line, end };
+  }
+  return best?.line ?? '';
+}
+
+/* ------------------------------ the store ------------------------------ */
+
+/** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief'];
+
+/** The content of a digest, in a fixed order, for comparing (`at` left out). */
+export function digestKey(d: Record<string, unknown> | undefined): string {
+  if (!d) return '';
+  return JSON.stringify(DIGEST_KEYS.map((k) => d[k] ?? null));
+}
+
+/** What this page last wrote or read at the digest, per player. */
+let last: { user: string; key: string } | null = null;
+let running: Promise<boolean> | null = null;
+let again = false;
+
+/** For tests: forget what this page last wrote or read. */
+export function forgetHostDigest(): void {
+  last = null;
+  running = null;
+  again = false;
+}
+
+async function syncOnce(store: HostStore, build: () => Promise<HostDigest | undefined>): Promise<boolean> {
+  const digest = await build();
+  if (!digest) return false;
+  const key = digestKey(digest as unknown as Record<string, unknown>);
+  if (last && last.user === store.userId && last.key === key) return false;
+  const doc = store.db.doc(`data/users/${store.userId}/${DIGEST_DOC}`);
+  // Another device may have written the same content already: read before writing.
+  const there = await doc.get();
+  if (there.exists && digestKey(there.data()) === key) {
+    last = { user: store.userId, key };
+    return false;
+  }
+  await doc.set({ ...digest, at: nowIso() });
+  last = { user: store.userId, key };
+  return true;
+}
+
+/**
+ * Brings the digest in the store up to date with this browser's game. Writes only when the content
+ * changed; calls while one runs make one more after it. Resolves true when it wrote.
+ */
+export function hostSyncDigest(store: HostStore, build: () => Promise<HostDigest | undefined> = () => buildDigest()): Promise<boolean> {
+  if (running) {
+    again = true;
+    return running;
+  }
+  const go = async (): Promise<boolean> => {
+    let wrote = false;
+    try {
+      do {
+        again = false;
+        wrote = (await syncOnce(store, build)) || wrote;
+      } while (again);
+    } finally {
+      running = null;
+    }
+    return wrote;
+  };
+  running = go();
+  return running;
+}

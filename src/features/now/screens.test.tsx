@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { ShellProvider } from '@/app/shellContext';
 import { dayLogRepo, resetAll, timetableRepo } from '@/data/repo';
 import { TimetableScreen } from '@/features/vault/TimetableScreen';
@@ -32,11 +32,21 @@ describe('NowScreen', () => {
     await waitFor(() => expect(screen.getByTestId('plan-block')).toHaveAttribute('aria-pressed', 'true'));
   }, 10_000);
 
-  it('moves to tomorrow and invites a timetable when there is none', async () => {
-    renderScreen(<NowScreen />);
+  it('shows the day in the path, and invites a timetable when there is none', async () => {
+    render(
+      <ShellProvider>
+        <MemoryRouter initialEntries={['/now/2026-10-20']}>
+          <Routes>
+            <Route path="now/*" element={<NowScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </ShellProvider>,
+    );
     expect(await screen.findByRole('link', { name: 'Add a timetable' }, { timeout: 4000 })).toHaveAttribute('href', '/vault/timetable');
-    fireEvent.click(screen.getByRole('button', { name: 'Tomorrow' }));
     expect(screen.getByText('Tuesday, 20 October')).toBeInTheDocument();
+    // The arrows live in the Day header now, not on the page.
+    expect(screen.queryByRole('button', { name: 'Tomorrow' })).toBeNull();
+    expect(screen.getByTestId('clock-title')).toHaveTextContent("The day's clock");
   }, 10_000);
 });
 

@@ -123,10 +123,10 @@ function RoutineFormView({ row }: { row: Routine | null }) {
     <Page>
       <form onSubmit={save} noValidate className="flex flex-col gap-2" aria-label={row ? `Edit ${row.name}` : 'New routine'}>
         <SectionHeader title={row ? row.name : 'New routine'} note={row?.archived ? 'archived' : 'real upside, real cost'} />
-        <div className="flex flex-col gap-4 px-2.5 pt-1 pb-3">
+        <div className="sec-body flex flex-col gap-4">
           {row?.archived ? (
-            <div className="flex items-center justify-between gap-3 border border-dashed border-faint p-3">
-              <span className="text-mid">Archived. It is off tonight's list; its streak and logs are kept.</span>
+            <div className="flex items-center justify-between gap-3 rounded-inner border border-dashed border-line p-3">
+              <span className="text-ash">Archived. It is off tonight's list; its streak and logs are kept.</span>
               <Button type="button" variant="outline" onClick={() => routineOrderRepo.restore(row.id)}>
                 Restore
               </Button>
@@ -156,10 +156,10 @@ function RoutineFormView({ row }: { row: Routine | null }) {
           </ChoiceGroup>
 
           <div role="group" aria-labelledby="routine-days" className="flex flex-col gap-1">
-            <span id="routine-days" className="text-mid">
+            <span id="routine-days" className="text-[13px] text-ash">
               Days
             </span>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-2">
               {WEEK_ORDER.map((d) => (
                 <span key={d} title={DAY_LONG[d]}>
                   <Chip active={draft.days.includes(d)} onClick={() => set({ days: draft.days.includes(d) ? draft.days.filter((x) => x !== d) : [...draft.days, d] })}>
@@ -168,7 +168,7 @@ function RoutineFormView({ row }: { row: Routine | null }) {
                 </span>
               ))}
             </div>
-            <span className="text-mid">{daysHint(draft.days)}</span>
+            <span className="text-[13px] text-ash">{daysHint(draft.days)}</span>
           </div>
 
           <Field label="Time window, optional" hint="Shown as a hint on the night log.">
@@ -208,7 +208,7 @@ function RoutineFormView({ row }: { row: Routine | null }) {
       </form>
 
       {row && !row.archived ? (
-        <div className="px-2.5 pt-6">
+        <div className="px-1 pt-3">
           <ConfirmAction
             label="Archive this routine"
             question={`Archive ${row.name}? It leaves tonight's list. Its streak and logs are kept, and you can restore it from the list.`}

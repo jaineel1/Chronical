@@ -20,6 +20,7 @@ import {
   type TomorrowInput,
   type TonightInput,
 } from './dayLog';
+import { labelStateOfMe, withoutRetired, type RetiredSetup } from './retired';
 import { GAME_MASTER_PREAMBLE, RULE, VOICE_RULES, estimateTokens, joinBlocks, section, stripMoney } from './shared';
 
 export const RECENT_DAYS = 14;
@@ -66,6 +67,16 @@ export interface NightlyInput {
   targets?: Settings['targets'];
   /** The mind web; the prompt shows an excerpt of it. */
   web: { nodes: WebNode[]; edges: WebEdge[] };
+  /**
+   * What the parts know right now (coming up, trackers, the notebook, cards), each a markdown block
+   * starting with its own heading. The letter reads them; the console prompt has its own copy.
+   */
+  partBlocks?: string[];
+  /**
+   * Archived routines and goals no longer active (their mind-web nodes are left out), and whether the State of
+   * Me predates the last fresh start (it is labelled as history). Optional: absent, nothing is left out.
+   */
+  retired?: RetiredSetup;
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,15 +249,22 @@ interface DataParts {
   webNodes: number;
 }
 
+/** The mind web excerpt, without the nodes of retired routines and goals. */
+export function webBlock(input: Pick<NightlyInput, 'web' | 'retired'>, maxNodes: number): string | undefined {
+  const { nodes, edges } = withoutRetired(input.web, input.retired?.ids);
+  return webExcerpt(nodes, edges, { maxNodes, maxTokens: WEB_EXCERPT_TOKENS });
+}
+
 function dataHalf(input: NightlyInput, parts: DataParts): string {
   return joinBlocks(
     glanceBlock(input.tonight),
     notesBlock(input.notes),
     tomorrowBlock(input.tomorrow),
     targetsBlock(input.targets, input.tonight),
-    webExcerpt(input.web.nodes, input.web.edges, { maxNodes: parts.webNodes, maxTokens: WEB_EXCERPT_TOKENS }),
-    stateOfMeBlock(input.stateOfMeMd),
+    webBlock(input, parts.webNodes),
+    labelStateOfMe(stateOfMeBlock(input.stateOfMeMd), input.retired?.stateOfMeBeforeFreshStart),
     goalsBlock(input.goals),
+    ...(input.partBlocks ?? []),
     peopleBlock(input.quietPeople),
     readingBlock(input.reading),
     skillsBlock(input.skills),

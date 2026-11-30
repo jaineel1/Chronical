@@ -22,11 +22,11 @@ export function EditIndex() {
   return (
     <Page>
       <SectionHeader title="Your world" note="what the game is made of" />
-      <nav aria-label="Editors" className="flex flex-col px-2.5">
+      <nav aria-label="Editors" className="sec-body flex flex-col">
         {rows.map((r, i) => (
-          <Link key={r.to} to={r.to} className={`flex items-center justify-between gap-3 py-3 text-ink no-underline ${i ? 'border-t border-faint' : ''}`}>
+          <Link key={r.to} to={r.to} className={`flex items-center justify-between gap-3 py-3 text-chalk no-underline ${i ? 'border-t border-line' : ''}`}>
             <span>{r.label}</span>
-            <span className="flex items-center gap-3 text-mid">
+            <span className="flex items-center gap-3 text-ash">
               {r.note}
               <ChevronIcon size={12} />
             </span>

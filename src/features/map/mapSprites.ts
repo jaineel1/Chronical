@@ -1,5 +1,5 @@
 /** Pixel maps for the Map: the routine shield and the goal flag. 'o' is the outline, 'x' the fill. */
-import { PAPER } from '@/ui/sprites';
+import { EMBER_ART } from '@/ui/sprites';
 
 export const SHIELD_MAP = [
   'ooooooo',
@@ -14,10 +14,10 @@ export const SHIELD_MAP = [
 
 export type ShieldLook = { used: boolean; atRisk: boolean };
 
-/** Full ink while the week's shield is unused, faint once spent; the outline turns red when the streak is at risk. */
+/** Chalk while the week's shield is unused, line grey once spent; the outline turns red when the streak is at risk. */
 export function shieldPalette({ used, atRisk }: ShieldLook): Readonly<Record<'o' | 'x', string>> {
-  const fill = used ? PAPER.faint : PAPER.ink;
-  return { o: atRisk ? PAPER.red : fill, x: fill };
+  const fill = used ? EMBER_ART.line : EMBER_ART.chalk;
+  return { o: atRisk ? '#ff7066' : fill, x: fill };
 }
 
 export const FLAG_MAP = ['xxxx.', 'xxxx.', 'xxx..', 'x....', 'x....', 'x....', 'x....'] as const;

@@ -1,15 +1,18 @@
 import { useLatestBrief } from '@/data/hooks';
 import { formatToNext, type PlayerSummary } from '@/lib/game/xp';
 import { PixelSprite } from '@/ui/PixelSprite';
-import { HERO_MAP, HERO_PALETTE, SUN_MAP, SUN_PALETTE } from '@/ui/sprites';
+import { SUN_MAP } from '@/ui/sprites';
 import { ProgressLine } from '@/features/campfire/parts';
 import '@/theme/anim-fire.css';
 import { SUN_HORIZON_TOP, sunTop, todaysQuestProgress } from './sun';
 
+/** The sun in the accent: it is the one warm thing in the level tile. */
+const SUN_PALETTE_EMBER = { x: '#ff8a1f' } as const;
+
 /**
- * The morning scene: the hero on a hairline ground, the sun on the right, and progress to the next
- * level. Its own 112px block, so nothing below can slide under the sprite. The sun climbs from the
- * horizon as today's quests on the latest brief are done, moving in steps.
+ * The level tile: the player's level as a big figure, progress to the next level, and the sun on the
+ * right. A bone tile 112px high, so the sun's track is fixed. The sun climbs from the horizon as today's
+ * quests on the latest brief are done, moving in steps.
  */
 export function XpScene({ summary }: { summary: PlayerSummary | undefined }) {
   const text = summary ? formatToNext(summary) : '';
@@ -19,19 +22,18 @@ export function XpScene({ summary }: { summary: PlayerSummary | undefined }) {
   // Until the brief is read, the sun waits on the horizon; it then climbs to where the day stands.
   const top = source === undefined ? SUN_HORIZON_TOP : sunTop(quests.done, quests.total);
   return (
-    <div className="relative h-28 shrink-0" data-testid="xp-scene">
-      <PixelSprite
-        map={SUN_MAP}
-        palette={SUN_PALETTE}
-        scale={3}
-        className="sun-move absolute right-1.5"
-        style={{ top }}
-      />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-4 h-[2px] bg-faint" />
-      <div className="absolute right-10 bottom-[18px] left-5 flex items-end gap-8 lg:left-3 lg:gap-[30px]">
-        <PixelSprite map={HERO_MAP} palette={HERO_PALETTE} scale={4} />
-        <div className="mb-[14px] flex max-w-[170px] min-w-0 flex-1 flex-col gap-1.5 lg:max-w-[240px]">
-          <span className="text-mid" data-testid="xp-line">
+    <div className="tile-bone relative h-28 shrink-0 overflow-hidden" data-testid="xp-scene">
+      <PixelSprite map={SUN_MAP} palette={SUN_PALETTE_EMBER} scale={3} className="sun-move absolute right-7" style={{ top }} />
+      <div aria-hidden="true" className="absolute right-4 top-[94px] h-px w-[47px] bg-bone-ink/20" />
+      <div className="absolute inset-y-0 left-5 right-[84px] flex items-center gap-5 lg:left-6">
+        {summary ? (
+          <div className="flex shrink-0 flex-col">
+            <span className="text-[13px] text-bone-mute">Level</span>
+            <span className="figure text-[56px]">{Math.floor(summary.level)}</span>
+          </div>
+        ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-2 pt-4">
+          <span className="text-[13px] text-bone-mute" data-testid="xp-line">
             {text}
           </span>
           <ProgressLine value={value} label={`Level progress ${Math.round(value * 100)} percent`} />

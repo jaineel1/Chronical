@@ -49,14 +49,14 @@ export function RoutinesSection({ date, routines, logs, closed, notes }: Props) 
     const tick = ticked.get(routine.id);
     const roll = grew.get(routine.id);
     return (
-      <div key={routine.id} className="flex items-center gap-3">
+      <div key={routine.id} className="flex min-h-11 items-center gap-3 py-1">
         <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
           <LiveCheck className={pulseClass(tick)} checked={!!log?.done} onCheckedChange={(next) => toggle(routine.id, next)} aria-label={routine.name} />
           <span className="relative min-w-0 flex-1">
             {routine.name}
             {routine.weight > 0 ? <TickPop nonce={tick} text={formatGain(routine.weight)} className="right-1" /> : null}
           </span>
-          <span className="shrink-0 overflow-hidden text-mid">
+          <span className="shrink-0 overflow-hidden text-[13px] text-ash">
             {scheduledToday ? (
               <span key={roll ?? 'still'} className={`block ${roll === undefined ? '' : 'rw-tick'}`}>
                 {formatStreak(streak)}
@@ -66,7 +66,7 @@ export function RoutinesSection({ date, routines, logs, closed, notes }: Props) 
             )}
           </span>
         </label>
-        <Link to={`/edit/routines/${routine.id}`} aria-label={`Edit ${routine.name}`} className="shrink-0 text-walnut no-underline">
+        <Link to={`/edit/routines/${routine.id}`} aria-label={`Edit ${routine.name}`} className="link shrink-0 text-[13px]">
           edit
         </Link>
       </div>
@@ -82,14 +82,14 @@ export function RoutinesSection({ date, routines, logs, closed, notes }: Props) 
         ) : (
           <>
             {scheduled.length ? (
-              <div className="flex flex-col gap-1.5" data-testid="routines">
+              <div className="flex flex-col divide-y divide-line" data-testid="routines">
                 {scheduled.map(row)}
               </div>
             ) : (
-              <span className="text-mid">Nothing is scheduled tonight.</span>
+              <span className="text-ash">Nothing is scheduled tonight.</span>
             )}
             {notes.map((n) => (
-              <span key={n} className={isShieldNote(n) ? 'text-mid' : 'text-red'}>
+              <span key={n} className={isShieldNote(n) ? 'text-ash' : 'text-bad'}>
                 {n}
               </span>
             ))}
@@ -98,7 +98,7 @@ export function RoutinesSection({ date, routines, logs, closed, notes }: Props) 
                 <TextButton className="self-start" onClick={() => setShowRest((v) => !v)} aria-expanded={showRest}>
                   {showRest ? 'Hide the rest' : 'Show the rest'}
                 </TextButton>
-                {showRest ? <div className="flex flex-col gap-1.5">{rest.map(row)}</div> : null}
+                {showRest ? <div className="flex flex-col divide-y divide-line">{rest.map(row)}</div> : null}
               </>
             ) : null}
           </>

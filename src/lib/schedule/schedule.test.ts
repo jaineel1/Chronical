@@ -118,6 +118,13 @@ describe('buildTimeline', () => {
     expect(t[0]).toMatchObject({ kind: 'plan', title: 'Deep work', sub: 'Work', done: true, planId: 'a' });
   });
 
+  it('draws an evening plan block that runs past midnight up to midnight', () => {
+    const plan: PlanBlock[] = [{ id: 'n', start: '23:00', end: '00:30', text: 'Ship the invoice module' }];
+    const t = buildTimeline({ date: MON, weekday: 1, entries: [], routines: [], plan });
+    expect(t).toHaveLength(1);
+    expect(t[0]).toMatchObject({ kind: 'plan', start: '23:00', end: '24:00', endMin: 1440 });
+  });
+
   it('keeps overlapping blocks, both shown', () => {
     const run = routine({ name: 'Run', window: '14:00-15:00' });
     const t = buildTimeline({ date: MON, weekday: 1, entries: [cd], routines: [run] });

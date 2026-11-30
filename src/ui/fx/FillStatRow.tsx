@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import '@/theme/anim-rewards.css';
+import type { Pillar } from '@/data/types';
+import { PILLAR_FILL } from '@/ui/primitives';
 
 /**
- * The same row as `StatRow` (name | 4px bar | value | trailing), with a bar that can fill from
+ * The same row as `StatRow` (name | 6px round bar | value | trailing), with a bar that can fill from
  * `from` to `value` once. Without `from` it renders exactly like `StatRow`.
  */
 export function FillStatRow({
@@ -12,6 +14,7 @@ export function FillStatRow({
   max = 10,
   trailing,
   nameWidth = 84,
+  pillar,
 }: {
   name: string;
   value: number;
@@ -20,6 +23,8 @@ export function FillStatRow({
   max?: number;
   trailing?: ReactNode;
   nameWidth?: number;
+  /** Colours the bar with the pillar's colour. */
+  pillar?: Pillar;
 }) {
   const pct = (v: number) => Math.max(0, Math.min(100, (v / max) * 100));
   const to = `${pct(value)}%`;
@@ -30,10 +35,10 @@ export function FillStatRow({
       <span style={{ width: nameWidth }} className="shrink-0 truncate">
         {name}
       </span>
-      <div className="h-1 flex-1 bg-faint">
-        <div className={`h-1 bg-mid ${animate ? 'rw-fill' : ''}`} style={style} data-testid={animate ? 'bar-fill' : undefined} />
+      <div className="bar-track h-1.5 flex-1 overflow-hidden rounded-full">
+        <div className={`h-1.5 rounded-full ${pillar ? PILLAR_FILL[pillar] : 'bg-current'} ${animate ? 'rw-fill' : ''}`} style={style} data-testid={animate ? 'bar-fill' : undefined} />
       </div>
-      <span className="w-[30px] shrink-0 text-right">{value.toFixed(1)}</span>
+      <span className="w-[32px] shrink-0 text-right tabular-nums">{value.toFixed(1)}</span>
       {trailing}
     </div>
   );

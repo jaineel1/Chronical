@@ -11,15 +11,15 @@ const SPARKS: { dx: number; dy: number; red: boolean }[] = [
   { dx: 24, dy: 12, red: true },
 ];
 
-/** "Body reached level 8" on an ink strip that wipes in, with a few pixel sparks off its end. */
+/** "Body reached level 8" on a chalk pill that wipes in, with a few sparks off its end. */
 export function LevelUpBanner({ text }: { text: string }) {
   return (
     <div className="relative" role="status" data-testid="level-up">
-      <div className="rw-banner bg-ink px-2.5 py-1 text-paper">{text}</div>
+      <div className="rw-banner rounded-full bg-chalk px-4 py-2 font-medium text-bone-ink">{text}</div>
       <span aria-hidden="true" className="absolute top-1/2 right-6 h-0 w-0">
         {SPARKS.map((s, i) => {
           const style: CSSProperties & Record<'--rw-dx' | '--rw-dy', string> = { '--rw-dx': `${s.dx}px`, '--rw-dy': `${s.dy}px` };
-          return <span key={i} className={`rw-spark absolute top-0 left-0 h-1 w-1 ${s.red ? 'bg-red' : 'bg-paper'}`} style={style} />;
+          return <span key={i} className={`rw-spark absolute top-0 left-0 h-1.5 w-1.5 rounded-full ${s.red ? 'bg-ember' : 'bg-chalk'}`} style={style} />;
         })}
       </span>
     </div>

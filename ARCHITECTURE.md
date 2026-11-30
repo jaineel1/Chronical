@@ -5,25 +5,32 @@
 1. **Local first.** IndexedDB (Dexie) is the source of truth. Every row has `id`, `createdAt`, `updatedAt` so
    a sync layer (SQLite + PowerSync, or Supabase) can be added without touching screens.
 2. **The player owns the loop.** No API keys are needed. The app writes prompts; the player carries them to
-   Claude and back. An optional API key path exists in Settings for one-tap nights.
+   Claude and back. An optional API key path exists in Settings for one-tap nights. In the claude.ai build the
+   page asks Claude itself, on the player's own account, and only when the player asks (Ask Claude on a hand-off,
+   a line to the voice console); copy and paste stays available next to it.
 3. **Pure logic is pure.** Parsers, prompt builders, the Origin Sheet compiler and the game math are plain
    functions with unit tests. Screens are thin.
-4. **One design system.** Paper tokens, `SectionHeader` + `Section` structure, pixel sprites from string maps.
-   No cards, no shadows, no rounded corners, red only for signals.
+4. **One design system.** Ember (`docs/design-ember.md`): one dark world of rounded tiles, `Tile` or
+   `SectionHeader` + `Section`, one ember accent per screen, line icons, pixel sprites only where the art is the
+   content. No borders, shadows or gradients on tiles.
 
 ## Layers
 
 ```
-src/app        HashRouter, Shell (ink top bar, bottom nav, desktop rail), RequireOnboarded, shell context
+src/app        HashRouter, Shell (compact top row, floating phone nav, desktop rail), RequireOnboarded, shell context;
+               claude.ai build: HostGate (waits for the save in the account), HostSave (runs the save rounds)
 src/theme      tokens.css — Tailwind v4 @theme tokens, base styles, .letter prose
 src/ui         primitives (SectionHeader, Bar, StatRow, Button, Chip, Field…), icons, PixelSprite, sprites,
                PromptHandoff (copy prompt → open Claude → paste reply)
 src/data       types.ts (entities), db.ts (Dexie schema v1), repo.ts (repositories, backup, reset),
                hooks.ts (useLiveQuery hooks), seed.ts (demo world + DEMO_REPLY_MD)
-src/lib        dates (day keys, 4 AM rollover), clipboard, game/ (level curve, daily delta, streaks, apply),
-               prompt/ (shared preamble, nightly, weekly, deep, origin, skill, lore), parse/ (sections,
+src/lib        dates (day keys, 4 AM rollover), clipboard, game/ (level curve, daily delta, streaks, apply,
+               quests: letter quests vs promises), prompt/ (shared preamble, nightly, weekly, deep, origin, skill,
+               lore, console, talk, retired: what a fresh start retired), claude/ (host capabilities, voice),
+               parse/ (sections,
                reply, weekly, origin, skill, lore), compile/ (originSheet)
-src/features   morning, campfire, you, map, people, vault, onboarding, editors — one folder per screen
+src/features   morning, campfire, you, map, people, vault, onboarding, editors, now, web, console — one folder per
+               screen
 ```
 
 ## Data model
@@ -53,10 +60,16 @@ the −0.5 × weight.
 ## The loop
 
 ```
-Campfire ─ gather ─▶ buildNightlyPrompt ─▶ clipboard ─▶ Claude ─▶ clipboard ─▶ parseNightlyReply ─▶ DayLog
-                                                                              ├─▶ applyNightStats
-                                                                              └─▶ prompts (dataset)
+                                      ┌─▶ clipboard ─▶ Claude ─▶ clipboard ─┐       (every build)
+Campfire ─ gather ─▶ buildNightlyPrompt ┤                                     ├─▶ parseNightlyReply ─▶ DayLog
+                                      └─▶ sampler (Ask Claude) ─────────────┘       (claude.ai build)
+                                                                                   ├─▶ applyNightStats
+                                                                                   └─▶ prompts (dataset)
 ```
+
+Both paths end in the same `onReply` of `PromptHandoff`, so a reply is parsed and saved the same way whether it
+was pasted or asked for. In the claude.ai build *Send tonight's log* from the voice console runs the same three
+steps (`features/console/night.ts`: close the night, ask, accept the reply).
 
 Prompt layers: game-master preamble and voice → task and exact reply format → `---` → State of Me →
 goals, quiet people, books and lessons, skills → month digests → last 14 compressed days → tonight in full.
@@ -70,11 +83,50 @@ All parsers are built on `src/lib/parse/sections.ts`, which splits tagged markdo
 tolerates the ways Claude tends to write headers. A nightly reply without `## BRIEF` is rejected and kept as a
 raw draft so nothing is lost.
 
+## Voice console
+
+The home route of the claude.ai build (`src/features/console/`): tiles of the day (`ui/`, each opening a detail
+sheet) and the conversation with Claude (`Conversation.tsx`; a sheet on the phone, a column beside the tiles on
+desktop). Every word follows one path:
+
+```
+words ─▶ useVoice ─▶ session.ask ─▶ gatherNightlyInput + readConsoleExtras
+                                   ─▶ buildConsoleContext / buildConsoleMessages
+                                   ─▶ sampler (Opus by name, "complex" tier as fallback) with the page's tools
+                                        └─▶ tools write through repositories and report what they kept, and where
+                                   ─▶ reply saved into the day's talk note ─▶ spoken (talk mode, replies on)
+```
+
+- `useVoice` turns speech into lines. Talk: Speak or Space opens the microphone, a pause sends. Wake: the
+  microphone stays open and only what follows "Hey Claude" is taken. Typing goes straight to `session.ask`.
+- `VoiceSessionProvider` (`session.tsx`) sits above the routes, so a talk carries across screens. It saves the
+  line into the day's talk note before Claude answers, so a failed answer loses nothing. A new line never waits:
+  it cuts the answer being written (kept in the talk, marked as cut) and is answered with the whole talk. Stop and
+  Esc stop the answer, the voice and tonight's letter. While tonight's letter is being written a line is held and
+  sent once the letter is in.
+- The prompt (`src/lib/prompt/console.ts`) is Claude speaking as itself, not the game master: it is the one prompt
+  that does not open with `GAME_MASTER_PREAMBLE`. It is rebuilt for every line from the game as it stands: the
+  clock, today's timeline, plan and timetable, routines, goals, promises (today, late, ahead), the letter's quests,
+  targets, pending proposals, what is no longer current after a fresh start, potential, names to match, recent
+  talks, the State of Me, the mind web, skills and recent days, and today's log so far. The last 30 turns of the
+  day travel as the conversation.
+- Tools (`voiceTools` in `commands.ts`). Written at once: `log` (today's numbers, routines, meals, notes,
+  contacts, quests and promises done), `plan` (a day's time blocks and the promises for that day), `remember`
+  (the mind web). Proposed only: `propose` (routines, goals, milestones, targets, timetable, State of Me, fresh
+  start, people, skills, sub-stats), applied by `decide` after a yes in a later message, or by Apply. Read-only:
+  `look`. Also `show` (a screen or a pillar) and `send_night_log`. Each kept item is shown under the reply with
+  its shelf.
+- Promises are quests with `by: 'talk'` on the day they are due. Morning shows them under *Promised*, apart from
+  the letter's quests (`src/lib/game/quests.ts`), and the nightly prompt lists them on their own line.
+- Start fresh (`fresh.ts`) archives every routine (`archivedAt`) and parks every active goal; the console and
+  nightly prompts then leave their mind-web nodes out and label an older State of Me (`src/lib/prompt/retired.ts`).
+- The talk note is a rant note, so tonight's letter reads the whole day's talk.
+
 ## Routing
 
 HashRouter, so the build runs from any static path. `/onboarding/*` is outside the shell. Inside it:
-`/` Morning, `/campfire`, `/you`, `/map`, `/people`, `/vault/*`, `/edit/*` (routines, goals, skills, people,
-books, vision).
+`/` Morning (the voice console in the claude.ai build, with Morning at `/morning`), `/campfire`, `/you`, `/map`,
+`/people`, `/vault/*`, `/edit/*` (routines, goals, skills, people, books, vision).
 
 ## Testing
 

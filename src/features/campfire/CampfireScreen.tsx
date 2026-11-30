@@ -5,6 +5,7 @@ import { useShellBar } from '@/app/shellContext';
 import { useDayLog, useProfile, useRoutinesForDate, type RoutineWithLog } from '@/data/hooks';
 import { dayLogRepo } from '@/data/repo';
 import type { Book, DayLog, Profile } from '@/data/types';
+import { isHosted } from '@/lib/claude/host';
 import { DEFAULT_ROLLOVER_HOUR, addDays, todayKey, weekdayOf } from '@/lib/dates';
 import { clockTime, dayNoFor } from '@/lib/game/calendar';
 import { planClose, summariseNightWarnings } from '@/lib/game/streaks';
@@ -61,7 +62,7 @@ export function CampfireScreen() {
 /** Tonight or yesterday: the one switch for logging a missed night. */
 function DayPicker({ past, onPick }: { past: boolean; onPick: (past: boolean) => void }) {
   return (
-    <div role="group" aria-label="Which night" className="flex gap-1.5 px-2.5 pb-1">
+    <div role="group" aria-label="Which night" className="flex gap-2">
       <Chip active={!past} onClick={() => onPick(false)}>
         Tonight
       </Chip>
@@ -140,26 +141,26 @@ function NightLog({
 
   return (
     <Page wide>
-      <div className="flex flex-col gap-2 lg:max-w-[760px]">
+      <div className="flex flex-col gap-3 lg:max-w-[760px]">
       {dayPicker}
       <FireScene logged={logged} total={total} />
       {log?.briefMd ? <LetterIn past={past} editing={editing} summary={log.summaryMd} rantReply={editing ? undefined : log.rantReplyMd} onEdit={() => setEditing(true)} /> : null}
       </div>
       {editing ? (
         <>
-          <div className="grid grid-cols-1 gap-x-10 gap-y-2 lg:grid-cols-2 lg:items-start">
-          <div className="flex min-w-0 flex-col gap-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+          <div className="flex min-w-0 flex-col gap-3">
           <RoutinesSection date={date} routines={routines} logs={logs} closed={closed} notes={notes} />
           <NumbersSection date={date} log={log} yesterday={yesterday} />
           <MealsSection date={date} meals={meals} foods={foods} />
           <IntakeSection log={log} meals={meals} targets={profile.settings.targets} />
           </div>
-          <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-3">
           <ExtrasSection date={date} log={log} meals={meals} />
           <Section>
             <LessonField date={date} log={log} books={books} />
-            <div className="flex flex-col gap-1">
-              <label htmlFor="felt-line" className="text-mid">
+            <div className="flex flex-col gap-1.5 border-t border-line pt-3">
+              <label htmlFor="felt-line" className="text-[14px] text-ash">
                 How did today feel
               </label>
               <LineInput id="felt-line" value={log?.feltLine ?? ''} placeholder="One line" onSave={(v) => dayLogRepo.update(date, { feltLine: v || undefined })} />
@@ -170,7 +171,8 @@ function NightLog({
           <LifeFeed date={date} />
           </div>
           </div>
-          <div className="flex flex-col gap-2 lg:max-w-[760px]">
+          <section className="tile flex flex-col gap-3 px-[18px] py-4 lg:max-w-[760px] lg:p-5" aria-label="Send to Claude">
+          <span className="font-display text-[17px] leading-[1.25] font-semibold">Send to Claude</span>
           {promptMd !== undefined ? (
             <PromptHandoff
               promptMd={promptMd}
@@ -188,13 +190,13 @@ function NightLog({
               initialReply={log?.rawDraft ?? ''}
               pastePlaceholder="Paste Claude's reply here."
             >
-              {sendError ? <span className="text-red">The night could not be closed ({sendError}). Copy it again to retry.</span> : null}
+              {sendError ? <span className="text-bad">The night could not be closed ({sendError}). Copy it again to retry.</span> : null}
             </PromptHandoff>
           ) : null}
-          </div>
+          </section>
         </>
       ) : null}
-      <div className="flex flex-col gap-2.5 lg:max-w-[760px]">
+      <div className="flex flex-col gap-3 lg:max-w-[760px]">
         {!past ? <ReviewLinks date={date} onReview={onReview} /> : null}
         <EditLinks />
       </div>
@@ -204,21 +206,21 @@ function NightLog({
 
 function LetterIn({ past, editing, summary, rantReply, onEdit }: { past: boolean; editing: boolean; summary?: string; rantReply?: string; onEdit: () => void }) {
   return (
-    <div className="flex flex-col gap-1 px-2.5 pb-1" data-testid="letter-in">
-      <span>{past ? "Yesterday's letter is in." : "Tonight's letter is in."}</span>
+    <div className="tile flex flex-col gap-1.5 px-[18px] py-4 lg:p-5" data-testid="letter-in">
+      <span className="font-display text-[17px] font-semibold">{past ? "Yesterday's letter is in." : "Tonight's letter is in."}</span>
       {rantReply ? (
-        <p className="m-0 text-mid">
-          <span className="text-ink">On your rant: </span>
+        <p className="m-0 text-ash">
+          <span className="text-chalk">On your rant: </span>
           {rantReply}
         </p>
       ) : null}
       {summary ? (
-        <p className="m-0 text-mid" data-testid="night-summary">
+        <p className="m-0 text-ash" data-testid="night-summary">
           {summary}
         </p>
       ) : null}
-      <span className="flex gap-6">
-        <TextLink to="/">Read it</TextLink>
+      <span className="flex gap-6 pt-1">
+        <TextLink to={isHosted() ? '/morning' : '/'}>Read it</TextLink>
         {!editing ? <TextButton onClick={onEdit}>Edit the log</TextButton> : null}
       </span>
     </div>
@@ -228,8 +230,8 @@ function LetterIn({ past, editing, summary, rantReply, onEdit }: { past: boolean
 function LessonField({ date, log, books }: { date: string; log: DayLog | null; books: Book[] }) {
   const chosen = books.find((b) => b.id === log?.lessonBookId) ?? books[0];
   return (
-    <div className="flex flex-col gap-1">
-      <div className="text-mid">
+    <div className="flex flex-col gap-1.5">
+      <div className="text-[14px] text-ash">
         <label htmlFor="lesson-line">One lesson you used today</label>
         {books.length === 1 ? `, from ${books[0]!.title}` : null}
         {books.length > 1 ? (
@@ -237,7 +239,7 @@ function LessonField({ date, log, books }: { date: string; log: DayLog | null; b
             {', from '}
             <select
               aria-label="Book"
-              className="cursor-pointer border-0 border-b border-faint bg-transparent p-0 text-mid outline-none focus:border-ink"
+              className="cursor-pointer rounded-chip border-0 bg-slate-2 px-2 py-0.5 text-chalk"
               value={chosen?.id}
               onChange={(e) => void dayLogRepo.update(date, { lessonBookId: e.target.value })}
             >
@@ -250,7 +252,7 @@ function LessonField({ date, log, books }: { date: string; log: DayLog | null; b
           </>
         ) : null}
       </div>
-      <span className="self-start">
+      <span className="self-start text-[14px]">
         <TextLink to="/edit/books">{books.length ? 'Change books' : 'Add the book you are reading'}</TextLink>
       </span>
       <LineInput
@@ -270,8 +272,8 @@ function Questions({ date, night, log }: { date: string; night: number; log: Day
       <SectionHeader title="Three questions" note="answer any" />
       <Section>
         {questions.map((q) => (
-          <div key={q.id} className="flex flex-col gap-1">
-            <label htmlFor={`q-${q.id}`} className="text-mid">
+          <div key={q.id} className="flex flex-col gap-1.5">
+            <label htmlFor={`q-${q.id}`} className="text-[14px] text-ash">
               {q.text}
             </label>
             <LineInput
@@ -296,8 +298,8 @@ function Questions({ date, night, log }: { date: string; night: number; log: Day
 /** Where to change what the night is measured against. */
 function EditLinks() {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-faint px-2.5 pt-2.5" data-testid="edit-links">
-      <span className="text-mid">Change</span>
+    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-1 pt-1" data-testid="edit-links">
+      <span className="text-ash">Change</span>
       <TextLink to="/edit/goals">Goals</TextLink>
       <TextLink to="/edit/books">Books</TextLink>
       <TextLink to="/vault/settings">Targets</TextLink>
@@ -309,14 +311,14 @@ function ReviewLinks({ date, onReview }: { date: string; onReview: (kind: 'weekl
   const isSunday = weekdayOf(date) === 0;
   const monthDue = Number(date.slice(8, 10)) <= 3;
   return (
-    <div className="flex flex-col gap-1.5 border-t border-faint px-2.5 pt-2.5" data-testid="review-links">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className="tile flex flex-col divide-y divide-line px-4 py-1.5 lg:px-5" data-testid="review-links">
+      <div className="flex min-h-12 items-center justify-between gap-3">
         <TextButton onClick={() => onReview('weekly')}>Weekly review</TextButton>
-        <span className="text-mid">{isSunday ? 'tonight' : 'Sundays'}</span>
+        <span className="text-[13px] text-ash">{isSunday ? 'tonight' : 'Sundays'}</span>
       </div>
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex min-h-12 items-center justify-between gap-3">
         <TextButton onClick={() => onReview('monthly')}>Monthly digest</TextButton>
-        <span className="text-mid">{monthDue ? 'due now' : '1st to 3rd'}</span>
+        <span className="text-[13px] text-ash">{monthDue ? 'due now' : '1st to 3rd'}</span>
       </div>
     </div>
   );

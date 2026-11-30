@@ -51,7 +51,7 @@ export function LogContactForm({
   }
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-3 border border-dashed border-faint p-3" aria-label={`Log contact with ${personName}`}>
+    <form onSubmit={save} className="flex flex-col gap-3 rounded-inner bg-slate p-4 text-chalk" aria-label={`Log contact with ${personName}`}>
       <ChoiceGroup label="How did you reach out?">
         <ChipChoice options={CONTACT_KINDS} value={kind} onChange={setKind} />
       </ChoiceGroup>

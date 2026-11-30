@@ -39,7 +39,7 @@ export function RankPanel({ onClose }: { onClose: () => void }) {
 
   const count = skills?.length ?? 0;
   return (
-    <section aria-label="Rank again" className="flex flex-col gap-2" data-testid="rank-panel">
+    <section aria-label="Rank again" className="flex flex-col" data-testid="rank-panel">
       <SectionHeader
         title="Rank again"
         note={`${count} ${count === 1 ? 'skill' : 'skills'}`}
@@ -49,8 +49,8 @@ export function RankPanel({ onClose }: { onClose: () => void }) {
           </Button>
         }
       />
-      <div className="flex flex-col gap-3 px-2.5">
-        <p className="text-mid">
+      <div className="sec-body flex flex-col gap-3">
+        <p className="m-0 text-[14px] text-ash">
           Claude ranks every skill against everyone and against people who practise it, then writes the next milestone for each. Levels you
           earned from logged hours are replaced by the new ranking.
         </p>

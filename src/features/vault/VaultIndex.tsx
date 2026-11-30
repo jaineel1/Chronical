@@ -1,21 +1,9 @@
-import { Section, SectionHeader } from '@/ui/primitives';
-import { PixelSprite } from '@/ui/PixelSprite';
-import { HERO_MAP, HERO_PALETTE, PAPER } from '@/ui/sprites';
+import { useEffect, useState } from 'react';
+import { getDesktopInstall, isHosted, type DesktopInstall } from '@/lib/claude/host';
+import { Button, Section, SectionHeader } from '@/ui/primitives';
 import { plural } from './format';
 import { usePromptCount } from './queries';
 import { RowLink, VaultPage } from './VaultPage';
-
-const CHEST_MAP = [
-  '..xxxxxxxx..',
-  '.xyyyyyyyyx.',
-  'xyyyyyyyyyyx',
-  'xxxxxxxxxxxx',
-  'xyyyyrryyyyx',
-  'xyyyyrryyyyx',
-  'xyyyyyyyyyyx',
-  'xxxxxxxxxxxx',
-] as const;
-const CHEST_PALETTE = { x: PAPER.ink, y: PAPER.walnut, r: PAPER.red } as const;
 
 const SECTIONS = [
   { to: 'archive', title: 'Archive', sub: 'Every prompt and reply, searchable' },
@@ -29,21 +17,50 @@ const SECTIONS = [
   { to: 'guide', title: 'Guide', sub: 'Night 1: how the loop works' },
 ] as const;
 
+/** In the claude.ai build, opened in the Claude desktop app: put Chronicle in its own window. */
+function InstallApp() {
+  const [install, setInstall] = useState<DesktopInstall | null>(null);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (!isHosted()) return;
+    let live = true;
+    void (async () => {
+      const i = await getDesktopInstall();
+      const state = await i?.state().catch(() => undefined);
+      if (live && i && state === 'available') setInstall(i);
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!install) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+      <span className="text-[14px] text-ash">{asked ? 'Claude is asking where to install it.' : 'Chronicle in its own window, with its own icon.'}</span>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setAsked(true);
+          void install.request().catch(() => setAsked(false));
+        }}
+      >
+        Install as an app
+      </Button>
+    </div>
+  );
+}
+
 export function VaultIndex() {
   const count = usePromptCount();
   return (
     <VaultPage title="Vault" meta={count === undefined ? undefined : plural(count, 'prompt')} back={null}>
-      <div className="relative h-[96px]" aria-hidden="true">
-        <PixelSprite map={HERO_MAP} palette={HERO_PALETTE} scale={4} className="absolute top-0 left-3" />
-        <PixelSprite map={CHEST_MAP} palette={CHEST_PALETTE} scale={4} className="absolute bottom-[16px] left-[76px]" />
-        <div className="absolute inset-x-0 bottom-[14px] h-[2px] bg-faint" />
-        <span className="absolute right-0 bottom-[30px] left-[140px] text-mid">Everything you have lived, kept on this device.</span>
-      </div>
+      <p className="m-0 px-1 text-ash">Everything you have lived, kept on this device.</p>
       <SectionHeader title="The Vault" note="local first" />
       <Section className="gap-0">
         {SECTIONS.map((s) => (
           <RowLink key={s.to} to={`/vault/${s.to}`} title={s.title} sub={s.sub} testId={`vault-${s.to}`} />
         ))}
+        <InstallApp />
       </Section>
     </VaultPage>
   );

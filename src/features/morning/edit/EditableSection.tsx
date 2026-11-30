@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Section, SectionHeader } from '@/ui/primitives';
+import { Section, SectionHeader, type TileTone } from '@/ui/primitives';
 import { EditButton } from './EditActions';
 
 /**
@@ -13,6 +13,7 @@ export function EditableSection({
   testId,
   edit,
   children,
+  tone = 'slate',
 }: {
   title: ReactNode;
   note?: ReactNode;
@@ -21,12 +22,19 @@ export function EditableSection({
   testId?: string;
   edit: (close: () => void) => ReactNode;
   children: ReactNode;
+  /** The tile's tone while reading; the editor always opens on slate. */
+  tone?: TileTone;
 }) {
   const [editing, setEditing] = useState(false);
   return (
-    <div className="flex flex-col gap-1.5" data-testid={testId}>
-      <SectionHeader title={title} note={editing ? undefined : note} action={editing ? undefined : <EditButton label={label} onClick={() => setEditing(true)} />} />
-      <Section>{editing ? edit(() => setEditing(false)) : children}</Section>
+    <div className="flex flex-col" data-testid={testId}>
+      <SectionHeader
+        tone={editing ? 'slate' : tone}
+        title={title}
+        note={editing ? undefined : note}
+        action={editing ? undefined : <EditButton label={label} onClick={() => setEditing(true)} />}
+      />
+      <Section tone={editing ? 'slate' : tone}>{editing ? edit(() => setEditing(false)) : children}</Section>
     </div>
   );
 }

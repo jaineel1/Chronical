@@ -2,12 +2,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/data/db';
 import { dayLogRepo, gameRepo, routineLogRepo } from '@/data/repo';
 import { DEMO_REPLY_MD, seedDemo } from '@/data/seed';
-import { todayKey } from '@/lib/dates';
+import { addDays, todayKey } from '@/lib/dates';
 import { pillarTotals } from '@/lib/game/daily';
 import { buildNightlyPrompt, NIGHTLY_TOKEN_BUDGET } from '@/lib/prompt/nightly';
 import { estimateTokens } from '@/lib/prompt/shared';
 import { NO_BRIEF_ERROR } from '@/lib/parse/reply';
 import { gatherKnownNouns, gatherMonthlyInput, gatherNightlyInput, gatherWeeklyInput, monthPeriod } from './gather';
+import { stamp } from '@/data/repo';
+import type { WebNode } from '@/data/types';
+import { freshStart } from '@/features/console/fresh';
+import { buildTalkData } from '@/lib/prompt/talk';
 import { SAVED_MESSAGE, acceptReply, rescoreNight, sendNight } from './nightFlow';
 import { questionsFor, QUESTION_BANK } from './questions';
 
@@ -48,6 +52,43 @@ describe('the night flow on the demo world', () => {
     expect(md).toContain('## Last 14 days, oldest first\nD9 ');
     expect(md).toContain('D22 ');
     expect(md).toContain('**Jaineel**, 20, Ahmedabad.');
+  });
+
+  it('keeps promises apart from the letter quests in tonight\'s block', async () => {
+    const yesterday = addDays(today, -1);
+    const before = (await dayLogRepo.get(yesterday))!;
+    await dayLogRepo.update(yesterday, { quests: [...before.quests, { id: 'p1', text: 'Send the proposal', done: false, by: 'talk' }] });
+    await dayLogRepo.update(addDays(today, -20), { quests: [{ id: 'p0', text: 'Too old to show', done: false, by: 'talk' }] });
+    await dayLogRepo.update(today, {
+      quests: [
+        { id: 'p2', text: 'Call the bank', done: true, by: 'talk' },
+        { id: 'p3', text: 'Book the dentist', done: false, by: 'talk' },
+      ],
+    });
+    const input = await gatherNightlyInput(today);
+    expect(input.tonight.questsToday).toHaveLength(3);
+    expect(input.tonight.questsToday?.map((q) => q.text)).not.toContain('Send the proposal');
+    expect(input.tonight.promises?.map((p) => p.text)).toEqual(['Send the proposal', 'Call the bank', 'Book the dentist']);
+    const md = buildNightlyPrompt(input);
+    expect(md).toMatch(/Today's quests from the last letter, \d of 3 done\./);
+    expect(md).toContain('Promises (made in conversation): 1 of 2 due today kept. Kept: Call the bank. Not yet: Book the dentist.');
+    expect(md).toContain('Still open from earlier: Send the proposal (due ');
+    expect(md).not.toContain('Too old to show');
+  });
+
+  it('after a fresh start, the nightly and talk prompts leave out retired web nodes and label the old State of Me', async () => {
+    const gym = (await db.routines.toArray())[0]!;
+    await db.webNodes.put(stamp<WebNode>({ type: 'routine', label: 'Gym', refId: gym.id, summaryMd: 'Zebragym summary.', facts: [], firstSeen: today, lastSeen: today, mentions: 9, importance: 5 }));
+    const before = await gatherNightlyInput(today);
+    expect(buildNightlyPrompt(before)).toContain('Zebragym summary.');
+    expect(buildNightlyPrompt(before)).not.toContain('Written before they started fresh');
+    await freshStart();
+    const input = await gatherNightlyInput(today);
+    expect(input.retired?.ids).toContain(gym.id);
+    for (const md of [buildNightlyPrompt(input), buildTalkData(input)]) {
+      expect(md).not.toContain('Zebragym summary.');
+      expect(md).toContain('Written before they started fresh on');
+    }
   });
 
   it('send, paste, re-paste: stats land once and the letter is saved', async () => {
@@ -126,6 +167,22 @@ describe('the night flow on the demo world', () => {
     expect(log?.quests.map((q) => q.text)).toContain('Week quest');
     expect(log?.quests).toHaveLength(4);
     expect(log?.warnings).toEqual(['Gym streak at risk: one shield left this week.', 'This week: careful']);
+  });
+
+  it('keeps the promises made to the console when the letter rewrites the quests', async () => {
+    await dayLogRepo.update(today, {
+      quests: [
+        { id: 'p1', text: 'Call Mentor before 8', done: false, by: 'talk' },
+        { id: 'old', text: 'An old letter quest', done: false },
+      ],
+    });
+    await acceptReply(today, DEMO_REPLY_MD, { ...ctx, knownNouns: [] });
+    const quests = (await dayLogRepo.get(today))?.quests ?? [];
+    expect(quests.find((q) => q.id === 'p1')).toMatchObject({ text: 'Call Mentor before 8', by: 'talk', done: false });
+    expect(quests.map((q) => q.text)).not.toContain('An old letter quest');
+    // A second paste of the same letter keeps the promise once.
+    await acceptReply(today, DEMO_REPLY_MD, { ...ctx, knownNouns: [] });
+    expect(((await dayLogRepo.get(today))?.quests ?? []).filter((q) => q.by === 'talk')).toHaveLength(1);
   });
 
   it('gathers the weekly and monthly inputs', async () => {

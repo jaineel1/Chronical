@@ -20,7 +20,7 @@ const fragment = [
   '<title>Chronicle</title>',
   '<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">',
   ...styles.map((href) => `<link rel="stylesheet" href="${href}">`),
-  '<style>html,body{margin:0;background:#ebe3d4}</style>',
+  '<style>html,body{margin:0;background:#222326}</style>',
   '<div id="root"></div>',
   ...scripts.map((s) => `<script type="module" src="${s}"></script>`),
   '',

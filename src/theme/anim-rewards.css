@@ -6,7 +6,7 @@
 
 /* Pillar bar filling from the value before the night to the value now. Set --rw-from / --rw-to. */
 .rw-fill {
-  animation: rw-fill 640ms steps(8, end) 120ms backwards;
+  animation: rw-fill 520ms var(--ease-out-soft) 120ms backwards;
 }
 @keyframes rw-fill {
   from {
@@ -60,17 +60,17 @@
 
 /* The checkbox thumping once when it is ticked. Two names so a second tick restarts it. */
 .rw-pulse-a {
-  animation: rw-pulse-a 300ms steps(3, end);
+  animation: rw-pulse-a 300ms var(--ease-out-soft);
 }
 .rw-pulse-b {
-  animation: rw-pulse-b 300ms steps(3, end);
+  animation: rw-pulse-b 300ms var(--ease-out-soft);
 }
 @keyframes rw-pulse-a {
   0% {
     transform: scale(1);
   }
   40% {
-    transform: scale(1.4);
+    transform: scale(1.2);
   }
   100% {
     transform: scale(1);
@@ -81,7 +81,7 @@
     transform: scale(1);
   }
   40% {
-    transform: scale(1.4);
+    transform: scale(1.2);
   }
   100% {
     transform: scale(1);
@@ -103,7 +103,7 @@
 
 /* Level-up banner wiping in from the left, then sparks flying off its corner. */
 .rw-banner {
-  animation: rw-banner 360ms steps(6, end) 280ms backwards;
+  animation: rw-banner 360ms var(--ease-out-soft) 280ms backwards;
 }
 @keyframes rw-banner {
   from {

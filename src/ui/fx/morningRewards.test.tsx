@@ -39,7 +39,7 @@ describe('Morning reward moments', () => {
     expect(screen.getByTestId('pillar-MIND').querySelector('.rw-fill')).not.toBeNull();
     expect(screen.getByTestId('pillar-SKIN').querySelector('.rw-fill')).toBeNull();
     expect(screen.getByTestId('pillar-MIND')).toHaveTextContent('-1');
-    expect(screen.getByTestId('pillar-MIND').querySelector('.text-red')).not.toBeNull();
+    expect(screen.getByTestId('pillar-MIND').querySelector('.text-bad')).not.toBeNull();
     expect(screen.queryByText(/^Mind reached level/)).not.toBeInTheDocument();
     first.unmount();
 

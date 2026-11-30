@@ -6,6 +6,7 @@
  * screenshots can be compared against the canvas.
  */
 import { db } from './db';
+import type { Todo } from './types';
 import { newId } from './ids';
 import { gameRepo, profileRepo, resetAll, stamp } from './repo';
 import { addDays, nowIso, todayKey, fromDayKey } from '@/lib/dates';
@@ -14,20 +15,29 @@ import {
   SUBSTATS,
   type Achievement,
   type Book,
+  type Card,
+  type Checkin,
   type Contact,
+  type DatedItem,
   type DayLog,
   type Food,
   type Goal,
+  type GoalNote,
   type Lesson,
   type Milestone,
+  type Page,
   type Person,
   type Pillar,
   type Prompt,
   type Routine,
   type RoutineLog,
   type Skill,
+  type Tracker,
+  type TrackerEntry,
   type VisionItem,
+  type Spend,
 } from './types';
+import type { StudySubject, StudyTopic } from './types';
 
 export const DEMO_DAY = 23;
 
@@ -149,9 +159,10 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
     {
       key: 'invoicing', pillar: 'WORK', title: 'Invoicing module', why: 'The agency bills on time without me chasing.', targetDate: dayKeyAgo(-5), status: 'active',
       ms: [
-        { title: 'Data model and migrations', doneAt: daysAgoIso(9) },
-        { title: 'PDF generation', doneAt: daysAgoIso(4) },
-        { title: 'Send and track', metricName: 'tasks', target: 10, current: 6, unit: 'tasks' },
+        // Three stages make this goal a program: two behind, the third running until the target date.
+        { title: 'Data model and migrations', from: dayKeyAgo(21), dueDate: dayKeyAgo(10), focus: 'Tables, migrations and seed data. Nothing to show yet.', doneAt: daysAgoIso(9) },
+        { title: 'PDF generation', from: dayKeyAgo(9), dueDate: dayKeyAgo(4), focus: 'One invoice renders right, then all of them.', doneAt: daysAgoIso(4) },
+        { title: 'Send and track', from: dayKeyAgo(3), dueDate: dayKeyAgo(-5), focus: 'Send from the app and see what is paid.', metricName: 'tasks', target: 10, current: 6, unit: 'tasks' },
       ],
     },
     {
@@ -189,6 +200,49 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
     goals[key] = row.id;
     for (const m of ms) await db.milestones.put(stamp<Milestone>({ ...m, goalId: row.id }));
   }
+  // How he has been: a check-in most days, two today.
+  const checkins: { ago: number; hour: number; mood: number; energy?: number; feelings?: string[]; note?: string; by?: Checkin['by'] }[] = [
+    { ago: 6, hour: 21, mood: 3, energy: 3, feelings: ['flat'], note: 'Nothing wrong, nothing moving.', by: 'you' },
+    { ago: 5, hour: 22, mood: 4, energy: 4, feelings: ['proud'], note: 'Long run done before the heat.', by: 'claude' },
+    { ago: 4, hour: 23, mood: 2, energy: 2, feelings: ['anxious', 'tired'], note: 'Client went quiet on the invoice. Slept five hours.', by: 'claude' },
+    { ago: 3, hour: 20, mood: 3, energy: 3, feelings: ['restless'], by: 'you' },
+    { ago: 2, hour: 21, mood: 4, energy: 3, feelings: ['calm'], note: 'Phone stayed in the drawer all evening.', by: 'you' },
+    { ago: 1, hour: 22, mood: 4, energy: 4, feelings: ['hopeful'], by: 'you' },
+    { ago: 0, hour: 9, mood: 3, energy: 2, feelings: ['tired'], note: 'Short night.', by: 'you' },
+    { ago: 0, hour: 15, mood: 4, energy: 4, feelings: ['focused'], note: 'Two clean hours on the invoicing module.', by: 'claude' },
+  ];
+  for (const c of checkins) {
+    const at = daysAgoIso(c.ago, c.hour);
+    await db.checkins.put({
+      ...stamp<Checkin>({ date: dayKeyAgo(c.ago), at, mood: c.mood, ...(c.energy ? { energy: c.energy } : {}), ...(c.feelings ? { feelings: c.feelings } : {}), ...(c.note ? { note: c.note } : {}), ...(c.by ? { by: c.by } : {}) }),
+      createdAt: at,
+      updatedAt: at,
+    });
+  }
+
+  // What is settled about two goals: rules he keeps, things he stays away from, and what Claude recommends.
+  const goalNotes: (Pick<GoalNote, 'kind' | 'text' | 'from'> & { goal: string; ago: number; closed?: GoalNote['outcome'] })[] = [
+    { goal: 'marathon', kind: 'do', text: 'Long run every Sunday, before 7', from: 'you', ago: 20 },
+    { goal: 'marathon', kind: 'do', text: 'Strength twice a week, legs first', from: 'you', ago: 20 },
+    { goal: 'marathon', kind: 'dont', text: 'No two hard days in a row', from: 'you', ago: 18 },
+    { goal: 'marathon', kind: 'dont', text: 'No new shoes inside the last three weeks', from: 'claude', ago: 6 },
+    { goal: 'marathon', kind: 'advice', text: 'Move the tempo run to Wednesday so Sunday stays fresh', from: 'claude', ago: 3 },
+    { goal: 'marathon', kind: 'advice', text: 'Book the half marathon in week 14 as a test', from: 'claude', ago: 9, closed: 'done' },
+    { goal: 'invoicing', kind: 'do', text: 'Two deep-work hours before any client message', from: 'you', ago: 12 },
+    { goal: 'invoicing', kind: 'dont', text: 'No new features until sending works end to end', from: 'claude', ago: 4 },
+    { goal: 'invoicing', kind: 'advice', text: 'Send one real invoice to a friendly client this week', from: 'claude', ago: 2 },
+  ];
+  for (const n of goalNotes) {
+    const goalId = goals[n.goal];
+    if (!goalId) continue;
+    const at = daysAgoIso(n.ago);
+    await db.goalNotes.put({
+      ...stamp<GoalNote>({ goalId, kind: n.kind, text: n.text, date: dayKeyAgo(n.ago), ...(n.from ? { from: n.from } : {}), ...(n.closed ? { closedAt: daysAgoIso(Math.max(0, n.ago - 2)), outcome: n.closed } : {}) }),
+      createdAt: at,
+      updatedAt: at,
+    });
+  }
+
   const vision: Omit<VisionItem, 'id' | 'createdAt' | 'updatedAt'>[] = [
     { title: 'Finisher medal, under four hours', gives: 'Proof I can hold a 22-week plan', habitCost: 'Run 4 mornings a week', goalId: goals.marathon },
     { title: 'Agency billing itself', gives: 'Evenings back, cash on time', habitCost: 'Two deep-work hours a day', goalId: goals.invoicing },
@@ -371,6 +425,121 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
   /* ---------- a few foods for the Campfire meal picker ---------- */
   const foods = ['Oats, banana', 'Dal rice', 'Paneer wrap', 'Protein shake', 'Eggs, toast', 'Curd rice', 'Chicken bowl'];
   for (const name of foods) await db.foods.put(stamp<Food>({ name, tags: [] }));
+
+  /* ---------- what is coming up ---------- */
+  const dated: Omit<DatedItem, 'id' | 'createdAt' | 'updatedAt'>[] = [
+    { text: 'Send two references to the cafe owner', kind: 'follow-up', date: dayKeyAgo(2), area: 'work', person: 'Cafe, Bodakdev' },
+    { text: 'Call with the dental clinic', kind: 'event', date: dayKeyAgo(-1), time: '10:00', area: 'work' },
+    { text: 'Phone bill', kind: 'bill', date: dayKeyAgo(-3), area: 'money' },
+    { text: 'Booking page for the dental clinic', kind: 'deadline', date: dayKeyAgo(-4), hoursLeft: 6, area: 'work' },
+    { text: 'Operating systems mid-sem', kind: 'exam', date: dayKeyAgo(-12), time: '09:30', hoursLeft: 18, area: 'learning' },
+  ];
+  for (const d of dated) await db.dated.put(stamp<DatedItem>(d));
+
+  /* ---------- notebook, trackers and review cards ---------- */
+  const pages: Omit<Page, 'id' | 'createdAt' | 'updatedAt'>[] = [
+    {
+      title: 'Training program',
+      area: 'body',
+      by: 'claude',
+      pinned: true,
+      summary: 'Six-day split and the rule for adding weight.',
+      body: '## Split\n- Mon, Thu: push (bench, overhead press, dips)\n- Tue, Fri: pull (rows, pull-ups, curls)\n- Wed, Sat: legs, then an easy 5 km\n\n## Rules\n- Add 2.5 kg once every set reaches 8 reps.\n- Deload every sixth week.\n- Miss a day: do it the next day, never skip legs twice.',
+    },
+    {
+      title: 'Study plan: Operating systems',
+      area: 'learning',
+      by: 'claude',
+      summary: 'Four weeks to the mid-sem, one unit a week.',
+      body: '## Weeks\n1. Processes and threads\n2. Scheduling\n3. Memory and paging\n4. File systems, then two past papers\n\n## Daily\n- 50 minutes of new material before 10:00.\n- Cards for the day before, every evening.',
+    },
+    {
+      title: 'Agency leads',
+      area: 'work',
+      by: 'you',
+      summary: 'Who is in talks and the next step with each.',
+      body: '| Lead | Stage | Next step |\n| --- | --- | --- |\n| Dental clinic, Satellite | Proposal sent | Call on Thursday |\n| Cafe, Bodakdev | First meeting done | Send two references |\n| Tuition centre | Cold | Message the owner |',
+    },
+  ];
+  for (const [i, pg] of pages.entries()) await db.pages.put({ ...stamp<Page>(pg), updatedAt: daysAgoIso(i * 3) });
+
+  const trackerRows: (Omit<Tracker, 'id' | 'createdAt' | 'updatedAt'> & { start: number; step: number; every: number; n: number })[] = [
+    { name: 'Bench press', unit: 'kg', area: 'body', better: 'up', target: 80, start: 55, step: 1.25, every: 4, n: 8 },
+    { name: '5 km run', unit: 'min', area: 'body', better: 'down', target: 25, start: 29.4, step: -0.3, every: 5, n: 6 },
+    { name: 'Mock test score', unit: '%', area: 'learning', better: 'up', target: 85, start: 61, step: 3, every: 7, n: 4 },
+  ];
+  for (const tr of trackerRows) {
+    const { start, step, every, n, ...rest } = tr;
+    const row = stamp<Tracker>(rest);
+    await db.trackers.put(row);
+    for (let i = 0; i < n; i++) {
+      const value = Math.round((start + step * i + (seeded(i + n) - 0.5) * Math.abs(step)) * 10) / 10;
+      await db.trackerEntries.put(stamp<TrackerEntry>({ trackerId: row.id, date: dayKeyAgo((n - 1 - i) * every), value }));
+    }
+  }
+
+  const cardRows: { front: string; back: string; due: number; interval: number; reps: number }[] = [
+    { front: 'What is a context switch?', back: 'Saving the state of the running process and loading the state of the next one, so the CPU can change what it runs.', due: 0, interval: 3, reps: 2 },
+    { front: 'Which four conditions together make a deadlock possible?', back: 'Mutual exclusion, hold and wait, no preemption, circular wait.', due: 0, interval: 1, reps: 1 },
+    { front: 'What does a page table map?', back: 'Virtual page numbers to physical frame numbers.', due: 0, interval: 0, reps: 0 },
+    { front: 'Why can round robin starve nothing?', back: 'Every ready process gets a time slice in turn, so the wait is bounded by the queue length times the slice.', due: -1, interval: 6, reps: 3 },
+    { front: 'What is thrashing?', back: 'The system spends more time swapping pages in and out than running processes, because working sets do not fit in memory.', due: -4, interval: 9, reps: 3 },
+    { front: 'Internal against external fragmentation?', back: 'Internal: wasted space inside an allocated block. External: free memory split into pieces too small to use.', due: -9, interval: 14, reps: 4 },
+  ];
+  for (const c of cardRows) {
+    await db.cards.put(
+      stamp<Card>({ deck: 'Operating systems', front: c.front, back: c.back, due: dayKeyAgo(c.due), interval: c.interval, ease: 2.5, reps: c.reps, lapses: 0, lastReviewed: c.reps ? dayKeyAgo(c.due + c.interval) : undefined, from: 'talk' }),
+    );
+  }
+
+  // Money he said: 12 lines over the last 10 days, four categories, one that came in.
+  const spends: { ago: number; amount: number; category: string; text?: string; kind?: Spend['kind'] }[] = [
+    { ago: 9, amount: 180, category: 'food', text: 'canteen thali' },
+    { ago: 8, amount: 500, category: 'fuel' },
+    { ago: 7, amount: 1500, category: 'gym', text: 'month fee' },
+    { ago: 6, amount: 240, category: 'food', text: 'chai and samosa with the team' },
+    { ago: 5, amount: 25000, category: 'client', text: 'landing page, first half', kind: 'in' },
+    { ago: 5, amount: 650, category: 'food', text: 'dinner out' },
+    { ago: 4, amount: 300, category: 'fuel' },
+    { ago: 3, amount: 120, category: 'food' },
+    { ago: 2, amount: 899, category: 'software', text: 'domain renewal' },
+    { ago: 1, amount: 210, category: 'food', text: 'lunch' },
+    { ago: 1, amount: 400, category: 'fuel' },
+    { ago: 0, amount: 95, category: 'food', text: 'coffee' },
+  ];
+  for (const m of spends) {
+    await db.spends.put(stamp<Spend>({ date: dayKeyAgo(m.ago), amount: m.amount, kind: m.kind ?? 'out', category: m.category, ...(m.text ? { text: m.text } : {}), by: 'claude' }));
+  }
+  const todoRows: (Omit<Todo, 'id' | 'createdAt' | 'updatedAt'>)[] = [
+    { text: 'Renew bike insurance', list: 'errands', due: dayKeyAgo(2), priority: 1, by: 'claude' },
+    { text: 'Buy printer ink', list: 'errands', by: 'claude' },
+    { text: 'Pick up laundry', list: 'errands', priority: 3, by: 'you' },
+    { text: 'Email Prof Rao about the lab file', list: 'college', due: dayKeyAgo(-3), by: 'claude' },
+    { text: 'Return the library book', list: 'college', doneAt: daysAgoIso(0, 9), by: 'claude' },
+  ];
+  for (const t of todoRows) await db.todos.put(stamp<Todo>(t));
+  // Study: three subjects, one exam in 6 days, the OS mid-sem on the day Coming up has it.
+  const studyRows: { subject: Omit<StudySubject, 'id' | 'createdAt' | 'updatedAt'>; topics: [string, number, number, number?][] }[] = [
+    {
+      subject: { name: 'Discrete mathematics', code: 'MA201', examDate: dayKeyAgo(-6), examTime: '08:00', sortOrder: 0 },
+      topics: [['Logic and proofs', 3, 180, 3], ['Sets and relations', 2, 120, 5], ['Combinatorics', 1, 45, 8], ['Graph theory', 1, 30, 2], ['Recurrences', 0, 0]],
+    },
+    {
+      subject: { name: 'Operating systems', code: 'CS301', examDate: dayKeyAgo(-12), examTime: '09:30', sortOrder: 1 },
+      topics: [['Processes and threads', 3, 150, 6], ['Scheduling', 2, 90, 1], ['Memory and paging', 1, 50, 0], ['Deadlocks', 1, 25, 9], ['File systems', 0, 0], ['Synchronisation', 0, 0]],
+    },
+    {
+      subject: { name: 'Engineering economics', code: 'HS202', sortOrder: 2 },
+      topics: [['Demand and supply', 2, 60, 4], ['Time value of money', 1, 40, 11], ['Break-even analysis', 0, 0], ['Depreciation', 0, 0]],
+    },
+  ];
+  for (const { subject, topics } of studyRows) {
+    const row = stamp<StudySubject>(subject);
+    await db.studySubjects.put(row);
+    for (const [i, [name, level, minutes, ago]] of topics.entries()) {
+      await db.studyTopics.put(stamp<StudyTopic>({ subjectId: row.id, name, level, sortOrder: i, ...(minutes ? { minutes } : {}), ...(ago !== undefined ? { lastOn: dayKeyAgo(ago) } : {}) }));
+    }
+  }
 
   return { routines, goals, skills, people, books };
 }

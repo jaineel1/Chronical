@@ -1,14 +1,14 @@
 /**
  * Small building blocks shared by the World screens and the editors. They compose the foundation
- * primitives (Button, Chip, TextInput) and keep the Paper look: no cards, hairlines, walnut actions.
+ * primitives (Button, Chip, TextInput): tiles, hairlines between rows, one ember action.
  */
 import { useCallback, useId, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Link, useNavigate, type LinkProps } from 'react-router';
 import { Button, Chip } from '@/ui/primitives';
 
-/** A Link that looks like the text button: walnut, no underline. */
+/** A Link that looks like the text button: chalk, underlined. */
 export function TextLink({ className = '', ...rest }: LinkProps) {
-  return <Link className={`inline-flex items-center gap-2 self-start text-walnut no-underline ${className}`} {...rest} />;
+  return <Link className={`inline-flex items-center gap-2 self-start link ${className}`} {...rest} />;
 }
 
 /** Go back inside the app when there is history to go back to, otherwise to `fallback`. */
@@ -26,11 +26,11 @@ export function ChoiceGroup({ label, hint, error, children }: { label: ReactNode
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className="flex flex-col gap-1">
-      <span id={id} className="text-mid">
+      <span id={id} className="text-[13px] text-ash">
         {label}
       </span>
       <div className="flex flex-wrap gap-2">{children}</div>
-      {hint ? <span className="text-mid">{hint}</span> : null}
+      {hint ? <span className="text-[13px] text-ash">{hint}</span> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </div>
   );
@@ -60,25 +60,25 @@ export function ChipChoice<T extends string | number>({
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
-  return <span className="text-red">{children}</span>;
+  return <span className="text-bad">{children}</span>;
 }
 
 /** Native select styled like TextInput. */
 export function Select({ className = '', children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={`w-full cursor-pointer border-0 border-b border-faint bg-transparent px-0 py-1 outline-none focus:border-ink ${className}`} {...rest}>
+    <select className={`field w-full min-h-11 cursor-pointer rounded-inner border-0 bg-slate-2 px-3.5 py-2 text-chalk outline-none ${className}`} {...rest}>
       {children}
     </select>
   );
 }
 
 /**
- * The bottom of an editor form: Back on the left, the walnut Save on the right. It sticks just
- * above the phone's bottom nav while the form is on screen, and settles at the form's end.
+ * The bottom of an editor form: Back on the left, the ember Save on the right. A rounded bar that
+ * sticks just above the phone's floating nav while the form is on screen, and settles at the form's end.
  */
 export function SaveBar({ onBack, saving = false, label = 'Save', note }: { onBack: () => void; saving?: boolean; label?: string; note?: ReactNode }) {
   return (
-    <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+65px)] z-10 -mx-6 flex flex-col gap-2 border-t border-faint bg-paper px-6 py-3 lg:bottom-0 lg:-mx-10 lg:px-10">
+    <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+84px)] z-10 mt-1 mr-[var(--dock-room,0px)] flex flex-col gap-2 rounded-tile bg-slate-2 py-2 pr-2 pl-5 lg:bottom-4">
       {note ? <div>{note}</div> : null}
       <div className="flex items-center justify-between gap-3">
         <Button type="button" variant="text" onClick={onBack}>
@@ -118,7 +118,7 @@ export function ConfirmAction({
     return (
       <button
         type="button"
-        className={`cursor-pointer self-start border-0 bg-transparent p-0 ${quiet ? 'text-mid' : 'text-red'} ${className}`}
+        className={`cursor-pointer self-start border-0 bg-transparent p-0 ${quiet ? 'text-ash' : 'text-bad'} ${className}`}
         onClick={() => setAsking(true)}
       >
         {label}
@@ -126,13 +126,13 @@ export function ConfirmAction({
     );
   }
   return (
-    <div role="group" aria-label={label} className={`flex flex-col gap-2 border border-dashed border-red p-3 ${className} ${askingClassName}`}>
-      <span className="text-red">{question}</span>
+    <div role="group" aria-label={label} className={`flex flex-col gap-2 rounded-inner border-[1.5px] border-dashed border-bad p-3 ${className} ${askingClassName}`}>
+      <span className="text-bad">{question}</span>
       <div className="flex items-center gap-5">
         <button
           type="button"
           disabled={busy}
-          className="cursor-pointer border-0 bg-transparent p-0 text-red underline underline-offset-4 disabled:opacity-50"
+          className="cursor-pointer border-0 bg-transparent p-0 text-bad underline underline-offset-4 disabled:opacity-50"
           onClick={async () => {
             setBusy(true);
             try {

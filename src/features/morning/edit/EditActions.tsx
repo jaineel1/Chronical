@@ -6,7 +6,7 @@ export const REPASTE_HINT = 'Pasting a new reply at the Campfire replaces these 
 /** The small "Edit" text button that sits in a SectionHeader's action slot. */
 export function EditButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <Button variant="text" onClick={onClick} aria-label={`Edit ${label}`}>
+    <Button variant="text" className="text-[14px]" onClick={onClick} aria-label={`Edit ${label}`}>
       Edit
     </Button>
   );
@@ -40,8 +40,8 @@ export function EditActions({ onSave, onCancel, children }: { onSave: () => Prom
           Cancel
         </Button>
       </div>
-      {error ? <span className="text-red">{error}</span> : null}
-      <span className="text-mid">{REPASTE_HINT}</span>
+      {error ? <span className="text-bad">{error}</span> : null}
+      <span className="text-[13px] text-ash">{REPASTE_HINT}</span>
     </div>
   );
 }

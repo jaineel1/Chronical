@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PixelSprite } from '@/ui/PixelSprite';
-import { FIRE_PALETTE, HERO_MAP, HERO_PALETTE, MOON_MAP, MOON_PALETTE } from '@/ui/sprites';
+import { FIRE_PALETTE } from '@/ui/sprites';
 import '@/theme/anim-fire.css';
 import { SPARK_PATHS, isEmbers, sparkCount } from './fireMotion';
 import { EMBER_FRAMES, FIRE_FRAMES } from './fireSprites';
@@ -23,13 +23,14 @@ const FLAME_SLOT = 0.24;
 const EMBER_SLOT = 0.8;
 
 /**
- * The night scene: the hero by the fire on a hairline ground, the moon top right, and how much of
- * tonight is logged. Its own 96px block; nothing in it overlaps the sections below.
+ * The night tile: the fire, and how much of tonight is logged. A slate tile 112px high; the fire
+ * sits in a fixed box so it can grow without moving the text.
  * The fire flickers (stacked frames swapped by CSS), sits as low embers until something is logged,
  * and throws sparks each time the logged count goes up while the screen is open.
  */
 export function FireScene({ logged, total }: { logged: number; total: number }) {
-  const scale = fireScale(logged, total);
+  // Drawn at twice the growth scale so the fire carries the tile; still whole pixels.
+  const scale = fireScale(logged, total) * 2;
   const text = progressLine(logged, total);
   const embers = isEmbers(logged);
   const frames = embers ? EMBER_FRAMES : FIRE_FRAMES;
@@ -48,12 +49,9 @@ export function FireScene({ logged, total }: { logged: number; total: number }) 
   const slot = embers ? EMBER_SLOT : FLAME_SLOT;
   const n = frames.length;
   return (
-    <div className="relative h-24 shrink-0" data-testid="fire-scene">
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-[14px] h-[2px] bg-faint" />
-      <PixelSprite map={MOON_MAP} palette={MOON_PALETTE} scale={3} className="absolute top-0 right-2" />
-      <div className="absolute right-10 bottom-4 left-3 flex items-end">
-        <PixelSprite map={HERO_MAP} palette={HERO_PALETTE} scale={4} />
-        <div className="ml-4 flex w-10 shrink-0 items-end">
+    <div className="tile relative flex h-28 shrink-0 items-center gap-5 px-5 lg:px-6" data-testid="fire-scene">
+      <div className="flex h-20 w-20 shrink-0 items-end justify-center">
+        <div className="flex items-end">
           <div className="relative" style={{ width: cols * scale, height: rows * scale }} data-testid={embers ? 'fire-embers' : 'fire-flames'}>
             {frames.map((map, i) => (
               <PixelSprite
@@ -70,7 +68,7 @@ export function FireScene({ logged, total }: { logged: number; total: number }) 
                 {SPARK_PATHS.slice(0, burst.sparks).map((p, i) => (
                   <span
                     key={i}
-                    className={`fire-spark ${i % 2 ? 'bg-mid' : 'bg-red'}`}
+                    className={`fire-spark ${i % 2 ? 'bg-chalk' : 'bg-ember'}`}
                     style={
                       {
                         width: scale,
@@ -88,10 +86,10 @@ export function FireScene({ logged, total }: { logged: number; total: number }) 
             ) : null}
           </div>
         </div>
-        <div className="mb-[14px] ml-3.5 flex max-w-[170px] min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-mid">{text}</span>
-          <ProgressLine value={total ? logged / total : 0} label={`${logged} of ${total} logged`} />
-        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <span className="text-[15px]">{text}</span>
+        <ProgressLine value={total ? logged / total : 0} label={`${logged} of ${total} logged`} />
       </div>
     </div>
   );

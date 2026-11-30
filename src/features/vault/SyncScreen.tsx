@@ -110,7 +110,7 @@ export function SyncScreen() {
     <VaultPage title="Sync" meta={linked ? 'linked to GitHub' : 'this device only'}>
       <SectionHeader title="GitHub" note={linked ? sync.config?.repo : 'not linked'} />
       <Section className="gap-3 pb-2">
-        <p className="text-mid">
+        <p className="text-ash">
           Keeps the laptop and the iPhone on the same game through one file, {`chronicle.json`}, in a private GitHub repo. Each device syncs when it opens and
           when it goes to the background. The token and the API key stay on this device.
         </p>
@@ -130,7 +130,7 @@ export function SyncScreen() {
           <SectionHeader title="Link this device" note="once per device" />
           <Section className="gap-3 pb-2">
             {remote.exists ? (
-              <div className="flex flex-col gap-3 border border-dashed border-red p-3" data-testid="sync-choose">
+              <div className="flex flex-col gap-3 border border-dashed border-bad p-3" data-testid="sync-choose">
                 <span>
                   GitHub has a game{remote.exportedAt ? `, saved ${formatStamp(remote.exportedAt)}` : ''}: {plural(remote.rows, 'row')}. Which one should this device keep?
                 </span>
@@ -138,14 +138,14 @@ export function SyncScreen() {
                   <button type="button" className={`${DANGER} self-start`} onClick={takeGitHub} disabled={busy} data-testid="sync-take-github">
                     Use GitHub’s game here
                   </button>
-                  <span className="text-mid">Replaces everything on this device. Pick this on the iPhone.</span>
+                  <span className="text-ash">Replaces everything on this device. Pick this on the iPhone.</span>
                 </div>
                 {onboarded ? (
                   <div className="flex flex-col gap-1">
                     <Button variant="outline" className="self-start" onClick={putHere} disabled={busy}>
                       Put this device’s game on GitHub
                     </Button>
-                    <span className="text-mid">Replaces the file on GitHub. Its history keeps the old one.</span>
+                    <span className="text-ash">Replaces the file on GitHub. Its history keeps the old one.</span>
                   </div>
                 ) : null}
               </div>
@@ -159,7 +159,7 @@ export function SyncScreen() {
             ) : (
               <div className="flex flex-col gap-1" data-testid="sync-empty-both">
                 <span>{sync.config?.repo ?? 'The repo'} is empty: no device has put a game there yet.</span>
-                <span className="text-mid">
+                <span className="text-ash">
                   On the device that has your game (the laptop app): Vault, then Sync, enter this same repo and token, Save and check, then Put this
                   device&apos;s game on GitHub. Then tap Save and check here again.
                 </span>
@@ -176,7 +176,7 @@ export function SyncScreen() {
         <>
           <SectionHeader title="Status" note={sync.running ? 'syncing' : undefined} />
           <Section className="gap-3 pb-2">
-            <span className={sync.error ? 'text-red' : 'text-mid'}>
+            <span className={sync.error ? 'text-bad' : 'text-ash'}>
               {sync.error ? `Last sync failed: ${sync.error}` : sync.lastSyncAt ? `Last synced ${formatStamp(sync.lastSyncAt)}.` : 'Not synced yet.'}
             </span>
             <span className="flex flex-wrap items-center gap-4">
@@ -193,7 +193,7 @@ export function SyncScreen() {
 
       {msg ? (
         <Section>
-          <span className={msg.ok ? 'text-mid' : 'text-red'} data-testid="sync-message">
+          <span className={msg.ok ? 'text-ash' : 'text-bad'} data-testid="sync-message">
             {msg.text}
           </span>
         </Section>

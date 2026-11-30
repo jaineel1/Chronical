@@ -6,19 +6,16 @@ import { weekdayOf } from '@/lib/dates';
 import { isShieldNote } from '@/lib/game/streaks';
 import { sumNutrition } from '@/lib/nutrition';
 import { useMeals } from '@/features/campfire/queries';
-import { SHIELD_MAP } from '@/features/map/mapSprites';
-import { PixelSprite } from '@/ui/PixelSprite';
 import { NumberTile, SectionHeader, Section } from '@/ui/primitives';
-import { BOOK_MAP, MID_PALETTE, PAPER } from '@/ui/sprites';
 import { dayTiles } from './dayTiles';
 import { EditableSection } from './edit/EditableSection';
 import { LineListEditor } from './edit/LineListEditor';
 import { ProseEditor } from './edit/ProseEditor';
 import { shieldNames, splitByNames, type NameTarget } from './linkNames';
-import { BANG_MAP, EYE_MAP } from './notesSprites';
 
-const RED_PALETTE = { x: PAPER.red } as const;
-const SHIELD_PALETTE = { o: PAPER.mid, x: PAPER.faint } as const;
+/** Row markers: a small dot, red for a warning (the section title says what it is), ash otherwise. */
+const WARN_DOT = <span className="block h-2 w-2 rounded-full bg-bad" />;
+const QUIET_DOT = <span className="block h-1.5 w-1.5 rounded-full bg-ash" />;
 
 /** A line of text where the player's own routines, goals, skills, people and books link to their editors. */
 function LinkedText({ text, targets }: { text: string; targets: readonly NameTarget[] }) {
@@ -27,7 +24,7 @@ function LinkedText({ text, targets }: { text: string; targets: readonly NameTar
     <>
       {parts.map((p, i) =>
         p.to ? (
-          <Link key={i} to={p.to} className="text-walnut no-underline">
+          <Link key={i} to={p.to} className="link">
             {p.text}
           </Link>
         ) : (
@@ -38,15 +35,15 @@ function LinkedText({ text, targets }: { text: string; targets: readonly NameTar
   );
 }
 
-/** Rows with a small pixel marker on the left and hairlines between them. */
+/** Rows with a small dot on the left and hairlines between them. */
 function MarkedRows({ rows, marker }: { rows: { key: string; body: React.ReactNode; aside?: React.ReactNode }[]; marker: React.ReactNode }) {
   return (
     <ul className="m-0 flex list-none flex-col p-0">
       {rows.map((r, i) => (
-        <li key={r.key} className={`flex items-start gap-3 py-1.5 ${i > 0 ? 'border-t border-faint' : ''}`}>
-          <span className="mt-[5px] flex w-[14px] shrink-0 justify-center">{marker}</span>
+        <li key={r.key} className={`flex items-start gap-3 ${i > 0 ? 'border-t border-line pt-2.5' : ''} ${i < rows.length - 1 ? 'pb-2.5' : ''}`}>
+          <span className="flex h-[22px] w-2 shrink-0 items-center justify-center">{marker}</span>
           <span className="min-w-0 flex-1 break-words">{r.body}</span>
-          {r.aside ? <span className="shrink-0 text-mid">{r.aside}</span> : null}
+          {r.aside ? <span className="shrink-0 text-[13px] text-ash">{r.aside}</span> : null}
         </li>
       ))}
     </ul>
@@ -81,14 +78,14 @@ function DayNumbers({ source, routines, logs, desktop }: { source: DayLog; routi
       )}
     >
       {tiles.length ? (
-        <div className={`grid gap-x-4 gap-y-3.5 ${desktop ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <div className={`grid gap-x-4 gap-y-4 ${desktop ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {tiles.map((t) => (
             <NumberTile key={t.label} label={t.label} value={t.value} unit={t.unit} />
           ))}
         </div>
       ) : null}
       {source.summaryMd ? (
-        <p className={`m-0 text-mid ${tiles.length ? 'border-t border-faint pt-2' : ''}`} data-testid="morning-summary">
+        <p className={`m-0 text-ash ${tiles.length ? 'mt-1 border-t border-line pt-3' : ''}`} data-testid="morning-summary">
           {source.summaryMd}
         </p>
       ) : null}
@@ -122,17 +119,17 @@ function WatchOut({ source, warnings, targets }: { source: DayLog; warnings: str
           )}
         >
           <MarkedRows
-            marker={<PixelSprite map={BANG_MAP} palette={RED_PALETTE} scale={2} />}
+            marker={WARN_DOT}
             rows={alerts.map((w) => ({ key: w, body: <LinkedText text={w} targets={targets} /> }))}
           />
         </EditableSection>
       ) : null}
       {shieldRows.length ? (
-        <div className="flex flex-col gap-1.5" data-testid="shields">
+        <div className="flex flex-col" data-testid="shields">
           <SectionHeader title="Shields" note="none left this week" />
           <Section>
             <MarkedRows
-              marker={<PixelSprite map={SHIELD_MAP} palette={SHIELD_PALETTE} scale={2} />}
+              marker={QUIET_DOT}
               rows={shieldRows.map((n) => ({ key: n, body: names.length ? <LinkedText text={n} targets={targets} /> : n, aside: names.length ? 'used this week' : undefined }))}
             />
           </Section>
@@ -162,7 +159,7 @@ function Patterns({ source, targets }: { source: DayLog; targets: readonly NameT
       )}
     >
       <MarkedRows
-        marker={<PixelSprite map={EYE_MAP} palette={MID_PALETTE} scale={2} />}
+        marker={QUIET_DOT}
         rows={source.insights.map((t, i) => ({ key: `${i}-${t}`, body: <LinkedText text={t} targets={targets} /> }))}
       />
     </EditableSection>
@@ -190,7 +187,7 @@ function Lesson({ source }: { source: DayLog }) {
         />
       )}
     >
-      <MarkedRows marker={<PixelSprite map={BOOK_MAP} palette={MID_PALETTE} scale={2} />} rows={[{ key: 'lesson', body: lesson }]} />
+      <p className="m-0 font-display text-[19px] leading-[1.35] font-medium">{lesson}</p>
     </EditableSection>
   );
 }
@@ -213,7 +210,7 @@ export function NotesArea({
 }) {
   if (!source) return null;
   return (
-    <div className="flex flex-col gap-3.5" data-testid="notes">
+    <div className="flex flex-col gap-3" data-testid="notes">
       <DayNumbers source={source} routines={routines} logs={logs} desktop={desktop} />
       <WatchOut source={source} warnings={warnings} targets={targets} />
       <Patterns source={source} targets={targets} />
@@ -231,18 +228,15 @@ const EDIT_LINKS = [
   ['Past days', '/edit/days'],
 ] as const;
 
-/** The quiet last row of Morning: every editor for the player's own things. */
+/** The quiet last row of Morning: every editor for the player's own things, as pills. */
 export function EditLinksRow() {
   return (
-    <nav aria-label="Editors" className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-2.5 text-mid" data-testid="edit-links">
-      <span>Edit:</span>
-      {EDIT_LINKS.map(([label, to], i) => (
-        <Fragment key={to}>
-          {i > 0 ? <span aria-hidden="true">·</span> : null}
-          <Link to={to} className="text-walnut no-underline">
-            {label}
-          </Link>
-        </Fragment>
+    <nav aria-label="Editors" className="flex flex-wrap items-center gap-2 pt-1 text-[14px]" data-testid="edit-links">
+      <span className="mr-1 text-ash">Edit</span>
+      {EDIT_LINKS.map(([label, to]) => (
+        <Link key={to} to={to} className="inline-flex h-9 items-center rounded-full bg-slate px-3.5 text-chalk no-underline hover:bg-slate-2">
+          {label}
+        </Link>
       ))}
     </nav>
   );

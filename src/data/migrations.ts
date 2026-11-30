@@ -35,9 +35,19 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 2, stores: { photos: 'id, date', photoBlobs: 'id' } },
   // 3: notes (rant box, midday life feed), the weekly timetable, and the mind web (nodes + edges).
   { version: 3, stores: { notes: 'id, date, kind', timetable: 'id, day', webNodes: 'id, type, label, refId, lastSeen', webEdges: 'id, from, to, [from+to]' } },
+  // 4: what is coming up (anything with a date), trackers (any number over time), the notebook (pages
+  // Claude keeps current) and review cards.
+  {
+    version: 4,
+    stores: { dated: 'id, date', trackers: 'id, name', trackerEntries: 'id, trackerId, date, [trackerId+date]', pages: 'id, title, updatedAt', cards: 'id, deck, due' },
+  },
+  // 5: what is settled about a goal (what to do, what not to do, Claude's recommendations), check-ins on
+  // how he is (several a day), and which calendar event mirrors which thing of the game.
+  { version: 5, stores: { goalNotes: 'id, goalId', checkins: 'id, date', calendarLinks: 'id, key, date' } },
+  { version: 6, stores: { todos: 'id, due, doneAt', studySubjects: 'id, examDate', studyTopics: 'id, subjectId', spends: 'id, date' } },
   // Append new migrations here. Example:
   // {
-  //   version: 4,
+  //   version: 6,
   //   stores: { habits: 'id, pillar' },
   //   upgrade: (t) => ({ ...t, profile: (t.profile ?? []).map((p) => ({ ...p, settings: { ...DEFAULT_SETTINGS, ...(p.settings as object) } })) }),
   // },

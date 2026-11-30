@@ -11,7 +11,7 @@ import { Button, Chip, Empty, Section, SectionHeader } from '@/ui/primitives';
 import { ANGLE_LABEL, PhotoImage } from './PhotoImage';
 import { useLatestWeight, usePhotos } from './queries';
 
-const DANGER = 'cursor-pointer border-0 bg-transparent p-0 text-red disabled:cursor-default disabled:opacity-50';
+const DANGER = 'cursor-pointer border-0 bg-transparent p-0 text-bad disabled:cursor-default disabled:opacity-50';
 
 function n1(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
@@ -70,7 +70,7 @@ export function ProgressScreen() {
     <Page>
       <SectionHeader title="Add a photo" note={`today, ${formatLongDate(today)}`} />
       <Section className="gap-2">
-        <span role="group" aria-label="Angle" className="flex gap-1.5">
+        <span role="group" aria-label="Angle" className="flex gap-2">
           {PHOTO_ANGLES.map((a) => (
             <Chip key={a} active={angle === a} onClick={() => setAngle(a)}>
               {ANGLE_LABEL[a]}
@@ -81,8 +81,8 @@ export function ProgressScreen() {
           {busy ? 'Saving the photo' : `Take or pick a ${angle} photo`}
         </Button>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void addPhoto(e.target.files?.[0])} data-testid="photo-file" />
-        <span className="text-mid">Same spot, same light, same time of day: the change is easier to see.</span>
-        {error ? <span className="text-red">{error}</span> : null}
+        <span className="text-[13px] text-ash">Same spot, same light, same time of day: the change is easier to see.</span>
+        {error ? <span className="text-bad">{error}</span> : null}
       </Section>
 
       {chosen.length === 2 ? <Compare a={chosen[0]!} b={chosen[1]!} profile={profile} rollover={rollover} onClose={() => setSelected([])} /> : null}
@@ -95,7 +95,7 @@ export function ProgressScreen() {
         days.map(({ date, list }) => {
           const kg = list.find((p) => typeof p.weightKg === 'number')?.weightKg;
           return (
-            <div key={date} className="flex flex-col gap-2">
+            <div key={date} className="flex flex-col">
               <SectionHeader title={formatLongDate(date)} note={`Day ${dayNoFor(profile.startedAt, date, rollover)}${kg !== undefined ? ` · ${n1(kg)} kg` : ''}`} />
               <Section>
                 <div className="grid grid-cols-3 gap-2">
@@ -108,12 +108,12 @@ export function ProgressScreen() {
                           aria-pressed={on}
                           aria-label={`${ANGLE_LABEL[p.angle]}, ${formatLongDate(p.date)}. Tap to compare.`}
                           onClick={() => toggle(p.id)}
-                          className={`cursor-pointer border-2 bg-transparent p-0 ${on ? 'border-ink' : 'border-transparent'}`}
+                          className={`cursor-pointer overflow-hidden rounded-inner border-0 bg-transparent p-0 ${on ? 'ring-2 ring-chalk ring-offset-2 ring-offset-slate' : ''}`}
                           data-testid="photo"
                         >
                           <PhotoImage photo={p} />
                         </button>
-                        <span className="text-mid">{ANGLE_LABEL[p.angle]}</span>
+                        <span className="text-[13px] text-ash">{ANGLE_LABEL[p.angle]}</span>
                         {on && selected.length === 1 ? (
                           <button type="button" className={`${DANGER} self-start`} onClick={() => void remove(p.id)}>
                             Remove
@@ -128,7 +128,7 @@ export function ProgressScreen() {
           );
         })
       )}
-      {selected.length === 1 ? <p className="px-2.5 text-mid">Tap one more photo to compare the two.</p> : null}
+      {selected.length === 1 ? <p className="m-0 px-1 text-[14px] text-ash">Tap one more photo to compare the two.</p> : null}
     </Page>
   );
 }
@@ -146,7 +146,7 @@ function Compare({ a, b, profile, rollover, onClose }: { a: Photo; b: Photo; pro
           {[older, newer].map((p) => (
             <div key={p.id} className="flex flex-col gap-1">
               <PhotoImage photo={p} />
-              <span className="text-mid">{caption(p)}</span>
+              <span className="text-[13px] text-ash">{caption(p)}</span>
             </div>
           ))}
         </div>

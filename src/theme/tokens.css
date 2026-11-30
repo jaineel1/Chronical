@@ -1,47 +1,132 @@
 @import 'tailwindcss';
-/* Latin subsets only: keeps the offline cache small. Add 'japanese-400.css' if CJK text is ever shown. */
-@import '@fontsource/dotgothic16/latin-400.css';
-@import '@fontsource/dotgothic16/latin-ext-400.css';
+/* Self-hosted, Latin subsets only: keeps the offline cache and the claude.ai build small. */
 @import '@fontsource/newsreader/latin-400.css';
 @import '@fontsource/newsreader/latin-400-italic.css';
 @import '@fontsource/newsreader/latin-500.css';
 
+@font-face {
+  font-family: 'Onest Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/onest/files/onest-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Onest Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
-  Chronicle "Paper" system. Four tones + one red + one brown. Nothing else.
-  paper  background sheet          faint  rules, tracks, empty states
-  mid    secondary text, bar fill  ink    text, filled pixels, bars (top/bottom)
-  red    signals only: sun, drop cap, negative deltas, warnings
-  walnut buttons, the single action on a screen
+  Chronicle "Ember" system (see docs/design-ember.md). One dark world, by choice: no light theme.
+
+  coal     the page                         slate    a dark tile
+  slate-2  raised: pills, inputs, tracks    line     hairlines, dividers, empty tracks
+  chalk    text on dark                     ash      secondary text on dark (ash-2 on slate-2)
+  bone     a light tile                     bone-ink text on bone        bone-mute secondary text on bone
+  ember    the accent: one tile and one button per screen                ember-ink text on ember
+  good / bad   semantic only (a delta up, a miss, a warning); never decoration
+  body skin mind work dopa   the five pillars; always next to the pillar's name, never the only signal
 */
 @theme {
-  --color-paper: #ebe3d4;
-  --color-paper-2: #e3d9c6;
-  --color-faint: #cfc3ae;
-  --color-mid: #8a4a52;
-  --color-ink: #3a1219;
-  --color-red: #b8323b;
-  --color-walnut: #6b3f2a;
-  --color-bar-muted: #b9a6a0;
-  --color-bar-text: #cfc3ae;
+  --color-coal: #222326;
+  --color-slate: #2f3136;
+  --color-slate-2: #3c3f45;
+  --color-line: #4b4e55;
+  --color-chalk: #f3f1ec;
+  --color-ash: #a2a5ad;
+  /* Secondary text on slate-2 and other raised fills: ash there is 4.3:1, this is 5.0:1. */
+  --color-ash-2: #b0b3ba;
+  --color-bone: #e3e0d9;
+  --color-bone-ink: #1f2023;
+  --color-bone-mute: #5c5e65;
+  --color-ember: #ff8a1f;
+  --color-ember-deep: #e96c0c;
+  --color-ember-ink: #241404;
+  --color-good: #5fd38a;
+  --color-bad: #ff7066;
 
-  --font-pixel: 'DotGothic16', ui-monospace, monospace;
+  --color-body: #ff7a93;
+  --color-skin: #4fd1c5;
+  --color-mind: #a996ff;
+  --color-work: #62a8ff;
+  --color-dopa: #b8e04f;
+
+  /*
+    The names the screens were written with ("Paper"), pointed at the new palette so every screen is
+    in the new world at once. New code uses the names above; move a screen off these when you touch it.
+    Note the flip: `ink` is now light, so `bg-ink text-paper` is a light pill with dark text.
+  */
+  --color-paper: var(--color-coal);
+  --color-paper-2: var(--color-slate);
+  --color-faint: var(--color-line);
+  --color-mid: var(--color-ash);
+  --color-ink: var(--color-chalk);
+  --color-red: var(--color-bad);
+  --color-walnut: var(--color-ember);
+  --color-bar-muted: #6d7078;
+  --color-bar-text: #3a3c41;
+
+  --font-ui: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  /* Old name, same reason as the colours above. */
+  --font-pixel: var(--font-ui);
 
-  --spacing-gutter: 24px;
+  --radius-tile: 28px;
+  --radius-inner: 16px;
+  --radius-chip: 10px;
+
+  --spacing-gutter: 16px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
   html {
-    background: var(--color-ink);
+    background: var(--color-coal);
   }
   body {
     margin: 0;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-pixel);
-    font-size: 16px;
-    line-height: 1.25;
-    -webkit-font-smoothing: none;
+    background: var(--color-coal);
+    color: var(--color-chalk);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
     overscroll-behavior-y: none;
   }
@@ -57,15 +142,25 @@
   }
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-mid);
-    opacity: 0.75;
+    color: var(--color-ash-2);
+    opacity: 1;
   }
   a {
-    color: var(--color-mid);
+    color: var(--color-chalk);
+    text-underline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-ember);
     outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ember-ink);
   }
   [data-pixel] {
     image-rendering: pixelated;
@@ -81,27 +176,232 @@
 }
 
 @layer components {
-  /* Prose block for the game master's letter. */
+  /* The three tile roles. Text colour comes with the tile, so children inherit the right one. */
+  .tile {
+    border-radius: var(--radius-tile);
+    background: var(--color-slate);
+    color: var(--color-chalk);
+  }
+  .tile-bone {
+    border-radius: var(--radius-tile);
+    background: var(--color-bone);
+    color: var(--color-bone-ink);
+  }
+  .tile-ember {
+    border-radius: var(--radius-tile);
+    background: var(--color-ember);
+    color: var(--color-ember-ink);
+  }
+  /* Big figures: the display face, tight, digits that line up. */
+  .figure {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Prose block for the morning letter: serif, meant to sit on a bone tile. */
   .letter {
     font-family: var(--font-serif);
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--color-ink);
+    font-size: 17px;
+    line-height: 1.6;
     max-width: 62ch;
   }
   .letter p + p {
     margin-top: 0.8em;
   }
+  /* The initial: an ember block, so it reads on bone and on dark alike. */
   .letter .drop {
     float: left;
-    font-family: var(--font-pixel);
-    font-size: 46px;
-    line-height: 0.8;
-    margin: 5px 8px 0 0;
-    color: var(--color-red);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 34px;
+    line-height: 1;
+    padding: 7px 11px 8px;
+    margin: 5px 10px 0 0;
+    border-radius: 12px;
+    background: var(--color-ember);
+    color: var(--color-ember-ink);
+  }
+
+  /*
+    SectionHeader + Section (src/ui/primitives.tsx). A header followed by a section join into one tile:
+    the section's square top reaches up under the header through a gap of up to 16px
+    (a flat fill, not a shadow you can see). Alone, either one is a whole tile.
+  */
+  .sec-head,
+  .sec-body {
+    --sec-bg: var(--color-slate);
+    --sec-mute: var(--color-ash);
+    background: var(--sec-bg);
+    color: var(--color-chalk);
+    border-radius: var(--radius-tile);
+    min-width: 0;
+  }
+  .sec-bone {
+    --sec-bg: var(--color-bone);
+    --sec-mute: var(--color-bone-mute);
+    color: var(--color-bone-ink);
+  }
+  .sec-ember {
+    --sec-bg: var(--color-ember);
+    --sec-mute: color-mix(in srgb, var(--color-ember-ink) 75%, transparent);
+    color: var(--color-ember-ink);
+  }
+  .sec-mute {
+    color: var(--sec-mute);
+  }
+  .sec-head {
+    /* Above the section's reach-up fill, which would otherwise paint over it in a flex column. */
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  .sec-head:has(+ .sec-body) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: 6px;
+  }
+  .sec-body {
+    padding: 16px 18px 18px;
+  }
+  .sec-head + .sec-body {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    padding-top: 6px;
+    box-shadow: 0 -16px 0 0 var(--sec-bg);
+  }
+  /* A section that holds its own sub-headers (e.g. the morning notes) keeps the same inset. */
+  @media (min-width: 1024px) {
+    .sec-head {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .sec-body {
+      padding: 18px 20px 20px;
+    }
+  }
+
+  /* Round bar track: the text colour at low strength, so it reads on slate and on bone. */
+  .bar-track {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  /* Fields: focus is the ember outline from the base layer; this only adds the hover tint. */
+  .field:hover:not(:focus):not(:disabled) {
+    background: color-mix(in srgb, var(--color-slate-2) 85%, var(--color-chalk));
+  }
+  select.field {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a2a5ad' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  /* Checkbox: a 22px rounded square; checked is chalk with a dark tick. */
+  .check {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--color-slate-2);
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+    cursor: pointer;
+    display: inline-grid;
+    place-content: center;
+  }
+  .check:checked {
+    background: var(--color-chalk)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231f2023' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+    box-shadow: none;
+  }
+  .check:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .tile-bone .check,
+  .sec-bone .check {
+    background-color: color-mix(in srgb, var(--color-bone-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-bone-ink) 35%, transparent);
+  }
+  .tile-bone .check:checked,
+  .sec-bone .check:checked {
+    background-color: var(--color-bone-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e3e0d9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+    box-shadow: none;
+  }
+  /* A text action or a link: chalk, underlined in ash (the ash line turns chalk on hover). */
+  .link {
+    color: var(--color-chalk);
+    text-decoration: underline;
+    text-decoration-color: var(--color-ash);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+  /*
+    A text action is a line of text, but a finger needs 44px: the press area reaches past the text
+    (11px above and below a 22px line, a little to each side) without moving anything around it.
+  */
+  .link,
+  .hit {
+    position: relative;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: -11px -6px;
+  }
+  /* A 36px pill (a Chip that toggles): 4px more above and below. */
+  .hit::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  .tile-bone .link,
+  .sec-bone .link {
+    color: var(--color-bone-ink);
+    text-decoration-color: var(--color-bone-mute);
+  }
+  .tile-ember .link,
+  .sec-ember .link {
+    color: var(--color-ember-ink);
+    text-decoration-color: currentColor;
   }
   .hairline {
     height: 1px;
-    background: var(--color-faint);
+    background: var(--color-line);
   }
+}
+
+/*
+  The claude.ai build floats Claude's pill (VoiceDock, 56px) at the right, just above the phone's bar.
+  A bar that sticks to the bottom of a screen (an editor's Back and Save) keeps this much room on its
+  right so the pill never sits on a control. Desktop: the pill is in the corner, clear of the column.
+*/
+.dock-room {
+  --dock-room: 68px;
+}
+@media (min-width: 1024px) {
+  .dock-room {
+    --dock-room: 0px;
+  }
+}
+
+/*
+  A raised block (slate-2 fill): its secondary text steps up to ash-2 to keep 4.5:1. Outside the layers
+  on purpose, so it wins over the `text-ash` utility it corrects.
+*/
+.raised .text-ash {
+  color: var(--color-ash-2);
 }

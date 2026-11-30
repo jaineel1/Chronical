@@ -148,7 +148,7 @@ export function NumbersSection({ date, log, yesterday }: Props) {
   const tile = (field: NumberField) => {
     const spec = NUMBER_FIELDS[field];
     const value = spec.read(log);
-    const shown: ReactNode = value === undefined ? <span className="text-faint">--</span> : spec.format(value);
+    const shown: ReactNode = value === undefined ? <span className="text-ash">--</span> : spec.format(value);
     let unit = spec.unit;
     let tone: 'mid' | 'red' = 'mid';
     if (field === 'screen') ({ text: unit, tone } = screenNote(value, yesterday?.screenMin));
@@ -160,7 +160,7 @@ export function NumbersSection({ date, log, yesterday }: Props) {
         aria-expanded={isActive}
         aria-label={`${spec.label}: ${value === undefined ? 'not logged' : `${spec.format(value)} ${spec.unit}`}. Tap to change.`}
         onClick={() => setActive(isActive ? null : field)}
-        className={`min-w-0 cursor-pointer border-0 border-b-2 bg-transparent p-0 pb-1 text-left ${isActive ? 'border-ink' : 'border-transparent'}`}
+        className={`min-w-0 cursor-pointer raised rounded-inner border-0 bg-slate-2 px-3 py-2.5 text-left transition-transform active:scale-[0.98] ${isActive ? 'ring-2 ring-chalk' : 'hover:bg-line'}`}
       >
         <NumberTile label={spec.label} value={shown} unit={unit} tone={tone} />
       </button>
@@ -172,7 +172,7 @@ export function NumbersSection({ date, log, yesterday }: Props) {
     <>
       <SectionHeader title="Tonight's numbers" note="tap to change" />
       <Section>
-        <div className="grid grid-cols-4 gap-3">{ORDER.map(tile)}</div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{ORDER.map(tile)}</div>
         {active ? (
           <NumberEditor
             key={active}
@@ -183,8 +183,8 @@ export function NumbersSection({ date, log, yesterday }: Props) {
             onClose={() => setActive(null)}
           />
         ) : null}
-        <div className="flex flex-col gap-2 pt-1">
-          <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col divide-y divide-line pt-1">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-1.5">
             <span>Energy</span>
             <span role="group" aria-label="Energy, 1 to 5" className="flex gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -196,7 +196,7 @@ export function NumbersSection({ date, log, yesterday }: Props) {
           </div>
           <Counter label="Urges resisted" value={log?.urgesResisted ?? 0} onChange={(v) => save({ urgesResisted: v })} />
           <Counter label="Scroll sessions" value={log?.scrollSessions ?? 0} onChange={(v) => save({ scrollSessions: v })} />
-          <label className="flex cursor-pointer items-center gap-3">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1.5">
             <LiveCheck checked={!!log?.phoneFreeEvening} onCheckedChange={(next) => save({ phoneFreeEvening: next })} />
             <span>Phone-free evening</span>
           </label>
@@ -208,7 +208,7 @@ export function NumbersSection({ date, log, yesterday }: Props) {
 
 export function Counter({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => unknown }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-12 items-center justify-between gap-3 py-1.5">
       <span>{label}</span>
       <span className="flex items-center gap-2">
         <StepButton aria-label={`${label}, one less`} disabled={value <= 0} onClick={() => void onChange(Math.max(0, value - 1))}>
@@ -272,7 +272,7 @@ function NumberEditor({
   }
 
   return (
-    <div className="flex flex-col gap-1" data-testid="number-editor">
+    <div className="flex flex-col gap-1 rounded-inner bg-coal/40 p-2" data-testid="number-editor">
       <div className="flex items-center gap-2">
         <StepButton aria-label={`Less ${spec.noun}`} onClick={() => step(-1)}>
           -
@@ -300,12 +300,12 @@ function NumberEditor({
         <StepButton aria-label={`More ${spec.noun}`} onClick={() => step(1)}>
           +
         </StepButton>
-        <span className="text-mid">{spec.unit}</span>
-        <TextButton className="ml-auto" onClick={onClose}>
+        <span className="text-[13px] text-ash">{spec.unit}</span>
+        <TextButton className="ml-auto pr-2" onClick={onClose}>
           Done
         </TextButton>
       </div>
-      {invalid ? <span className="text-red">{spec.hint}</span> : null}
+      {invalid ? <span className="text-bad">{spec.hint}</span> : null}
     </div>
   );
 }

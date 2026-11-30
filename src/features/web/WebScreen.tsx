@@ -4,12 +4,10 @@ import { Page } from '@/app/Shell';
 import { useShellBar } from '@/app/shellContext';
 import type { WebEdge, WebNode, WebNodeType } from '@/data/types';
 import { formatShortDate } from '@/lib/dates';
-import { PixelSprite } from '@/ui/PixelSprite';
 import { Button, Chip, Empty, Section, SectionHeader, TextInput } from '@/ui/primitives';
-import { MID_PALETTE } from '@/ui/sprites';
 import { filterNodes, sortNodes, useWebGraph } from './queries';
 import { deleteWebNode } from './webWrites';
-import { WEB_GLYPH, WEB_TYPES, WEB_TYPE_LABEL } from './webSprites';
+import { WEB_TYPES, WEB_TYPE_LABEL } from './webSprites';
 
 const EDITOR_PATH: Partial<Record<WebNodeType, string>> = {
   person: 'people',
@@ -45,7 +43,7 @@ export function WebScreen() {
   const selected = graph.nodes.find((n) => n.id === selectedId);
   return (
     <Page wide>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Chip active={type === 'all'} onClick={() => setType('all')}>
           All
         </Chip>
@@ -56,9 +54,9 @@ export function WebScreen() {
         ))}
       </div>
       <TextInput type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the web" aria-label="Search the web" />
-      <div className="grid grid-cols-1 gap-6 pt-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-        <div className={`flex min-w-0 flex-col ${selected ? 'max-lg:hidden' : ''}`} data-testid="web-list">
-          {shown.length === 0 ? <span className="text-mid">Nothing matches. Clear the search or pick All.</span> : null}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className={`tile flex min-w-0 flex-col self-start px-2 py-2 ${selected ? 'max-lg:hidden' : ''}`} data-testid="web-list">
+          {shown.length === 0 ? <span className="px-3 py-2 text-ash">Nothing matches. Clear the search or pick All.</span> : null}
           {shown.map((n, i) => (
             <NodeRow key={n.id} node={n} first={i === 0} active={n.id === selectedId} onOpen={() => setSelectedId(n.id)} />
           ))}
@@ -74,7 +72,7 @@ export function WebScreen() {
               onBack={() => setSelectedId(undefined)}
             />
           ) : (
-            <span className="text-mid">Pick a node to read what the game master knows.</span>
+            <span className="tile block px-[18px] py-4 text-ash lg:p-5">Pick a node to read what the game master knows.</span>
           )}
         </div>
       </div>
@@ -84,9 +82,9 @@ export function WebScreen() {
 
 function Importance({ value }: { value: number }) {
   return (
-    <span className="flex shrink-0 items-center gap-[2px]" role="img" aria-label={`importance ${value} of 5`}>
+    <span className="flex shrink-0 items-center gap-[3px] pt-2" role="img" aria-label={`importance ${value} of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={`block h-[6px] w-[6px] border ${i <= value ? 'border-ink bg-ink' : 'border-faint'}`} />
+        <span key={i} className={`block h-1.5 w-1.5 rounded-full ${i <= value ? 'bg-chalk' : 'bg-line'}`} />
       ))}
     </span>
   );
@@ -98,13 +96,12 @@ function NodeRow({ node, first, active, onOpen }: { node: WebNode; first: boolea
       type="button"
       onClick={onOpen}
       aria-pressed={active}
-      className={`flex w-full cursor-pointer items-start gap-3 border-0 bg-transparent px-0 py-2 text-left text-ink ${first ? '' : 'border-t border-faint'} ${active ? 'bg-paper-2' : ''}`}
+      className={`flex w-full cursor-pointer items-start gap-3 rounded-inner border-0 px-3 py-2.5 text-left text-chalk ${active ? 'raised bg-slate-2' : 'bg-transparent hover:bg-slate-2/50'} ${first ? '' : 'mt-px'}`}
     >
-      <PixelSprite map={WEB_GLYPH[node.type]} palette={MID_PALETTE} scale={2} label={node.type} className="mt-[2px]" />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="break-words">{node.label}</span>
-        <span className="text-mid">
-          seen {formatShortDate(node.lastSeen)}, {node.mentions} {node.mentions === 1 ? 'mention' : 'mentions'}
+        <span className="text-[13px] text-ash">
+          {node.type.charAt(0).toUpperCase() + node.type.slice(1)}, seen {formatShortDate(node.lastSeen)}, {node.mentions} {node.mentions === 1 ? 'mention' : 'mentions'}
         </span>
       </span>
       <Importance value={node.importance} />
@@ -146,7 +143,7 @@ function Detail({
       <SectionHeader title={node.label} note={`${node.type}, since ${formatShortDate(node.firstSeen)}`} />
       <Section>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3 text-mid">
+          <div className="flex items-center gap-3 text-ash">
             <Importance value={node.importance} />
             <span>
               seen {formatShortDate(node.lastSeen)}, {node.mentions} {node.mentions === 1 ? 'mention' : 'mentions'}
@@ -154,7 +151,7 @@ function Detail({
           </div>
           {node.summaryMd ? <p className="m-0 whitespace-pre-line break-words">{node.summaryMd}</p> : null}
           {editorPath && node.refId ? (
-            <Link to={`/edit/${editorPath}/${node.refId}`} className="self-start text-walnut no-underline">
+            <Link to={`/edit/${editorPath}/${node.refId}`} className="self-start link">
               Open in the editor
             </Link>
           ) : null}
@@ -169,16 +166,16 @@ function Detail({
                 <li key={edge.id} className="break-words">
                   {outgoing ? (
                     <>
-                      <span className="text-mid">{edge.relation} → </span>
+                      <span className="text-ash">{edge.relation} → </span>
                       <NodeLink node={other} onSelect={onSelect} />
                     </>
                   ) : (
                     <>
                       <NodeLink node={other} onSelect={onSelect} />
-                      <span className="text-mid"> → {edge.relation} this</span>
+                      <span className="text-ash"> → {edge.relation} this</span>
                     </>
                   )}
-                  {edge.note ? <span className="text-mid">, {edge.note}</span> : null}
+                  {edge.note ? <span className="text-ash">, {edge.note}</span> : null}
                 </li>
               ))}
             </ul>
@@ -191,8 +188,8 @@ function Detail({
           <Section>
             <ul className="m-0 flex list-none flex-col p-0">
               {facts.map((f, i) => (
-                <li key={`${f.date}-${i}`} className={`flex gap-3 py-1.5 ${i > 0 ? 'border-t border-faint' : ''}`}>
-                  <span className="w-[72px] shrink-0 text-mid">{formatShortDate(f.date)}</span>
+                <li key={`${f.date}-${i}`} className={`flex gap-3 py-1.5 ${i > 0 ? 'border-t border-line' : ''}`}>
+                  <span className="w-[72px] shrink-0 text-ash">{formatShortDate(f.date)}</span>
                   <span className="min-w-0 flex-1 break-words">{f.text}</span>
                 </li>
               ))}
@@ -204,7 +201,7 @@ function Detail({
         {confirming ? (
           <div className="flex flex-col gap-2">
             <label className="flex flex-col gap-1">
-              <span className="text-mid">Type {node.label} to delete it and its {links.length === 1 ? 'connection' : 'connections'}.</span>
+              <span className="text-ash">Type {node.label} to delete it and its {links.length === 1 ? 'connection' : 'connections'}.</span>
               <TextInput value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type the name to confirm" />
             </label>
             <div className="flex items-center gap-4">
@@ -234,7 +231,7 @@ function Detail({
 
 function NodeLink({ node, onSelect }: { node: WebNode; onSelect: (id: string) => void }) {
   return (
-    <button type="button" onClick={() => onSelect(node.id)} className="cursor-pointer border-0 bg-transparent p-0 text-walnut underline">
+    <button type="button" onClick={() => onSelect(node.id)} className="cursor-pointer border-0 bg-transparent p-0 link underline">
       {node.label}
     </button>
   );

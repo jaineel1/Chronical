@@ -53,7 +53,7 @@ export function CompileStep() {
     >
       <SectionHeader title="Your Origin Sheet" note={`${words.toLocaleString('en-IN')} words`} />
       <Section className="gap-3 pb-2">
-        <p className="text-mid">
+        <p className="m-0 text-ash">
           {answered} of {QUESTION_COUNT} answered. This is exactly what Claude will read, nothing more.
           {answered < 30 ? ' Claude can start a game from this, and every answer you add later makes the letters sharper.' : ''}
         </p>
@@ -65,7 +65,9 @@ export function CompileStep() {
           testId="exclude-money"
         />
       </Section>
-      <SheetView md={md} />
+      <Section>
+        <SheetView md={md} />
+      </Section>
     </WizardFrame>
   );
 }

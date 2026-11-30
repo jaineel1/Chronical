@@ -5,6 +5,9 @@ import { existsSync } from 'node:fs';
 const localChromium = ['/opt/pw-browsers/chromium', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => existsSync(p));
 const launchOptions = localChromium ? { executablePath: localChromium } : {};
 
+// Several working copies can run their own preview side by side: give each its own port.
+const port = Number(process.env.CHRONICLE_E2E_PORT ?? 4173);
+
 export default defineConfig({
   testDir: '.',
   testMatch: /.*\.spec\.ts/,
@@ -13,13 +16,13 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${port}`,
     trace: 'retain-on-failure',
     launchOptions,
   },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    command: `npm run preview -- --port ${port} --strictPort`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: true,
     timeout: 120_000,
   },

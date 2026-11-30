@@ -7,6 +7,7 @@ import { formatShortDate } from '@/lib/dates';
 import { Button, Check, Field, SectionHeader, TextInput } from '@/ui/primitives';
 import { LogContactForm } from '../lib/LogContactForm';
 import { LoreSection } from '../lib/LoreSection';
+import { ComingUpWith } from '@/features/upcoming/WithPerson';
 import { Missing } from '../lib/Missing';
 import { daysQuiet, quietLabel } from '../lib/people';
 import { personRepo } from '../lib/repos';
@@ -93,7 +94,7 @@ function PersonFormView({ row }: { row: Person | null }) {
     <Page>
       <form onSubmit={save} noValidate className="flex flex-col gap-2" aria-label={row ? `Edit ${row.name}` : 'New person'}>
         <SectionHeader title={row ? row.name : 'New branch'} note={row ? (quiet === null ? 'never contacted' : quiet === 0 ? 'spoke today' : `${quietLabel(quiet)} quiet`) : 'on the people tree'} />
-        <div className="flex flex-col gap-4 px-2.5 pt-1 pb-3">
+        <div className="sec-body flex flex-col gap-4">
           <Field label="Name">
             <TextInput value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="Mentor" aria-invalid={!!errors.name} />
             {errors.name ? <ErrorText>{errors.name}</ErrorText> : null}
@@ -117,7 +118,7 @@ function PersonFormView({ row }: { row: Person | null }) {
                 className="max-w-20"
                 aria-invalid={!!errors.contactEveryDays}
               />
-              <span className="text-mid">days</span>
+              <span className="text-ash">days</span>
             </span>
             {errors.contactEveryDays ? <ErrorText>{errors.contactEveryDays}</ErrorText> : null}
           </Field>
@@ -131,10 +132,11 @@ function PersonFormView({ row }: { row: Person | null }) {
       {row ? (
         <>
           <Contacts person={row} />
+          <ComingUpWith name={row.name} />
           <div className="pt-4">
             <LoreSection type="person" itemId={row.id} />
           </div>
-          <div className="px-2.5 pt-6">
+          <div className="px-1 pt-3">
             <ConfirmAction
               label="Remove from the tree"
               question={`Remove ${row.name} and every contact you logged with them?`}
@@ -158,9 +160,9 @@ function Contacts({ person }: { person: Person }) {
   const [logging, setLogging] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   return (
-    <section aria-label="Contacts" className="flex flex-col gap-2 pt-4">
+    <section aria-label="Contacts" className="flex flex-col gap-2">
       <SectionHeader title="Contacts" note={contacts?.length ? `${contacts.length} logged` : 'none yet'} />
-      <div className="flex flex-col gap-3 px-2.5">
+      <div className="sec-body flex flex-col gap-3">
         {logging ? (
           <LogContactForm
             personId={person.id}
@@ -184,15 +186,15 @@ function Contacts({ person }: { person: Person }) {
             Log contact
           </Button>
         )}
-        {message ? <span className="text-mid">{message}</span> : null}
+        {message ? <span className="text-ash">{message}</span> : null}
         {contacts?.length ? (
           <ul className="m-0 flex list-none flex-col p-0">
             {contacts.map((c, i) => (
-              <li key={c.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-2 ${i ? 'border-t border-faint' : ''}`}>
-                <span className="w-14 shrink-0 text-mid">{formatShortDate(c.date)}</span>
+              <li key={c.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-2 ${i ? 'border-t border-line' : ''}`}>
+                <span className="w-14 shrink-0 text-ash">{formatShortDate(c.date)}</span>
                 <span className="min-w-0 flex-1">
                   {KIND_LABEL[c.kind]}
-                  {c.note ? <span className="text-mid">. {c.note}</span> : null}
+                  {c.note ? <span className="text-ash">. {c.note}</span> : null}
                 </span>
                 <ConfirmAction
                   quiet

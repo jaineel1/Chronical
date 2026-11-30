@@ -80,7 +80,7 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-const SELECT_CLASS = 'w-full border-0 border-b border-faint bg-transparent px-0 py-1 outline-none focus:border-ink';
+const SELECT_CLASS = 'field w-full min-h-11 rounded-inner border-0 bg-slate-2 px-3.5 py-2 text-chalk outline-none';
 
 function SlotEditor({ entry, initialDay, onDone }: { entry: TimetableEntry | undefined; initialDay: number; onDone: () => void }) {
   const [d, setD] = useState<Draft>(() => draftFrom(entry, initialDay));
@@ -152,7 +152,7 @@ function SlotEditor({ entry, initialDay, onDone }: { entry: TimetableEntry | und
         </Field>
       </div>
       {error ? (
-        <span className="text-red" role="alert">
+        <span className="text-bad" role="alert">
           {error}
         </span>
       ) : null}
@@ -190,7 +190,7 @@ function Grid({ entries, selectedId, onSelect }: { entries: TimetableEntry[]; se
       <div style={{ minWidth: 520 }}>
         <div className="flex" style={{ paddingLeft: GUTTER }}>
           {days.map((n) => (
-            <div key={n} className="flex-1 border-b border-faint py-1 text-center text-mid">
+            <div key={n} className="flex-1 border-b border-line py-1 text-center text-ash">
               {DAY_NAMES[n]}
             </div>
           ))}
@@ -198,8 +198,8 @@ function Grid({ entries, selectedId, onSelect }: { entries: TimetableEntry[]; se
         <div className="relative" style={{ height }}>
           {Array.from({ length: rows + 1 }, (_, i) => (
             <div key={i} aria-hidden="true" className="absolute left-0 right-0" style={{ top: i * ROW_PX }}>
-              <div className={i % 2 === 0 ? 'hairline' : 'border-t border-dotted border-faint'} />
-              {i % 2 === 0 ? <span className="absolute left-0 top-0 -translate-y-1/2 bg-paper pr-1 text-[12px] text-mid">{formatMinute(first + i * 30)}</span> : null}
+              <div className={i % 2 === 0 ? 'hairline' : 'border-t border-dotted border-line'} />
+              {i % 2 === 0 ? <span className="absolute left-0 top-0 -translate-y-1/2 bg-slate pr-1.5 text-[12px] text-ash tabular-nums">{formatMinute(first + i * 30)}</span> : null}
             </div>
           ))}
           {days.map((n, col) => {
@@ -217,7 +217,7 @@ function Grid({ entries, selectedId, onSelect }: { entries: TimetableEntry[]; se
                       aria-label={`${DAY_LONG[n]}, ${v.entry.title}, ${v.entry.start} to ${v.entry.end}`}
                       aria-pressed={v.entry.id === selectedId}
                       onClick={() => onSelect(v.entry.id)}
-                      className={`absolute box-border cursor-pointer overflow-hidden border border-faint px-1 text-left text-[12px] leading-[14px] ${KIND_CLASS[v.entry.kind]} ${v.entry.id === selectedId ? 'outline outline-2 outline-ink' : ''}`}
+                      className={`absolute box-border cursor-pointer overflow-hidden px-1.5 text-left text-[12px] leading-[14px] ${KIND_CLASS[v.entry.kind]} ${v.entry.id === selectedId ? 'outline outline-2 outline-offset-1 outline-chalk' : ''}`}
                       style={{
                         top: (v.startMin - first) * PPM,
                         height: h,
@@ -227,7 +227,7 @@ function Grid({ entries, selectedId, onSelect }: { entries: TimetableEntry[]; se
                       }}
                     >
                       <span className="block break-words">{v.entry.title}</span>
-                      {h >= 44 && v.entry.room ? <span className="block text-mid">{v.entry.room}</span> : null}
+                      {h >= 44 && v.entry.room ? <span className="block text-ash">{v.entry.room}</span> : null}
                     </button>
                   );
                 })}
@@ -255,7 +255,7 @@ function PresetRow({ preset, existing }: { preset: TimetablePreset; existing: nu
   return (
     <div className="flex flex-col gap-1.5 py-2" data-testid="preset">
       <span>{preset.title}</span>
-      <span className="text-mid">{`${preset.sub} ${plural(preset.entries.length, 'slot')}.`}</span>
+      <span className="text-ash">{`${preset.sub} ${plural(preset.entries.length, 'slot')}.`}</span>
       {asking ? (
         <div className="flex flex-col gap-2">
           <span>{existing > 0 ? `This replaces your ${plural(existing, 'slot')} with these ${preset.entries.length}.` : `This adds these ${preset.entries.length} slots.`}</span>
@@ -274,7 +274,7 @@ function PresetRow({ preset, existing }: { preset: TimetablePreset; existing: nu
         </Button>
       )}
       {error ? (
-        <span className="text-red" role="alert">
+        <span className="text-bad" role="alert">
           {error}
         </span>
       ) : null}

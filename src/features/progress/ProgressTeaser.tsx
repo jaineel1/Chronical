@@ -23,7 +23,7 @@ export function ProgressTeaser() {
             ))}
           </div>
         ) : null}
-        <Link to="/progress" className="self-start text-walnut no-underline" data-testid="open-progress">
+        <Link to="/progress" className="self-start link" data-testid="open-progress">
           {latest ? `Latest ${formatLongDate(latest)}. Open progress photos` : 'Add your first progress photo'}
         </Link>
       </Section>

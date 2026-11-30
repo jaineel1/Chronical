@@ -3,14 +3,15 @@ import { Page } from '@/app/Shell';
 import { useShellBar } from '@/app/shellContext';
 import { useDayLog, useLatestBrief, usePillars, useProfile } from '@/data/hooks';
 import { PILLARS, PILLAR_LABEL, type DayLog, type Pillar, type PillarState, type Profile, type Quest, type Routine, type RoutineLog } from '@/data/types';
-import { DEFAULT_ROLLOVER_HOUR, addDays, formatLongDate, todayKey } from '@/lib/dates';
+import { DEFAULT_ROLLOVER_HOUR, addDays, formatLongDate, formatShortDate, todayKey } from '@/lib/dates';
 import { dayNoFor, mondayOf } from '@/lib/game/calendar';
 import { pillarTotals } from '@/lib/game/daily';
 import { displayLevel } from '@/lib/game/level';
 import { nightMoves, type PillarMove } from '@/lib/game/rewards';
 import { planClose, summariseNightWarnings } from '@/lib/game/streaks';
 import { playerSummary, weekGrid, type PlayerSummary } from '@/lib/game/xp';
-import { PERIOD_QUEST_PREFIX, isPeriodQuest } from '@/lib/parse/weekly';
+import { PERIOD_QUEST_PREFIX } from '@/lib/parse/weekly';
+import { letterQuests } from '@/lib/game/quests';
 import { Empty, Section, SectionHeader } from '@/ui/primitives';
 import { dayLogRepo } from '@/data/repo';
 import { FillStatRow } from '@/ui/fx/FillStatRow';
@@ -21,7 +22,7 @@ import { useKnownNouns, useRoutineLogs } from '@/features/campfire/queries';
 import { AffirmationRow } from './AffirmationRow';
 import { Letter } from './Letter';
 import { firstSentences, wordCount } from './letterText';
-import { useActiveRoutines, useKeptAffirmations, useNameTargets, usePeriodQuests, type PeriodQuests } from './queries';
+import { useActiveRoutines, useKeptAffirmations, useNameTargets, usePeriodQuests, usePromises, type DuePromises, type PeriodQuests } from './queries';
 import { EditableSection } from './edit/EditableSection';
 import { ProseEditor } from './edit/ProseEditor';
 import { QuestEditor } from './edit/QuestEditor';
@@ -54,11 +55,12 @@ export function MorningScreen() {
   const nouns = useKnownNouns();
   const kept = useKeptAffirmations(source?.date);
   const period = usePeriodQuests(today);
+  const promises = usePromises(today);
   const tonight = useDayLog(today);
   const targets = useNameTargets();
   const desktop = useIsDesktop();
 
-  if (!profile || source === undefined || !routines || !logs || !nouns || !kept || !period || !targets || tonight === undefined) return <Page>{null}</Page>;
+  if (!profile || source === undefined || !routines || !logs || !nouns || !kept || !period || !promises || !targets || tonight === undefined) return <Page>{null}</Page>;
 
   const nightNotes = source?.closedAt ? summariseNightWarnings(planClose(routines, logs, source.date, rollover).warnings) : [];
   const view: MorningView = {
@@ -72,6 +74,7 @@ export function MorningScreen() {
     nouns,
     kept,
     period,
+    promises,
     targets,
     routines,
     logs,
@@ -82,15 +85,15 @@ export function MorningScreen() {
     return (
       <Page wide>
         <NowStrip />
-        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-10">
-          <div className="flex min-w-0 flex-col gap-3.5">
+        <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-3">
+          <div className="flex min-w-0 flex-col gap-3">
             <LetterBlock view={view} desktop />
             <ReviewBlock source={source} today={tonight} />
             {source ? <AffirmationBlock view={view} /> : null}
             <Notes view={view} desktop />
             <EditLinksRow />
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-3">
             <XpScene summary={summary} />
             <PillarsBlock view={view} desktop />
             <QuestsBlock view={view} desktop />
@@ -99,7 +102,7 @@ export function MorningScreen() {
             <QuickCapture />
             <WeekGridSection grid={grid} today={today} todayClosed={!!tonight?.closedAt} />
             <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-              <span className="text-mid">Written by Claude. Nothing left this device except what you pasted.</span>
+              <span className="text-[13px] text-ash">Written by Claude. Nothing left this device except what you pasted.</span>
               <ButtonLink to="/campfire">Open tonight's log</ButtonLink>
             </div>
           </div>
@@ -137,6 +140,7 @@ interface MorningView {
   nouns: string[];
   kept: Set<string>;
   period: PeriodQuests[];
+  promises: DuePromises[];
   targets: NameTarget[];
   routines: Routine[];
   logs: RoutineLog[];
@@ -192,12 +196,13 @@ function PillarsBlock({ view, desktop = false }: { view: MorningView; desktop?: 
     <>
       <SectionHeader title="Pillars" note={note} />
       <Section>
-        <div className={`flex flex-col ${desktop ? 'gap-2' : 'gap-1.5'}`}>
+        <div className={`flex flex-col ${desktop ? 'gap-2.5' : 'gap-2'}`}>
           {PILLARS.map((p, i) => {
             const d = deltas?.[p];
             return (
               <div key={p} data-testid={`pillar-${p}`}>
                 <FillStatRow
+                  pillar={p}
                   name={PILLAR_LABEL[p]}
                   value={levels[i]!}
                   from={fx?.fill ? moves?.[p].beforeLevel : undefined}
@@ -205,7 +210,7 @@ function PillarsBlock({ view, desktop = false }: { view: MorningView; desktop?: 
                   nameWidth={desktop ? 84 : 76}
                   trailing={
                     d === undefined ? null : (
-                      <span className={`${wide ? 'w-9' : 'w-7'} shrink-0 text-right ${d < 0 ? 'text-red' : 'text-mid'}`}>
+                      <span className={`${wide ? 'w-10' : 'w-8'} shrink-0 text-right text-[14px] ${d < 0 ? 'text-bad' : d > 0 ? 'text-good' : 'text-ash'}`}>
                         {fx?.fill && d !== 0 ? <span className="rw-pop">{fmtDelta(d)}</span> : fmtDelta(d)}
                       </span>
                     )
@@ -245,6 +250,7 @@ function LetterBlock({ view, desktop = false }: { view: MorningView; desktop?: b
   const collapsed = !desktop && !expanded ? firstSentences(source.briefMd, 2) : undefined;
   return (
     <EditableSection
+      tone="bone"
       title="This morning's letter"
       note={note}
       label="the letter"
@@ -263,10 +269,10 @@ function LetterBlock({ view, desktop = false }: { view: MorningView; desktop?: b
       )}
     >
       <div className={`flex flex-col ${desktop ? 'gap-3.5' : 'gap-1.5'}`}>
-        {older ? <span className="text-mid">From Night {dayNoFor(profile.startedAt, source.date, rollover)}</span> : null}
+        {older ? <span className="text-[13px] text-bone-mute">From Night {dayNoFor(profile.startedAt, source.date, rollover)}</span> : null}
         <Letter md={source.briefMd} paragraphs={collapsed ? [collapsed.text] : undefined} large={desktop} />
         {collapsed?.more ? (
-          <button type="button" className="cursor-pointer self-start border-0 bg-transparent p-0 text-mid" onClick={() => setExpanded(true)}>
+          <button type="button" className="link cursor-pointer self-start border-0 bg-transparent p-0 text-[14px]" onClick={() => setExpanded(true)}>
             Read the whole letter
           </button>
         ) : null}
@@ -284,7 +290,8 @@ async function saveQuests(date: string, openedIds: ReadonlySet<string>, next: Qu
 
 function QuestsBlock({ view, desktop = false }: { view: MorningView; desktop?: boolean }) {
   const { source, period } = view;
-  const today = source ? source.quests.filter((q) => !isPeriodQuest(q)) : [];
+  // The letter's own quests: weekly and monthly quests and promises have their own groups.
+  const today = source ? letterQuests(source.quests) : [];
   return (
     <>
       {source && today.length ? (
@@ -306,6 +313,7 @@ function QuestsBlock({ view, desktop = false }: { view: MorningView; desktop?: b
           <QuestList date={source.date} quests={today} desktop={desktop} testId="quests" />
         </EditableSection>
       ) : null}
+      <PromisesBlock view={view} desktop={desktop} />
       {period.map((p) => {
         const title = p.kind === 'weekly' ? 'Quests for the week' : 'Quests for the month';
         return (
@@ -330,6 +338,28 @@ function QuestsBlock({ view, desktop = false }: { view: MorningView; desktop?: b
           </EditableSection>
         );
       })}
+    </>
+  );
+}
+
+/** Promises made to Claude in conversation: due today, and earlier ones still open. Ticked like quests. */
+function PromisesBlock({ view, desktop }: { view: MorningView; desktop: boolean }) {
+  const { promises, today } = view;
+  if (!promises.length) return null;
+  const all = promises.flatMap((p) => p.quests);
+  return (
+    <>
+      <SectionHeader title="Promised" note={`${all.filter((q) => !q.done).length} of ${all.length} open`} />
+      <Section>
+        <div className="flex flex-col gap-2" data-testid="promises">
+          {promises.map((p) => (
+            <div key={p.date} className="flex flex-col">
+              {p.date === today ? null : <span className="text-[13px] text-ash">Due {formatShortDate(p.date)}</span>}
+              <QuestList date={p.date} quests={p.quests} desktop={desktop} />
+            </div>
+          ))}
+        </div>
+      </Section>
     </>
   );
 }

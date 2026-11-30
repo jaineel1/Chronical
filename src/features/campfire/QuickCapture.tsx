@@ -1,6 +1,7 @@
 import { useNow } from './parts';
 import { TextLink } from './parts';
 import { useProfile } from '@/data/hooks';
+import { isHosted } from '@/lib/claude/host';
 import { DEFAULT_ROLLOVER_HOUR, todayKey } from '@/lib/dates';
 import { Section, SectionHeader } from '@/ui/primitives';
 import { LifeLineForm } from './LifeFeed';
@@ -16,7 +17,10 @@ export function QuickCapture() {
       <SectionHeader title="Quick capture" note="for tonight" />
       <Section>
         <LifeLineForm date={date} id="quick-life-line" />
-        <TextLink to="/campfire">Open the rant box</TextLink>
+        <span className="flex flex-wrap gap-x-6 gap-y-1">
+          <TextLink to="/campfire">Open the rant box</TextLink>
+          {isHosted() ? <TextLink to="/">Talk to the game master</TextLink> : null}
+        </span>
       </Section>
     </>
   );

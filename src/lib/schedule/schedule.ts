@@ -1,12 +1,12 @@
 import { PILLAR_LABEL } from '@/data/types';
-import type { PlanBlock, Routine, TimetableEntry } from '@/data/types';
+import type { DatedItem, PlanBlock, Routine, TimetableEntry } from '@/data/types';
 
 /**
  * The day as a list of time blocks: the weekly timetable, routine windows and Claude's plan,
  * merged and sorted. Pure: callers pass in the rows and the clock.
  */
 
-export type BlockKind = 'class' | 'lab' | 'break' | 'minor' | 'routine' | 'plan';
+export type BlockKind = 'class' | 'lab' | 'break' | 'minor' | 'routine' | 'plan' | 'dated';
 
 export interface TimelineBlock {
   /** Source row id, prefixed with its kind so ids never collide across tables. */
@@ -82,7 +82,12 @@ export interface TimelineInput {
   entries: readonly TimetableEntry[];
   routines: readonly Routine[];
   plan?: readonly PlanBlock[];
+  /** Things with a date (exams, meetings): an open one with a time on this day is a fixed block, like a class. */
+  dated?: readonly Pick<DatedItem, 'id' | 'text' | 'date' | 'time' | 'kind' | 'doneAt' | 'droppedAt'>[];
 }
+
+/** How long a timed dated item is drawn: it has a start, not an end. */
+export const DATED_BLOCK_MINUTES = 60;
 
 function entryApplies(e: TimetableEntry, date: string, weekday: number): boolean {
   if (e.day !== weekday) return false;
@@ -95,9 +100,9 @@ function join(parts: (string | undefined)[]): string {
   return parts.filter((p): p is string => !!p && p.trim() !== '').join(', ');
 }
 
-const KIND_ORDER: Record<BlockKind, number> = { class: 0, lab: 1, minor: 2, plan: 3, routine: 4, break: 5 };
+const KIND_ORDER: Record<BlockKind, number> = { class: 0, lab: 1, dated: 1.5, minor: 2, plan: 3, routine: 4, break: 5 };
 
-export function buildTimeline({ date, weekday, entries, routines, plan = [] }: TimelineInput): TimelineBlock[] {
+export function buildTimeline({ date, weekday, entries, routines, plan = [], dated = [] }: TimelineInput): TimelineBlock[] {
   const blocks: TimelineBlock[] = [];
 
   for (const e of entries) {
@@ -139,8 +144,13 @@ export function buildTimeline({ date, weekday, entries, routines, plan = [] }: T
 
   for (const p of plan) {
     const start = parseTime(p.start);
-    const end = parseTime(p.end);
-    if (start === undefined || end === undefined || end <= start || start >= DAY_END) continue;
+    const rawEnd = parseTime(p.end);
+    if (start === undefined || rawEnd === undefined || rawEnd === start || start >= DAY_END) continue;
+    // An evening block that ends in the small hours (23:00 to 00:30) runs past midnight: it is drawn up to
+    // midnight, like a timetable slot. Any other block that ends before it starts is malformed and left out.
+    const pastMidnight = rawEnd < start && start >= 12 * 60 && rawEnd <= 6 * 60;
+    if (rawEnd < start && !pastMidnight) continue;
+    const end = pastMidnight ? DAY_END : rawEnd;
     blocks.push({
       id: `plan:${p.id}`,
       kind: 'plan',
@@ -155,11 +165,28 @@ export function buildTimeline({ date, weekday, entries, routines, plan = [] }: T
     });
   }
 
+  for (const d of dated) {
+    if (d.date !== date || d.doneAt || d.droppedAt || !d.time) continue;
+    const start = parseTime(d.time);
+    if (start === undefined || start >= DAY_END) continue;
+    const end = Math.min(DAY_END, start + DATED_BLOCK_MINUTES);
+    blocks.push({
+      id: `dated:${d.id}`,
+      kind: 'dated',
+      title: d.text,
+      start: formatMinute(start),
+      end: formatMinute(end),
+      startMin: start,
+      endMin: end,
+      sub: d.kind ? d.kind[0]!.toUpperCase() + d.kind.slice(1) : '',
+    });
+  }
+
   return blocks.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.title.localeCompare(b.title));
 }
 
-/** Which block wins when several run at once: class and lab, then a minor, then the plan, then a routine, then a break. */
-const NOW_PRIORITY: Record<BlockKind, number> = { class: 0, lab: 0, minor: 1, plan: 2, routine: 3, break: 4 };
+/** Which block wins when several run at once: class, lab and a timed dated item, then a minor, then the plan, then a routine, then a break. */
+const NOW_PRIORITY: Record<BlockKind, number> = { class: 0, lab: 0, dated: 0, minor: 1, plan: 2, routine: 3, break: 4 };
 
 export function nowAndNext(timeline: readonly TimelineBlock[], minute: number): NowAndNext {
   let now: TimelineBlock | undefined;

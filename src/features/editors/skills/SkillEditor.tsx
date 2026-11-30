@@ -93,7 +93,7 @@ function SkillFormView({ row }: { row: Skill | null }) {
           title={row ? row.name : 'New skill'}
           note={row ? `${formatSkillLevel(row.level)}, ${skillBand(row.level).toLowerCase()}` : 'ranked 1 to 100'}
         />
-        <div className="flex flex-col gap-4 px-2.5 pt-1 pb-3">
+        <div className="sec-body flex flex-col gap-4">
           <Field label="Skill">
             <TextInput value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="Running" aria-invalid={!!errors.name} />
             {errors.name ? <ErrorText>{errors.name}</ErrorText> : null}
@@ -113,7 +113,7 @@ function SkillFormView({ row }: { row: Skill | null }) {
               <TextInput value={draft.hours} inputMode="decimal" onChange={(e) => set({ hours: e.target.value })} placeholder="0" aria-invalid={!!errors.hours} />
               {errors.hours ? <ErrorText>{errors.hours}</ErrorText> : null}
             </Field>
-            <span className="col-span-2 text-mid">Claude re-ranks this; set a starting guess.</span>
+            <span className="col-span-2 text-ash">Claude re-ranks this; set a starting guess.</span>
           </div>
         </div>
         <SaveBar onBack={goBack} saving={saving} note={missing ? <ErrorText>{missing === 1 ? 'One thing to fix above.' : `${missing} things to fix above.`}</ErrorText> : null} />
@@ -127,7 +127,7 @@ function SkillFormView({ row }: { row: Skill | null }) {
           <div className="pt-4">
             <LoreSection type="skill" itemId={row.id} />
           </div>
-          <div className="px-2.5 pt-6">
+          <div className="px-1 pt-3">
             <ConfirmAction
               label="Delete this skill"
               question={`Delete ${row.name} with its achievements and rankings?`}
@@ -164,9 +164,9 @@ function LogHours({ skill }: { skill: Skill }) {
   }
 
   return (
-    <section aria-label="Log hours" className="flex flex-col gap-2 pt-4">
+    <section aria-label="Log hours" className="flex flex-col gap-2">
       <SectionHeader title="Log hours" note="+0.1 a level an hour" />
-      <form onSubmit={log} className="flex flex-col gap-2 px-2.5">
+      <form onSubmit={log} className="sec-body flex flex-col gap-2">
         <div className="flex items-end gap-3">
           <Field label="Hours practised">
             <TextInput value={hours} inputMode="decimal" onChange={(e) => setHours(e.target.value)} placeholder="1.5" className="max-w-32" />
@@ -176,8 +176,8 @@ function LogHours({ skill }: { skill: Skill }) {
           </Button>
         </div>
         {error ? <ErrorText>{error}</ErrorText> : null}
-        {message ? <span className="text-mid">{message}</span> : null}
-        <span className="text-mid">Hours count until Claude ranks the skill again; the next ranking replaces the level.</span>
+        {message ? <span className="text-ash">{message}</span> : null}
+        <span className="text-ash">Hours count until Claude ranks the skill again; the next ranking replaces the level.</span>
       </form>
     </section>
   );
@@ -216,18 +216,18 @@ function Achievements({ skillId }: { skillId: string }) {
   }
 
   return (
-    <section aria-label="Achievements" className="flex flex-col gap-2 pt-4">
+    <section aria-label="Achievements" className="flex flex-col gap-2">
       <SectionHeader title="Achievements" note={list?.length ? `${list.length} logged` : 'proof for the next ranking'} />
-      <div className="flex flex-col gap-3 px-2.5">
+      <div className="sec-body flex flex-col gap-3">
         {list?.length ? (
           <ul className="m-0 flex list-none flex-col p-0">
             {list.map((a, i) => (
-              <li key={a.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-2 ${i ? 'border-t border-faint' : ''}`}>
-                <span className="w-14 shrink-0 text-mid">{formatShortDate(a.date)}</span>
+              <li key={a.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-2 ${i ? 'border-t border-line' : ''}`}>
+                <span className="w-14 shrink-0 text-ash">{formatShortDate(a.date)}</span>
                 <span className="min-w-0 flex-1">
                   {a.text}
                   {a.value !== undefined ? (
-                    <span className="text-mid">
+                    <span className="text-ash">
                       {' · '}
                       {formatAmount(a.value)}
                       {a.unit ? ` ${a.unit}` : ''}
@@ -246,7 +246,7 @@ function Achievements({ skillId }: { skillId: string }) {
             ))}
           </ul>
         ) : null}
-        <form onSubmit={add} className="flex flex-col gap-3 border border-dashed border-faint p-3" aria-label="Add an achievement">
+        <form onSubmit={add} className="flex flex-col gap-3 border border-dashed border-line p-3" aria-label="Add an achievement">
           <Field label="What you did">
             <TextInput value={text} onChange={(e) => setText(e.target.value)} placeholder="Long run 22 km" />
           </Field>
@@ -275,11 +275,11 @@ function Rankings({ skillId }: { skillId: string }) {
   const list = useAssessments(skillId);
   if (!list) return null;
   return (
-    <section aria-label="Rankings" className="flex flex-col gap-2 pt-4">
+    <section aria-label="Rankings" className="flex flex-col gap-2">
       <SectionHeader title="Rankings" note={list.length ? `${list.length} by Claude` : 'none yet'} />
-      <div className="px-2.5">
+      <div className="sec-body">
         {list.length === 0 ? (
-          <p className="m-0 text-mid">Use Rank again on the You screen; each ranking lands here with its reasoning.</p>
+          <p className="m-0 text-ash">Use Rank again on the You screen; each ranking lands here with its reasoning.</p>
         ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {list.map((a, i) => {
@@ -290,15 +290,15 @@ function Rankings({ skillId }: { skillId: string }) {
                 .filter(Boolean)
                 .join(', ');
               return (
-                <li key={a.id} className={`flex flex-col gap-0.5 py-2 ${i ? 'border-t border-faint' : ''}`}>
+                <li key={a.id} className={`flex flex-col gap-0.5 py-2 ${i ? 'border-t border-line' : ''}`}>
                   <span className="flex items-baseline gap-3">
-                    <span className="w-14 shrink-0 text-mid">{formatShortDate(toDayKey(new Date(a.createdAt)))}</span>
+                    <span className="w-14 shrink-0 text-ash">{formatShortDate(toDayKey(new Date(a.createdAt)))}</span>
                     <span>
                       {formatSkillLevel(a.level)}, {skillBand(a.level).toLowerCase()}
                     </span>
                   </span>
-                  {pct ? <span className="pl-[68px] text-mid">{pct}</span> : null}
-                  {a.reasoning ? <span className="pl-[68px] text-mid">{a.reasoning}</span> : null}
+                  {pct ? <span className="pl-[68px] text-ash">{pct}</span> : null}
+                  {a.reasoning ? <span className="pl-[68px] text-ash">{a.reasoning}</span> : null}
                 </li>
               );
             })}

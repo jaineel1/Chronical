@@ -27,15 +27,15 @@ export function LettersScreen() {
   return (
     <VaultPage title="Letters" meta={letters ? plural(letters.length, 'letter') : undefined}>
       {letters === undefined ? null : letters.length === 0 ? (
-        <Empty action={<Link to="/campfire">Open the Campfire</Link>}>Log tonight at the Campfire and your first letter lands here in the morning.</Empty>
+        <Empty action={<Link to="/campfire" className="link">Open the Campfire</Link>}>Log tonight at the Campfire and your first letter lands here in the morning.</Empty>
       ) : (
         letters.slice(0, limit).map((log, i) => {
           const md = log.briefMd ?? '';
           const whole = i === 0 || open.has(log.id);
           return (
-            <article key={log.id} className="flex flex-col gap-2 pb-2" data-testid="letter">
-              <SectionHeader title={formatLongDate(log.date)} note={plural(countWords(md), 'word')} />
-              <Section className="gap-3">
+            <article key={log.id} className="flex flex-col" data-testid="letter">
+              <SectionHeader tone={i === 0 ? 'bone' : 'slate'} title={formatLongDate(log.date)} note={plural(countWords(md), 'word')} />
+              <Section tone={i === 0 ? 'bone' : 'slate'} className="gap-3">
                 <LetterView md={md} firstOnly={!whole} />
                 {i > 0 ? (
                   <Button variant="text" className="self-start px-0!" onClick={() => toggle(log.id)}>
@@ -59,12 +59,12 @@ export function LettersScreen() {
       <SectionHeader title="Kept affirmations" note={kept ? `${kept.length}` : undefined} />
       <Section className="gap-0 pb-2">
         {kept === undefined ? null : kept.length === 0 ? (
-          <p className="text-mid">Tap Keep under a morning affirmation and it stays here, with its date.</p>
+          <p className="text-ash">Tap Keep under a morning affirmation and it stays here, with its date.</p>
         ) : (
           kept.map((a) => (
-            <div key={a.id} className="flex items-baseline justify-between gap-4 border-b border-faint py-2 last:border-b-0">
+            <div key={a.id} className="flex items-baseline justify-between gap-4 border-b border-line py-2 last:border-b-0">
               <p className="font-serif text-[15px] leading-[1.45] italic">{a.text}</p>
-              <span className="shrink-0 text-mid">{formatShortDate(a.date)}</span>
+              <span className="shrink-0 text-[13px] text-ash">{formatShortDate(a.date)}</span>
             </div>
           ))
         )}

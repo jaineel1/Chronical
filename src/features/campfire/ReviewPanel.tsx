@@ -86,9 +86,8 @@ export function ReviewPanel({ kind, date, onBack }: { kind: PeriodKind; date: st
   return (
     <Page>
       <SectionHeader title={kind === 'weekly' ? 'Seven nights' : 'The month'} note={built?.label} />
-      <Section>
-        <p className="text-mid">{text.intro}</p>
-      </Section>
+      <Section className="gap-4">
+        <p className="m-0 text-ash">{text.intro}</p>
       {built ? (
         <PromptHandoff
           promptMd={built.promptMd}
@@ -101,6 +100,7 @@ export function ReviewPanel({ kind, date, onBack }: { kind: PeriodKind; date: st
           pastePlaceholder="Paste Claude's reply here."
         />
       ) : null}
+      </Section>
       {latest ? (
         <>
           <SectionHeader title={kind === 'weekly' ? 'Last weekly digest' : 'Last monthly digest'} note={kind === 'weekly' ? formatRange(latest.periodStart, latest.periodEnd) : formatMonth(latest.periodStart)} />
@@ -109,7 +109,7 @@ export function ReviewPanel({ kind, date, onBack }: { kind: PeriodKind; date: st
           </Section>
         </>
       ) : null}
-      <TextButton className="self-start" onClick={onBack}>
+      <TextButton className="self-start px-1" onClick={onBack}>
         Back to tonight
       </TextButton>
     </Page>

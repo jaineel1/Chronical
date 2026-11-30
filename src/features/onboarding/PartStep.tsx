@@ -91,29 +91,27 @@ export function PartStep() {
       top={<ProgressLine value={n / PART_COUNT} label={`Part ${n} of ${PART_COUNT}`} />}
       footer={footer}
     >
-      <div className="pt-2">
-        <SectionHeader
-          title={
-            <span className="flex items-center gap-2.5">
-              <PartIcon part={part.id} />
-              {part.name}
-            </span>
-          }
-          note={`about ${part.minutes} minutes`}
-        />
-      </div>
-      <Section className="pb-2">
-        <p className="text-mid">{part.intro}</p>
-        {part.id === 'money' && settings ? (
-          <CheckRow
-            checked={settings.excludeMoney}
-            onChange={(v) => void wiz.writeSettings({ excludeMoney: v })}
-            label="Leave money out"
-            note="Your answers stay on this device. Nothing from this part goes into a prompt."
-          />
-        ) : null}
-      </Section>
-      <Section className="gap-6 pt-1">
+      <SectionHeader
+        title={
+          <span className="flex items-center gap-2.5">
+            <PartIcon part={part.id} />
+            {part.name}
+          </span>
+        }
+        note={`about ${part.minutes} minutes`}
+      />
+      <Section className="gap-6">
+        <div className="flex flex-col gap-3">
+          <p className="m-0 text-ash">{part.intro}</p>
+          {part.id === 'money' && settings ? (
+            <CheckRow
+              checked={settings.excludeMoney}
+              onChange={(v) => void wiz.writeSettings({ excludeMoney: v })}
+              label="Leave money out"
+              note="Your answers stay on this device. Nothing from this part goes into a prompt."
+            />
+          ) : null}
+        </div>
         {questions.map((q) => (
           <QuestionField key={q.id} q={q} answers={wiz.answers} setAnswer={wiz.setAnswer} missing={missing.includes(q.id) && !isAnswered(q, wiz.answers)} />
         ))}

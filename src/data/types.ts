@@ -51,7 +51,15 @@ export interface Settings {
   /** Show seeded demo content. Cleared by "Start my own game". */
   demo: boolean;
   /** Daily targets the intake view and Claude measure the day against. All optional. */
-  targets?: { kcal?: number; proteinG?: number; waterL?: number; steps?: number; sleepHours?: number; screenMin?: number };
+  targets?: { kcal?: number; proteinG?: number; carbsG?: number; fatG?: number; waterL?: number; steps?: number; sleepHours?: number; screenMin?: number };
+  /**
+   * Sending the schedule to his calendar (the claude.ai build, through his Google Calendar connector).
+   * Optional: off while undefined. `what` says which things are mirrored; each defaults as the calendar
+   * feature decides.
+   */
+  calendar?: { on: boolean; calendarId?: string; calendarName?: string; what?: { plan?: boolean; dated?: boolean; routines?: boolean; classes?: boolean }; alertMin?: number };
+  /** What he means to spend in a month, in rupees (the Money screen). Optional: no budget while undefined. */
+  monthBudget?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -71,11 +79,58 @@ export interface Profile extends Base {
   originSheetMd?: string;
   stateOfMeMd?: string;
   stateOfMeAt?: string;
+  /**
+   * When the player last started fresh (every routine archived, every active goal parked). Optional:
+   * games that never did have none. A State of Me older than this describes the old setup.
+   */
+  freshStartAt?: string;
   onboardedAt?: string;
   /** Wizard progress so the 118 questions can be resumed. */
   onboardingStep?: number;
   onboardingAnswers?: Record<string, OnboardingAnswer>;
   settings: Settings;
+  /**
+   * Claude's own read of the player's life (src/lib/game/guide.ts): where each life area stands, the next
+   * move in each, and its recommendations. Written by the console's `remember` tool. Optional: old games have none.
+   */
+  guide?: Guide;
+}
+
+/** What a recommendation is. */
+export const GUIDE_PICK_KINDS = ['book', 'supplement', 'training', 'study', 'earning', 'habit', 'tool', 'other'] as const;
+export type GuidePickKind = (typeof GUIDE_PICK_KINDS)[number];
+export type GuidePickStatus = 'new' | 'kept' | 'dismissed';
+
+/** One specific recommendation of Claude's. A dismissed pick stays, so it is never made again. */
+export interface GuidePick {
+  id: string;
+  kind: GuidePickKind;
+  title: string;
+  /** The author of a book, the maker of a tool. */
+  by?: string;
+  why: string;
+  area?: AreaId;
+  /** ISO timestamp. */
+  addedAt: string;
+  status: GuidePickStatus;
+}
+
+/** Where one life area stands and the one next move in it. */
+export interface GuideArea {
+  area: AreaId;
+  state: string;
+  next: string;
+  /** ISO timestamp it was last written. */
+  at: string;
+}
+
+/** Claude's read of the player's life. `areas` is kept most important first. */
+export interface Guide {
+  overall: string;
+  areas: GuideArea[];
+  picks: GuidePick[];
+  /** ISO timestamp it was last written. */
+  at: string;
 }
 
 export type OnboardingAnswer = string | number | string[] | null;
@@ -96,9 +151,19 @@ export interface SubStatState extends Base {
 
 /* ---------------------------------- routines --------------------------------- */
 
+/**
+ * The areas of a life the game covers (src/lib/game/areas.ts). Wider than the pillars: money, people, home and
+ * direction have no pillar of their own. Stored on goals and routines as an optional `area`; rows without one
+ * derive it from their pillar and sub-stat, so old rows need no migration.
+ */
+export const AREA_IDS = ['body', 'looks', 'mind', 'learning', 'work', 'money', 'people', 'fun', 'attention', 'home', 'direction'] as const;
+export type AreaId = (typeof AREA_IDS)[number];
+
 export interface Routine extends Base {
   name: string;
   pillar: Pillar;
+  /** The life area, when it is not the one its pillar and sub-stat give. Optional: old rows have none. */
+  area?: AreaId;
   /** One of SUBSTATS[pillar]. */
   subStat: string;
   /** 1-5. */
@@ -118,6 +183,11 @@ export interface Routine extends Base {
   shieldWeek?: string;
   lastDoneDate?: string;
   archived: boolean;
+  /**
+   * When it was archived. Optional: routines archived before this field existed (or from the editor)
+   * have none; readers then treat the routine as live through its last log.
+   */
+  archivedAt?: string;
   sortOrder: number;
 }
 
@@ -136,10 +206,16 @@ export type GoalStatus = 'active' | 'done' | 'paused';
 
 export interface Goal extends Base {
   pillar: Pillar;
+  /** The life area, when it is not the one its pillar gives. Optional: old rows have none. */
+  area?: AreaId;
   title: string;
   why: string;
   targetDate?: string;
   status: GoalStatus;
+  /** Title of the notebook page that holds how this goal is pursued (the method, the protocol). */
+  page?: string;
+  /** Name of the tracker that measures it. */
+  tracker?: string;
 }
 
 export interface Milestone extends Base {
@@ -151,6 +227,13 @@ export interface Milestone extends Base {
   unit?: string;
   dueDate?: string;
   doneAt?: string;
+  /**
+   * Day key this milestone starts on. A milestone with a start is a STAGE: a stretch of days with one
+   * focus, ending on `dueDate`. A goal with stages is a program; its stages run in order of `from`.
+   */
+  from?: string;
+  /** What the stage asks of him, in one line. */
+  focus?: string;
 }
 
 export interface VisionItem extends Base {
@@ -172,6 +255,11 @@ export interface Quest {
   text: string;
   reward?: string;
   done: boolean;
+  /**
+   * 'talk': a promise the player made out loud to the console, kept on the day it is due. Optional:
+   * letter, weekly and monthly quests have none. A nightly reply keeps these when it rewrites the day's quests.
+   */
+  by?: 'talk';
 }
 
 export interface StatDelta {
@@ -246,6 +334,8 @@ export interface DayLog extends Base {
   rantReplyMd?: string;
   /** ## PLAN of the reply, stored on the day it is for: Claude's time blocks for that day. */
   plan?: PlanBlock[];
+  /** Review cards graded that day, by grade (one small object per day). Recall = (hard + good + easy) / all. */
+  cardsReviewed?: { again: number; hard: number; good: number; easy: number };
 }
 
 /** One block of a day Claude planned (or the player edited). Times are 'HH:MM', 24-hour. */
@@ -343,6 +433,131 @@ export interface RoutineDraft {
 export interface StarredAffirmation extends Base {
   text: string;
   date: string;
+}
+
+/* -------------------------------- goal notes --------------------------------- */
+
+export const GOAL_NOTE_KINDS = ['do', 'dont', 'advice'] as const;
+export type GoalNoteKind = (typeof GOAL_NOTE_KINDS)[number];
+
+/**
+ * One line settled about a goal: something to do, something not to do, or a recommendation from Claude.
+ * Its own row (never an array on the goal), so two devices adding lines never lose one.
+ */
+export interface GoalNote extends Base {
+  goalId: string;
+  kind: GoalNoteKind;
+  text: string;
+  /** Whose line it is: his own rule, or Claude's recommendation. */
+  from?: 'you' | 'claude';
+  /** Day key it was settled or recommended on. */
+  date: string;
+  /** ISO time it was closed: a recommendation taken or dropped, a rule retired. Open while undefined. */
+  closedAt?: string;
+  outcome?: 'done' | 'dropped';
+}
+
+/* --------------------------------- check-ins --------------------------------- */
+
+/**
+ * One check-in on how he is: a mood from 1 to 5, the feelings he named, and a line about what is behind
+ * it. Several a day. His own words only: never a label or a diagnosis he did not use.
+ */
+export interface Checkin extends Base {
+  /** Day key (the game day). */
+  date: string;
+  /** ISO time it was made. */
+  at: string;
+  /** 1 (very low) to 5 (very good). */
+  mood: number;
+  /** 1 to 5. */
+  energy?: number;
+  /** The feelings he named, in his words, lower case, at most six. */
+  feelings?: string[];
+  /** What is behind it, in his words. */
+  note?: string;
+  /** Tapped on the screen, or written by Claude from what he said. */
+  by?: 'you' | 'claude';
+}
+
+/* ------------------------------ calendar links ------------------------------- */
+
+/** One event Chronicle put on his calendar, and the thing of the game it mirrors. */
+export interface CalendarLink extends Base {
+  /** What it mirrors, unique: 'plan:<day>:<block id>', 'dated:<id>', 'routine:<id>:<day>', 'class:<id>:<day>'. */
+  key: string;
+  /** Day key of the event. */
+  date: string;
+  /** The calendar's own id of the event; undefined until a create is confirmed. */
+  eventId?: string;
+  calendarId?: string;
+  /** A fingerprint of what was sent, so an unchanged thing is not sent again. */
+  sent: string;
+  /** The last write may or may not have happened: the next pass checks the calendar before writing again. */
+  unsure?: boolean;
+  /** Where the event starts, local wall-clock ISO with no offset ('2026-11-29T07:00:00'). Optional: older rows have none. */
+  start?: string;
+}
+
+/* ------------------------------ round 10: assistant --------------------------- */
+
+/** A thing to do with no clock time: an errand, a call, "someday". Dated things stay in `dated`. */
+export interface Todo extends Base {
+  text: string;
+  /** Optional day key it should be done by. */
+  due?: string;
+  /** A short list name in his words ('errands', 'college', 'carecay'), lower case. */
+  list?: string;
+  /** 1 (must) to 3 (whenever). Absent means 2. */
+  priority?: number;
+  doneAt?: string;
+  /** Typed on the screen, or written by Claude from what he said. */
+  by?: 'you' | 'claude';
+  note?: string;
+}
+
+/** A subject he studies for: a college course or an exam. */
+export interface StudySubject extends Base {
+  name: string;
+  /** Course code or short tag ('MEC305'). */
+  code?: string;
+  /** Day key of its exam, and the time as 'HH:MM'. */
+  examDate?: string;
+  examTime?: string;
+  /** Hidden from the main list once it is over. */
+  archivedAt?: string;
+  note?: string;
+  sortOrder?: number;
+  /** Minutes he logged on the subject as a whole, not on one topic. */
+  minutes?: number;
+  /** Day key he last logged work on it as a whole. */
+  lastOn?: string;
+}
+
+/** One unit or topic of a subject, with how far he is. */
+export interface StudyTopic extends Base {
+  subjectId: string;
+  name: string;
+  /** 0 not started, 1 read once, 2 revised, 3 exam ready. */
+  level: number;
+  /** Minutes he logged on it in total. */
+  minutes?: number;
+  /** Day key he last touched it. */
+  lastOn?: string;
+  sortOrder?: number;
+}
+
+/** Money that went out or came in, as he said it. Left out of prompts and the digest when `excludeMoney`. */
+export interface Spend extends Base {
+  /** Day key (the game day). */
+  date: string;
+  /** In rupees, positive. */
+  amount: number;
+  kind: 'out' | 'in';
+  /** In his words, lower case ('food', 'fuel', 'gym', 'salary'). */
+  category?: string;
+  text?: string;
+  by?: 'you' | 'claude';
 }
 
 /* ---------------------------------- food ------------------------------------- */
@@ -538,8 +753,122 @@ export interface Digest extends Base {
   };
 }
 
-/* ---------------------------------- backup ----------------------------------- */
+/* --------------------------------- coming up -------------------------------- */
 
+export const DATED_KINDS = ['exam', 'deadline', 'event', 'bill', 'follow-up', 'other'] as const;
+export type DatedKind = (typeof DATED_KINDS)[number];
+
+/**
+ * Something with a date that is not a routine and not a step of a goal: an exam, a client
+ * deliverable, a meeting, a bill, a follow-up. Each is its own row, so two devices never write over
+ * each other's items, and nothing ages out: it stays until it is done or dropped.
+ */
+export interface DatedItem extends Base {
+  text: string;
+  kind: DatedKind;
+  /** Day key, 'YYYY-MM-DD'. */
+  date: string;
+  /** 'HH:MM' when it has a clock time. */
+  time?: string;
+  /** Hours of work it still needs, when it has a size. */
+  hoursLeft?: number;
+  area?: AreaId;
+  /** Who it is with or for, by name. */
+  person?: string;
+  doneAt?: string;
+  droppedAt?: string;
+}
+
+/* --------------------------------- notebook --------------------------------- */
+
+/**
+ * A page in the notebook: a plan, a protocol or a set of facts that is kept current over weeks
+ * (a training program, a supplement stack, a study plan, a money plan, a client list). Claude writes
+ * and rewrites pages through the talk; the player can read and edit every one.
+ */
+export interface Page extends Base {
+  title: string;
+  /** Markdown. */
+  body: string;
+  /** One line saying what the page holds: shown in lists, and given to Claude beside the title. */
+  summary?: string;
+  area?: AreaId;
+  /** Who wrote the version that is stored. */
+  by: 'claude' | 'you';
+  /**
+   * When the text (title or body) was last written. Pinning or putting away moves `updatedAt` (for sync)
+   * but not this. Optional: older rows have none, and readers fall back to `updatedAt`.
+   */
+  writtenAt?: string;
+  pinned?: boolean;
+  /** Set when the page is put away. Archived pages keep their text and can be brought back. */
+  archivedAt?: string;
+}
+
+/* --------------------------------- trackers --------------------------------- */
+
+/** Anything with a number that is worth following over time: a lift, a pace, money earned, a mock score. */
+export interface Tracker extends Base {
+  name: string;
+  unit?: string;
+  area?: AreaId;
+  /** Which way is better, when one is. */
+  better?: 'up' | 'down';
+  target?: number;
+  /** Day key the target is wanted by, when there is one: it turns the trend into a pace. */
+  targetDate?: string;
+  archivedAt?: string;
+  /**
+   * A day-log number this tracker reads its readings from (`weightKg`, `sleepHours`, `steps`,
+   * `screenMin`, `waterL`, `deepWorkHours`). Such a tracker has no entries of its own.
+   */
+  source?: string;
+  /** The readings add up (money earned, hours studied): trends and charts show totals per week. */
+  sum?: boolean;
+  /** Day key a sum tracker's target is counted from (the day it was set). */
+  targetFrom?: string;
+}
+
+/** One reading of a tracker. Several on one day are allowed (three sets, two payments). */
+export interface TrackerEntry extends Base {
+  trackerId: string;
+  /** Day key, 'YYYY-MM-DD'. */
+  date: string;
+  value: number;
+  note?: string;
+}
+
+/* ----------------------------------- cards ---------------------------------- */
+
+export const CARD_GRADES = ['again', 'hard', 'good', 'easy'] as const;
+export type CardGrade = (typeof CARD_GRADES)[number];
+
+/** A question and its answer, reviewed on a widening schedule so it stays remembered. */
+export interface Card extends Base {
+  deck: string;
+  front: string;
+  back: string;
+  /** Day key the card is next due. A new card is due the day it is made. */
+  due: string;
+  /** Days between the last review and `due`. 0 until the first review. */
+  interval: number;
+  /** Growth factor of the interval, 1.3 to 3. Starts at 2.5. */
+  ease: number;
+  /** Reviews answered right in a row. */
+  reps: number;
+  /** Times the answer was forgotten. */
+  lapses: number;
+  /** Day key of the last review. */
+  lastReviewed?: string;
+  /** The grade of the last review. Missing on cards reviewed before it was kept. */
+  lastGrade?: CardGrade;
+  /** Kept, but never shown for review. */
+  suspended?: boolean;
+  /** Where the card came from. */
+  from?: 'talk' | 'photo' | 'you';
+}
+
+/* ---------------------------------- backup ----------------------------------- */
 export interface BackupFile {
   app: 'chronicle';
   /** Version of this file envelope. The shape of the rows inside is `schema`. */

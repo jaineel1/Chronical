@@ -88,7 +88,7 @@ function NewSuggestionList({
       added.routines ? `${added.routines} ${added.routines === 1 ? 'routine' : 'routines'}` : '',
       added.goals ? `${added.goals} ${added.goals === 1 ? 'goal' : 'goals'}` : '',
     ].filter(Boolean);
-    return <p className="text-mid">{parts.length ? `Added ${parts.join(', ')}.` : 'Nothing added.'}</p>;
+    return <p className="text-ash">{parts.length ? `Added ${parts.join(', ')}.` : 'Nothing added.'}</p>;
   }
 
   return (

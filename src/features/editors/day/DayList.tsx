@@ -46,10 +46,10 @@ export function DayList() {
   return (
     <Page>
       <SectionHeader title="Jump to a date" />
-      <form onSubmit={go} aria-label="Jump to a date" className="flex flex-col gap-2 px-2.5 pb-3">
+      <form onSubmit={go} aria-label="Jump to a date" className="sec-body flex flex-col gap-2">
         <div className="flex items-end gap-3">
           <label className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-mid">Date</span>
+            <span className="text-ash">Date</span>
             <TextInput type="date" value={jump} onChange={(e) => setJump(e.target.value)} max={today} placeholder="2026-03-14" />
           </label>
           <Button type="submit" variant="outline">
@@ -64,15 +64,15 @@ export function DayList() {
         <Section className="gap-0">
           <ul className="m-0 flex list-none flex-col p-0">
             {rows.map((d, i) => (
-              <li key={d.date} className={i ? 'border-t border-faint' : ''}>
-                <Link to={`/edit/day/${d.date}`} aria-label={`Edit ${d.date}`} className="flex items-center justify-between gap-3 py-2.5 text-ink no-underline">
+              <li key={d.date} className={i ? 'border-t border-line' : ''}>
+                <Link to={`/edit/day/${d.date}`} aria-label={`Edit ${d.date}`} className="flex items-center justify-between gap-3 py-2.5 text-chalk no-underline">
                   <span className="flex min-w-0 flex-col">
                     <span>
-                      {formatShortDate(d.date)} <span className="text-mid">{fromDayKey(d.date).toLocaleDateString('en', { weekday: 'long' })}</span>
+                      {formatShortDate(d.date)} <span className="text-ash">{fromDayKey(d.date).toLocaleDateString('en', { weekday: 'long' })}</span>
                     </span>
-                    <span className="text-mid">{facts(d)}</span>
+                    <span className="text-ash">{facts(d)}</span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-2 text-walnut">
+                  <span className="flex shrink-0 items-center gap-2 link">
                     edit
                     <ChevronIcon size={12} />
                   </span>

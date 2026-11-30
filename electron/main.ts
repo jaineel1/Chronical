@@ -40,7 +40,7 @@ function createWindow(): BrowserWindow {
     minWidth: 380,
     minHeight: 600,
     title: 'Chronicle',
-    backgroundColor: '#ebe3d4',
+    backgroundColor: '#222326',
     icon: join(ROOT, 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },

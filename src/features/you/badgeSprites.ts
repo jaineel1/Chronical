@@ -1,9 +1,9 @@
 /**
  * Badge sprites, 12×12. '.' = transparent. i ink, m mid, w walnut, r red, p paper (highlights).
- * Earned badges use BADGE_PALETTE; locked ones BADGE_LOCKED_PALETTE (every tone faint, highlights stay paper).
+ * Earned badges use BADGE_PALETTE; locked ones BADGE_LOCKED_PALETTE (every tone line grey, highlights stay the tile's colour).
  */
 import type { BadgeSprite } from '@/lib/game/achievements';
-import { PAPER } from '@/ui/sprites';
+import { EMBER_ART } from '@/ui/sprites';
 
 const FLAME = [
   '.....r......',
@@ -168,5 +168,6 @@ export const BADGE_MAPS: Record<BadgeSprite, readonly string[]> = {
   flag: FLAG,
 };
 
-export const BADGE_PALETTE = { i: PAPER.ink, m: PAPER.mid, w: PAPER.walnut, r: PAPER.red, p: PAPER.paper } as const;
-export const BADGE_LOCKED_PALETTE = { i: PAPER.faint, m: PAPER.faint, w: PAPER.faint, r: PAPER.faint, p: PAPER.paper } as const;
+/** Earned badges sit on slate-2: chalk and ash tones, the accent for warm parts, highlights in a mid grey. Locked ones sit on the slate tile. */
+export const BADGE_PALETTE = { i: EMBER_ART.chalk, m: EMBER_ART.ash, w: EMBER_ART.flame, r: '#ff7066', p: '#6d7078' } as const;
+export const BADGE_LOCKED_PALETTE = { i: EMBER_ART.line, m: EMBER_ART.line, w: EMBER_ART.line, r: EMBER_ART.line, p: '#2f3136' } as const;

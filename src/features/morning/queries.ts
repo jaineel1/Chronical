@@ -6,6 +6,7 @@ import type { DayLog, Quest, Routine } from '@/data/types';
 import type { NameTarget } from './linkNames';
 import { addDays } from '@/lib/dates';
 import { PERIOD_QUEST_PREFIX } from '@/lib/parse/weekly';
+import { promisesIn } from '@/lib/game/quests';
 
 export function useActiveRoutines(): Routine[] | undefined {
   return useLiveQuery(() => routineRepo.listActive(), []);
@@ -47,6 +48,37 @@ export function usePeriodQuests(today: string): PeriodQuests[] | undefined {
     }
     return out;
   }, [today]);
+}
+
+/** How far back an open promise still shows on Morning. */
+export const PROMISE_LOOKBACK_DAYS = 14;
+
+export interface DuePromises {
+  /** The day the promise is due, which is the DayLog that holds it. */
+  date: string;
+  quests: Quest[];
+}
+
+/**
+ * Promises made to the console (`by: 'talk'`): every one due today, kept or not, and the ones from the two
+ * weeks before still open. Oldest day first.
+ */
+export function usePromises(today: string): DuePromises[] | undefined {
+  return useLiveQuery(async () => {
+    const logs = await db.dayLogs.where('date').between(addDays(today, -PROMISE_LOOKBACK_DAYS), today, true, true).toArray();
+    return promisesDue(logs, today);
+  }, [today]);
+}
+
+/** The pure part of `usePromises`. */
+export function promisesDue(logs: readonly Pick<DayLog, 'date' | 'quests'>[], today: string): DuePromises[] {
+  const out: DuePromises[] = [];
+  for (const log of [...logs].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (log.date > today || log.date < addDays(today, -PROMISE_LOOKBACK_DAYS)) continue;
+    const quests = promisesIn(log.quests).filter((q) => log.date === today || !q.done);
+    if (quests.length) out.push({ date: log.date, quests });
+  }
+  return out;
 }
 
 /** The player's active routines, goals, skills, people and books, each with the route of its editor. */

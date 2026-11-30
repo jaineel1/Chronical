@@ -33,9 +33,9 @@ export function RoutineSuggestion({ log, rolloverHour }: { log: DayLog; rollover
       <Section className="gap-2">
         <div className="flex flex-col gap-0.5" data-testid="routine-suggestion">
           <span>{s.name}</span>
-          <span className="text-mid">{meta}</span>
-          {s.upside ? <span className="text-mid">Builds: {s.upside}</span> : null}
-          {s.cost ? <span className="text-mid">A miss costs: {s.cost}</span> : null}
+          <span className="text-ash">{meta}</span>
+          {s.upside ? <span className="text-ash">Builds: {s.upside}</span> : null}
+          {s.cost ? <span className="text-ash">A miss costs: {s.cost}</span> : null}
         </div>
         <span className="flex flex-wrap items-center gap-4">
           <Button variant="outline" onClick={() => void decide('added')} disabled={busy} data-testid="routine-add">
@@ -45,7 +45,7 @@ export function RoutineSuggestion({ log, rolloverHour }: { log: DayLog; rollover
             Not now
           </Button>
         </span>
-        {error ? <span className="text-red">{error}</span> : null}
+        {error ? <span className="text-bad">{error}</span> : null}
       </Section>
     </>
   );

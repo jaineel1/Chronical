@@ -4,22 +4,29 @@ import type {
   Achievement,
   Assessment,
   Book,
+  CalendarLink,
+  Card,
+  Checkin,
+  Todo,
+  StudySubject,
+  StudyTopic,
+  Spend,
   Contact,
+  DatedItem,
   DayLog,
   Digest,
   Food,
   Goal,
+  GoalNote,
   Lesson,
   Lore,
   Meal,
   Milestone,
   Note,
+  Page,
   Person,
   Photo,
   PhotoBlob,
-  TimetableEntry,
-  WebEdge,
-  WebNode,
   PillarState,
   Profile,
   Prompt,
@@ -28,7 +35,12 @@ import type {
   Skill,
   StarredAffirmation,
   SubStatState,
+  TimetableEntry,
+  Tracker,
+  TrackerEntry,
   VisionItem,
+  WebEdge,
+  WebNode,
 } from './types';
 
 /**
@@ -63,6 +75,18 @@ export class ChronicleDB extends Dexie {
   timetable!: EntityTable<TimetableEntry, 'id'>;
   webNodes!: EntityTable<WebNode, 'id'>;
   webEdges!: EntityTable<WebEdge, 'id'>;
+  dated!: EntityTable<DatedItem, 'id'>;
+  pages!: EntityTable<Page, 'id'>;
+  trackers!: EntityTable<Tracker, 'id'>;
+  trackerEntries!: EntityTable<TrackerEntry, 'id'>;
+  cards!: EntityTable<Card, 'id'>;
+  goalNotes!: EntityTable<GoalNote, 'id'>;
+  checkins!: EntityTable<Checkin, 'id'>;
+  calendarLinks!: EntityTable<CalendarLink, 'id'>;
+  todos!: EntityTable<Todo, 'id'>;
+  studySubjects!: EntityTable<StudySubject, 'id'>;
+  studyTopics!: EntityTable<StudyTopic, 'id'>;
+  spends!: EntityTable<Spend, 'id'>;
   /** Images for `photos`, on this device only: not in TABLE_NAMES, so never in backups or the JSON sync. */
   photoBlobs!: EntityTable<PhotoBlob, 'id'>;
 
@@ -146,6 +170,18 @@ export const TABLE_NAMES = [
   'timetable',
   'webNodes',
   'webEdges',
+  'dated',
+  'pages',
+  'trackers',
+  'trackerEntries',
+  'cards',
+  'goalNotes',
+  'checkins',
+  'calendarLinks',
+  'todos',
+  'studySubjects',
+  'studyTopics',
+  'spends',
 ] as const;
 
 export type TableName = (typeof TABLE_NAMES)[number];

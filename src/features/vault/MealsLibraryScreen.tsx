@@ -40,9 +40,9 @@ function Cell({ food, field }: { food: Food; field: (typeof FIELDS)[number] }) {
   };
   return (
     <label className="flex min-w-0 flex-col">
-      <span className="text-mid">{field.label}</span>
+      <span className="text-ash">{field.label}</span>
       <TextInput
-        className={bad ? 'text-red' : ''}
+        className={bad ? 'text-bad' : ''}
         value={text}
         placeholder="--"
         inputMode={field.integer ? 'numeric' : 'decimal'}
@@ -75,7 +75,7 @@ function NameField({ food }: { food: Food }) {
   return (
     <div className="flex flex-col">
       <TextInput className="font-serif" value={name} aria-label="Meal name" onChange={(e) => setName(e.target.value)} onBlur={() => void commit()} />
-      {error ? <span className="text-red">{error}</span> : null}
+      {error ? <span className="text-bad">{error}</span> : null}
     </div>
   );
 }
@@ -92,12 +92,12 @@ export function MealsLibraryScreen() {
           <Empty action={<ButtonLink to="/campfire">Open tonight's log</ButtonLink>}>Log a meal tonight and it is saved here, with its numbers after Opus replies.</Empty>
         ) : (
           foods.map((f) => (
-            <div key={f.id} className="flex flex-col gap-1.5 border-b border-faint py-2.5 last:border-b-0" data-testid="saved-meal">
+            <div key={f.id} className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-b-0" data-testid="saved-meal">
               <div className="flex items-baseline justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <NameField food={f} />
                 </div>
-                <span className="shrink-0 text-mid">{f.nutritionFrom === 'you' ? 'yours' : f.nutritionFrom === 'claude' ? 'from Opus' : 'no numbers yet'}</span>
+                <span className="shrink-0 text-ash">{f.nutritionFrom === 'you' ? 'yours' : f.nutritionFrom === 'claude' ? 'from Opus' : 'no numbers yet'}</span>
               </div>
               <div className="grid grid-cols-5 gap-2">
                 {FIELDS.map((field) => (

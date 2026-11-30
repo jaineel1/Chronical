@@ -30,13 +30,16 @@ import { addDays, daysBetween, formatLongDate, nowIso, weekdayOf } from '@/lib/d
 import { dayNoFor, formatMonth, formatRange, monthBounds } from '@/lib/game/calendar';
 import { computeRoutineStats, existedOn, isScheduled, pillarTotals } from '@/lib/game/daily';
 import { planClose, streakFromLogs } from '@/lib/game/streaks';
-import { isPeriodQuest, isPeriodWarning } from '@/lib/parse/weekly';
+import { isPeriodWarning } from '@/lib/parse/weekly';
+import { letterQuests, promisesIn } from '@/lib/game/quests';
 import { compressDayLog, shortRoutineName, tonightBlock, type PromptNote, type TomorrowInput, type TonightInput, type TonightRoutine, type WeekAverages } from '@/lib/prompt/dayLog';
 import { ownThings, planLinks, withLinks } from '@/lib/web/link';
 import { portionName, sumNutrition } from '@/lib/nutrition';
 import { photoProgressLine } from '@/lib/photos';
 import { DEEP_DAYS } from '@/lib/prompt/deep';
+import { readPartPrompt } from '@/features/console/parts';
 import type { NightlyInput, PromptGoal } from '@/lib/prompt/nightly';
+import { retiredSetup } from '@/lib/prompt/retired';
 import { MONTHLY_DAYS, type MonthlyInput, type WeeklyInput } from '@/lib/prompt/weekly';
 import { questionsFor } from './questions';
 
@@ -212,8 +215,27 @@ function questsFor(world: World, date: string): { text: string; done: boolean }[
     .filter((d) => d.date < date && d.briefMd)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!source || daysBetween(source.date, date) > 1) return undefined;
-  const quests = source.quests.filter((q) => !isPeriodQuest(q));
+  const quests = letterQuests(source.quests);
   return quests.length ? quests.map((q) => ({ text: q.text, done: q.done })) : undefined;
+}
+
+/** How far back an open promise still shows in tonight's block. */
+const PROMISE_LOOKBACK_DAYS = 14;
+
+/**
+ * The promises made to the console that are due on `date`, kept or not, and (unless the day is already
+ * lived) the ones from the two weeks before it that are still open.
+ */
+function promisesFor(world: World, date: string, past: boolean): TonightInput['promises'] {
+  const out: NonNullable<TonightInput['promises']> = [];
+  const from = addDays(date, -PROMISE_LOOKBACK_DAYS);
+  for (const log of [...world.dayLogs.values()].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (log.date > date || (past ? log.date !== date : log.date < from)) continue;
+    for (const q of promisesIn(log.quests)) {
+      if (log.date === date || !q.done) out.push({ text: q.text, done: q.done, due: log.date });
+    }
+  }
+  return out.length ? out : undefined;
 }
 
 /** Tonight: what closing the night will do (shields included), so the prompt matches the close. */
@@ -279,6 +301,7 @@ function tonightFor(world: World, date: string, opts: { heading?: string; past?:
     questions: questionsFor(n).map((q) => ({ text: q.text, answer: log?.answers?.[q.id] })),
     lessonBook: log?.lessonBookId ? world.books.find((b) => b.id === log.lessonBookId)?.title : undefined,
     questsToday: questsFor(world, date),
+    promises: promisesFor(world, date, !!opts.past),
   };
 }
 
@@ -360,6 +383,7 @@ function datesBetween(start: string, end: string): string[] {
 
 export async function gatherNightlyInput(date: string): Promise<NightlyInput> {
   const world = await loadWorld(addDays(date, -DEEP_DAYS - 1), date);
+  const archived = await db.routines.filter((r) => !!r.archived).toArray();
   const settings = world.profile?.settings ?? DEFAULT_SETTINGS;
   const pastDays = datesBetween(addDays(date, -DEEP_DAYS), addDays(date, -1))
     .map((d) => compressedLine(world, d))
@@ -391,6 +415,8 @@ export async function gatherNightlyInput(date: string): Promise<NightlyInput> {
     tomorrow: tomorrowOf(world, date),
     targets: settings.targets,
     web: webOf(world, date),
+    partBlocks: (await readPartPrompt({ date, now: new Date() })).blocks,
+    retired: retiredSetup(world.profile, archived, world.goals),
   };
 }
 

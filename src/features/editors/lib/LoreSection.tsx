@@ -95,8 +95,8 @@ export function LoreSection({ type, itemId }: { type: LoreSubjectType; itemId: s
   return (
     <section aria-label="Tell the game master more" className="flex flex-col gap-2">
       <SectionHeader title="Tell the game master more" note={count ? `${count} ${count === 1 ? 'note' : 'notes'}` : undefined} />
-      <div className="flex flex-col gap-3 px-2.5">
-        <p className="m-0 text-mid">{INTRO[type]}</p>
+      <div className="sec-body flex flex-col gap-3">
+        <p className="m-0 text-ash">{INTRO[type]}</p>
         <TextArea
           rows={4}
           value={text}
@@ -119,16 +119,16 @@ export function LoreSection({ type, itemId }: { type: LoreSubjectType; itemId: s
             onReply={onReply}
           />
         ) : (
-          <span className="text-mid">Write a few lines and the prompt for Claude appears here, with a box for the reply.</span>
+          <span className="text-ash">Write a few lines and the prompt for Claude appears here, with a box for the reply.</span>
         )}
-        {message ? <span className="text-mid">{message}</span> : null}
+        {message ? <span className="text-ash">{message}</span> : null}
         {latestReply ? <Letter md={latestReply} /> : null}
         {facts.length ? (
           <div className="flex flex-col gap-1">
-            <span className="text-mid">What the game remembers</span>
+            <span className="text-ash">What the game remembers</span>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {facts.map((f) => (
-                <li key={f} className="border-l-2 border-faint pl-2">
+                <li key={f} className="border-l-2 border-line pl-2">
                   {f}
                 </li>
               ))}

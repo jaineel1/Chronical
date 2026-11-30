@@ -2,29 +2,20 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { dayLogRepo } from '@/data/repo';
 import { PILLAR_LABEL, type DayLog, type PlanBlock } from '@/data/types';
-import { PixelSprite } from '@/ui/PixelSprite';
+import { CheckIcon, CrossIcon } from '@/ui/icons';
 import { Chip } from '@/ui/primitives';
-import { MID_PALETTE, PAPER } from '@/ui/sprites';
 import { EditableSection } from './edit/EditableSection';
 import { EditActions } from './edit/EditActions';
 import { LineListEditor, LineListFields } from './edit/LineListEditor';
 import { PlanEditor } from './edit/PlanEditor';
 import { ProseEditor } from './edit/ProseEditor';
 
-const CHECK_MAP = ['.....', '....x', 'x..x.', '.xx..', '..x..'] as const;
-const CROSS_MAP = ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'] as const;
-const RED_PALETTE = { x: PAPER.red } as const;
 
 function Line({ text, good }: { text: string; good: boolean }) {
   return (
-    <li className="flex items-start gap-2">
-      <PixelSprite
-        map={good ? CHECK_MAP : CROSS_MAP}
-        palette={good ? MID_PALETTE : RED_PALETTE}
-        scale={2}
-        className="mt-[5px]"
-      />
-      <span className={`min-w-0 flex-1 break-words ${good ? 'text-mid' : ''}`}>{text}</span>
+    <li className="flex items-start gap-2.5">
+      {good ? <CheckIcon size={16} className="mt-[3px] shrink-0 text-good" /> : <CrossIcon size={16} className="mt-[3px] shrink-0 text-bad" />}
+      <span className={`min-w-0 flex-1 break-words ${good ? 'text-ash' : ''}`}>{text}</span>
     </li>
   );
 }
@@ -148,7 +139,7 @@ export function ReviewBlock({ source, today }: { source: DayLog | null | undefin
       {today && plan.length ? (
         <EditableSection
           title="Today's plan"
-          note={<Link to="/now">Open the day</Link>}
+          note={<Link to="/now" className="link">Open the day</Link>}
           label="today's plan"
           testId="review-plan"
           edit={(close) => (
@@ -164,8 +155,8 @@ export function ReviewBlock({ source, today }: { source: DayLog | null | undefin
         >
           <ul className="m-0 flex list-none flex-col p-0">
             {sortedPlan(plan).map((b, i) => (
-              <li key={b.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5 ${i > 0 ? 'border-t border-faint' : ''}`}>
-                <span className="shrink-0 text-mid">
+              <li key={b.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5 ${i > 0 ? 'border-t border-line' : ''}`}>
+                <span className="shrink-0 text-ash">
                   {b.start}-{b.end}
                 </span>
                 <span className="min-w-0 flex-1 break-words">{b.text}</span>

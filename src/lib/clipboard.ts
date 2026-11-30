@@ -1,4 +1,5 @@
 /** Clipboard and hand-off helpers for the paste loop. */
+import { isHosted } from '@/lib/claude/host';
 
 export const CLAUDE_NEW_CHAT_URL = 'https://claude.ai/new';
 
@@ -43,7 +44,15 @@ export function openClaude(): void {
   window.open(CLAUDE_NEW_CHAT_URL, '_blank', 'noopener');
 }
 
-/** Download text as a file. */
+/**
+ * Whether downloadText can save a file here. The claude.ai artifact's sandbox blocks downloads without a
+ * word, so there a screen copies the text to the clipboard instead (copyText) and says so.
+ */
+export function canDownload(): boolean {
+  return !isHosted();
+}
+
+/** Download text as a file. Does nothing visible in the claude.ai build: check canDownload() first. */
 export function downloadText(filename: string, text: string, mime = 'text/plain;charset=utf-8'): void {
   const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);

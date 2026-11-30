@@ -14,7 +14,7 @@ export function LineListFields({ label, lines, onChange }: { label: string; line
             value={line}
             onChange={(e) => onChange(lines.map((l, j) => (j === i ? e.target.value : l)))}
           />
-          <Button variant="text" className="shrink-0 text-mid" aria-label={`Delete ${label}, line ${i + 1}`} onClick={() => onChange(lines.filter((_, j) => j !== i))}>
+          <Button variant="text" className="shrink-0 text-ash" aria-label={`Delete ${label}, line ${i + 1}`} onClick={() => onChange(lines.filter((_, j) => j !== i))}>
             Delete
           </Button>
         </div>

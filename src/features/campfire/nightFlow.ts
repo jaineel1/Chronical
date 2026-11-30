@@ -84,7 +84,8 @@ export function acceptReply(date: string, replyMd: string, ctx: SendContext & { 
     await dayLogRepo.update(date, {
       briefMd: parsed.briefMd,
       affirmations: parsed.affirmations,
-      quests: [...parsed.quests, ...log.quests.filter(isPeriodQuest)],
+      // Weekly and monthly quests and the promises made to the console outlive the letter.
+      quests: [...parsed.quests, ...log.quests.filter((q) => isPeriodQuest(q) || q.by === 'talk')],
       stats: parsed.stats,
       warnings: [...parsed.warnings, ...log.warnings.filter(isPeriodWarning)],
       insights: parsed.insights,

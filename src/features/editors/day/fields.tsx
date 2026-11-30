@@ -62,8 +62,8 @@ export function NumberField({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex flex-col gap-1">
-        <span className="text-mid">{label}</span>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[13px] text-ash">{label}</span>
         <TextInput
           inputMode={inputMode}
           value={text}
@@ -122,8 +122,8 @@ export function TextField({
     onBlur: commit,
   };
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-mid">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[13px] text-ash">{label}</span>
       {multiline ? (
         <TextArea rows={3} {...common} onChange={(e) => setText(e.target.value)} />
       ) : (
@@ -160,8 +160,8 @@ export function RatingField({ label, value, onSave }: { label: string; value: nu
 
 export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
-      <span className="text-mid">{title}</span>
+    <div className="flex flex-col gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <span className="text-[13px] text-ash">{title}</span>
       {children}
     </div>
   );

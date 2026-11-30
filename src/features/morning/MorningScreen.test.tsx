@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ShellProvider } from '@/app/shellContext';
 import { dayLogRepo, profileRepo, resetAll } from '@/data/repo';
@@ -49,7 +49,7 @@ describe('MorningScreen', () => {
     expect(screen.queryByText("Today's quests")).not.toBeInTheDocument();
     expect(screen.getByText('You are enough.')).toHaveAttribute('title', 'No number or name from your log');
     expect(screen.queryByText('(generic)')).not.toBeInTheDocument();
-    expect(screen.getByText('Sleep slipped twice.')).not.toHaveClass('text-red');
+    expect(screen.getByText('Sleep slipped twice.')).not.toHaveClass('text-bad');
     expect(screen.getByTestId('warnings')).toHaveTextContent('Watch out');
     expect(screen.getByTestId('patterns')).toHaveTextContent('Runs follow early nights.');
     expect(screen.getByTestId('lesson')).toHaveTextContent('From Atomic Habits: never miss twice.');
@@ -78,6 +78,42 @@ describe('MorningScreen with a week review', () => {
     expect(screen.getByTestId('quests')).toHaveTextContent('Walk after lunch');
     expect(screen.getByTestId('quests')).not.toHaveTextContent('Call home twice');
     expect(screen.getByText('0 of 1 open')).toBeInTheDocument();
+  });
+
+  it('shows promises in their own group, ticks them on their day, and keeps them out of the letter count', async () => {
+    const today = todayKey();
+    const yesterday = addDays(today, -1);
+    await dayLogRepo.update(yesterday, {
+      briefMd: 'Day 2. A short letter.',
+      quests: [
+        { id: 'q1', text: 'Walk after lunch', done: false },
+        { id: 'q2', text: 'Read ten pages', done: true },
+        { id: 'p1', text: 'Send the proposal', done: false, by: 'talk' },
+        { id: 'p0', text: 'Kept already', done: true, by: 'talk' },
+      ],
+    });
+    await dayLogRepo.update(today, { quests: [{ id: 'p2', text: 'Call the bank', done: false, by: 'talk' }] });
+    renderMorning();
+    expect(await screen.findByText('Promised')).toBeInTheDocument();
+    // The letter: 1 of its 2 quests open. Promised: both shown promises open (the kept earlier one is left out).
+    expect(screen.getByText('1 of 2 open')).toBeInTheDocument();
+    expect(screen.getByText('2 of 2 open')).toBeInTheDocument();
+    expect(screen.getByTestId('quests')).not.toHaveTextContent('Send the proposal');
+    const promises = screen.getByTestId('promises');
+    expect(promises).toHaveTextContent('Send the proposal');
+    expect(promises).toHaveTextContent('Call the bank');
+    expect(promises).not.toHaveTextContent('Kept already');
+    expect(promises).toHaveTextContent('Due ');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Call the bank' }));
+    await waitFor(async () => expect((await dayLogRepo.get(today))?.quests[0]?.done).toBe(true));
+    expect((await dayLogRepo.get(today))?.quests[0]?.by).toBe('talk');
+  });
+
+  it('shows no promise group without promises', async () => {
+    await dayLogRepo.update(addDays(todayKey(), -1), { briefMd: 'Day 2.', quests: [{ id: 'q1', text: 'Walk after lunch', done: false }] });
+    renderMorning();
+    expect(await screen.findByText("Today's quests")).toBeInTheDocument();
+    expect(screen.queryByText('Promised')).not.toBeInTheDocument();
   });
 });
 

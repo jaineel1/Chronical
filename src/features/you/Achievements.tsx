@@ -53,10 +53,10 @@ export function Achievements() {
   const earned = badges.filter((b) => b.earned).length;
 
   return (
-    <section aria-label="Achievements" className="flex flex-col gap-2">
+    <section aria-label="Achievements" className="flex flex-col">
       <SectionHeader title="Achievements" note={`${earned} of ${badges.length}`} />
       <Section>
-        <ul className="m-0 grid list-none grid-cols-3 gap-x-2 gap-y-3 p-0 sm:grid-cols-5 lg:grid-cols-3" data-testid="achievements">
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 lg:grid-cols-3" data-testid="achievements">
           {badges.map((b) => {
             const order = fresh.indexOf(b.id);
             return <BadgeCell key={b.id} badge={b} revealDelay={order >= 0 ? order * STAGGER_MS : undefined} />;
@@ -76,7 +76,7 @@ function BadgeCell({ badge, revealDelay }: { badge: Badge; revealDelay?: number 
     : `${badge.name}, locked, ${badge.progress}. ${badge.rule}`;
 
   return (
-    <li aria-label={label} title={badge.rule} data-earned={badge.earned ? '' : undefined} className="flex min-w-0 flex-col items-center gap-1 text-center">
+    <li aria-label={label} title={badge.rule} data-earned={badge.earned ? '' : undefined} className={`flex min-w-0 flex-col items-center gap-1.5 rounded-inner px-1.5 py-3 text-center ${badge.earned ? 'raised bg-slate-2' : ''}`}>
       <PixelSprite
         map={BADGE_MAPS[badge.sprite]}
         palette={badge.earned ? BADGE_PALETTE : BADGE_LOCKED_PALETTE}
@@ -84,10 +84,10 @@ function BadgeCell({ badge, revealDelay }: { badge: Badge; revealDelay?: number 
         className={revealing ? 'badge-reveal' : undefined}
         style={style}
       />
-      <span aria-hidden="true" className={`break-words ${badge.earned ? 'text-ink' : 'text-mid'}`}>
+      <span aria-hidden="true" className={`break-words text-[14px] leading-[1.3] ${badge.earned ? 'text-chalk' : 'text-ash'}`}>
         {badge.name}
       </span>
-      <span aria-hidden="true" className={`text-mid ${revealing ? 'badge-reveal-note' : ''}`} style={style}>
+      <span aria-hidden="true" className={`text-[12px] text-ash ${revealing ? 'badge-reveal-note' : ''}`} style={style}>
         {note}
       </span>
     </li>

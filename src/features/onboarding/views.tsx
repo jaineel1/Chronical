@@ -71,27 +71,27 @@ export function SheetView({ md, limitParts }: { md: string; limitParts?: number 
         switch (b.kind) {
           case 'title':
             return (
-              <p key={i} className="px-2.5 text-mid">
+              <p key={i} className="m-0 text-ash">
                 {b.text}
               </p>
             );
           case 'part':
-            // A sub-level under the page's shaded header: ink title on a hairline, not a second strip.
+            // A sub-level inside the tile: a small display title on a hairline, not a second tile.
             return (
-              <div key={i} className="mx-2.5 mt-3 border-b border-faint pb-1">
+              <div key={i} className="mt-3 border-b border-line pb-1.5 font-display text-[15px] font-semibold first:mt-0">
                 {b.text}
               </div>
             );
           case 'qa':
             return (
-              <div key={i} className="flex flex-col gap-0.5 px-2.5">
-                <span className="text-mid">{b.q}</span>
+              <div key={i} className="flex flex-col gap-0.5">
+                <span className="text-[13px] text-ash">{b.q}</span>
                 <span className="font-serif text-[16px] leading-[1.5] whitespace-pre-wrap">{b.a}</span>
               </div>
             );
           case 'text':
             return (
-              <p key={i} className="px-2.5 font-serif text-mid">
+              <p key={i} className="m-0 font-serif text-ash">
                 {inline(b.text)}
               </p>
             );
@@ -120,7 +120,7 @@ export function MarkdownView({ md, maxLines }: { md: string; maxLines?: number }
         if (/^\s*[-*•]\s+/.test(line))
           return (
             <p key={i} className="flex gap-2 font-serif leading-[1.5]">
-              <span aria-hidden="true" className="text-mid">
+              <span aria-hidden="true" className="text-ash">
                 ·
               </span>
               <span>{inline(line.replace(/^\s*[-*•]\s+/, ''))}</span>
@@ -144,7 +144,7 @@ export function paragraphs(md: string): string[] {
     .filter(Boolean);
 }
 
-/** The game master's letter with the red pixel drop cap. `firstOnly` shows the opening paragraph. */
+/** The game master's letter with the ember drop cap. `firstOnly` shows the opening paragraph. */
 export function LetterView({ md, firstOnly = false }: { md: string; firstOnly?: boolean }) {
   const paras = paragraphs(md);
   const first = paras[0] ?? '';
@@ -166,7 +166,7 @@ export function LetterView({ md, firstOnly = false }: { md: string; firstOnly?: 
 export function AffirmationLines({ lines }: { lines: string[] }) {
   if (lines.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1.5 border-t border-faint pt-2">
+    <div className="flex flex-col gap-1.5 border-t border-current/15 pt-3">
       {lines.map((a, i) => (
         <p key={i} className="font-serif text-[15px] leading-[1.45] italic">
           {a}

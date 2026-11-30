@@ -41,11 +41,18 @@ export const routineOrderRepo = {
     const all = await db.routines.toArray();
     return all.reduce((max, r) => Math.max(max, r.sortOrder), -1) + 1;
   },
+  /** Archive a routine and note when (`archivedAt`), as the assistant's archive and a fresh start do. */
   async archive(id: string): Promise<void> {
-    await routineRepo.update(id, { archived: true });
+    await routineRepo.update(id, { archived: true, archivedAt: nowIso() });
   },
+  /** Bring an archived routine back at the end of the list; it is current again, so `archivedAt` goes. */
   async restore(id: string): Promise<void> {
-    await routineRepo.update(id, { archived: false, sortOrder: await routineOrderRepo.nextSortOrder() });
+    await db.transaction('rw', db.routines, async () => {
+      const row = await db.routines.get(id);
+      if (!row) return;
+      const { archivedAt: _archivedAt, ...rest } = row;
+      await db.routines.put({ ...rest, archived: false, sortOrder: await routineOrderRepo.nextSortOrder(), updatedAt: nowIso() });
+    });
   },
   /** Move an active routine one place up (-1) or down (+1); renumbers the active list 0..n-1. */
   async move(id: string, dir: -1 | 1): Promise<void> {
@@ -117,6 +124,32 @@ export const goalRepo = {
       for (const r of await db.routines.filter((r) => r.goalId === id).toArray()) await db.routines.put({ ...r, goalId: undefined, updatedAt: now });
       await db.lore.where('[itemType+itemId]').equals(['goal', id]).delete();
     });
+  },
+};
+
+/** One milestone at a time, for the voice console (the goal editor saves them all with `goalRepo.save`). */
+export const milestoneRepo = {
+  async add(goalId: string, draft: Omit<MilestoneDraft, 'id'>): Promise<Milestone> {
+    return db.transaction('rw', db.goals, db.milestones, async () => {
+      if (!(await db.goals.get(goalId))) throw new Error(`No goal ${goalId}`);
+      const row = stampInOrder<Milestone>({ ...draft, goalId });
+      await db.milestones.put(row);
+      return row;
+    });
+  },
+  /** Change one milestone; a key given as undefined is removed from the row. Undefined when it is gone. */
+  async update(id: string, changes: Partial<Omit<Milestone, 'id' | 'goalId' | 'createdAt' | 'updatedAt'>>): Promise<Milestone | undefined> {
+    return db.transaction('rw', db.milestones, async () => {
+      const cur = await db.milestones.get(id);
+      if (!cur) return undefined;
+      const next: Record<string, unknown> = { ...cur, ...changes, updatedAt: nowIso() };
+      for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+      await db.milestones.put(next as unknown as Milestone);
+      return next as unknown as Milestone;
+    });
+  },
+  async remove(id: string): Promise<void> {
+    await db.milestones.delete(id);
   },
 };
 
@@ -241,6 +274,17 @@ export const bookRepo = {
   },
   update(id: string, changes: Partial<Book>) {
     return patch(db.books, id, changes);
+  },
+  /** A book for later (status wishlist), unless one with the same title is already in the books. */
+  async addWishlist(title: string, author?: string): Promise<{ book: Book; added: boolean }> {
+    const key = (t: string) => t.trim().toLowerCase().replace(/\s+/g, ' ');
+    return db.transaction('rw', db.books, async () => {
+      const same = (await db.books.toArray()).find((b) => key(b.title) === key(title));
+      if (same) return { book: same, added: false };
+      const book = stamp<Book>({ title: title.trim(), ...(author?.trim() ? { author: author.trim() } : {}), status: 'wishlist' });
+      await db.books.put(book);
+      return { book, added: true };
+    });
   },
   async remove(id: string): Promise<void> {
     await db.transaction('rw', [db.books, db.lessons, db.lore], async () => {

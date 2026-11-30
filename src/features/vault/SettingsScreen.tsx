@@ -89,7 +89,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
 
       <SectionHeader title="Targets" note="optional" />
       <Section className="gap-3 pb-2">
-        <p className="text-mid">The Campfire measures each day against these. Leave a box empty for no target.</p>
+        <p className="text-ash">The Campfire measures each day against these. Leave a box empty for no target.</p>
         <TargetField label="Calories" unit="kcal" field="kcal" integer settings={s} />
         <TargetField label="Protein" unit="g" field="proteinG" integer settings={s} />
         <TargetField label="Water" unit="L" field="waterL" settings={s} />
@@ -118,7 +118,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
           testId="exclude-money"
         />
         <div className="flex flex-col gap-3">
-          <span className="text-mid">Models, for the API key path. With copy and paste you pick the model in Claude.</span>
+          <span className="text-ash">Models, for the API key path. With copy and paste you pick the model in Claude.</span>
           <Field label="Nightly">
             <TextInput value={nightly} onChange={(e) => setNightly(e.target.value)} spellCheck={false} />
           </Field>
@@ -145,7 +145,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
             </span>
           </Field>
         </div>
-        <p className="text-mid">Chronicle shows these while it is open. A web page cannot wake your phone; add it to the Home Screen and keep the habit.</p>
+        <p className="text-ash">Chronicle shows these while it is open. A web page cannot wake your phone; add it to the Home Screen and keep the habit.</p>
       </Section>
 
       <ApiKeySection settings={s} />
@@ -185,7 +185,7 @@ function TargetField({ label, unit, field, integer, settings }: { label: string;
         <span className="flex items-baseline gap-1.5">
           <TextInput
             type="text"
-            className={`w-24 text-right ${error ? 'text-red' : ''}`}
+            className={`w-24 text-right ${error ? 'text-bad' : ''}`}
             inputMode={integer ? 'numeric' : 'decimal'}
             value={text}
             placeholder="none"
@@ -197,10 +197,10 @@ function TargetField({ label, unit, field, integer, settings }: { label: string;
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
-          <span className="w-10 text-mid">{unit}</span>
+          <span className="w-10 text-ash">{unit}</span>
         </span>
       </label>
-      {error ? <span className="text-red">{error}</span> : null}
+      {error ? <span className="text-bad">{error}</span> : null}
     </div>
   );
 }
@@ -239,7 +239,7 @@ function ApiKeySection({ settings }: { settings: Settings }) {
     <>
       <SectionHeader title="Anthropic API key" note={has ? 'saved on this device' : 'optional'} />
       <Section className="gap-3 pb-2">
-        <p className="text-mid">
+        <p className="text-ash">
           With a key, prompts can go straight to Claude with one tap instead of copy and paste, billed to your Anthropic account. The key is stored only in
           this browser&apos;s database on this device, in plain text: anyone who can open this browser profile can read it. Leave it empty and nothing
           changes.
@@ -268,10 +268,10 @@ function ApiKeySection({ settings }: { settings: Settings }) {
             </Button>
           ) : null}
         </span>
-        {state.kind === 'saved' ? <span className="text-mid">Saved on this device.</span> : null}
-        {state.kind === 'removed' ? <span className="text-mid">Removed. Back to copy and paste.</span> : null}
-        {state.kind === 'ok' ? <span className="text-mid">{state.text}</span> : null}
-        {state.kind === 'failed' ? <span className="text-red">{state.text}</span> : null}
+        {state.kind === 'saved' ? <span className="text-ash">Saved on this device.</span> : null}
+        {state.kind === 'removed' ? <span className="text-ash">Removed. Back to copy and paste.</span> : null}
+        {state.kind === 'ok' ? <span className="text-ash">{state.text}</span> : null}
+        {state.kind === 'failed' ? <span className="text-bad">{state.text}</span> : null}
       </Section>
     </>
   );

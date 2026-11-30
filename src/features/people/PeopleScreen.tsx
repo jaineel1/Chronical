@@ -7,16 +7,14 @@ import { LogContactForm } from '@/features/editors/lib/LogContactForm';
 import { daysQuiet, mostOverdue, personMeta, personTone, quietNote, sortForTree, treeMeta, type PersonTone } from '@/features/editors/lib/people';
 import { TextLink } from '@/features/editors/lib/ui';
 import { useToday } from '@/features/editors/lib/useToday';
-import { PixelSprite } from '@/ui/PixelSprite';
-import { Button, Empty, SectionHeader } from '@/ui/primitives';
-import { MID_PALETTE, TREE_MAP } from '@/ui/sprites';
+import { Button, Empty } from '@/ui/primitives';
 import { usePeople } from './queries';
 
 const TONE: Record<PersonTone, { name: string; meta: string; branch: string }> = {
-  ink: { name: 'text-ink', meta: 'text-mid', branch: 'h-[2px] bg-mid' },
-  mid: { name: 'text-mid', meta: 'text-mid', branch: 'h-[2px] bg-faint' },
-  red: { name: 'text-red', meta: 'text-mid', branch: 'h-0 border-0 border-t-2 border-dashed border-red' },
-  faint: { name: 'text-faint', meta: 'text-mid', branch: 'h-[2px] bg-faint' },
+  ink: { name: 'text-chalk', meta: 'text-ash', branch: 'h-[2px] rounded-full bg-chalk' },
+  mid: { name: 'text-ash', meta: 'text-ash', branch: 'h-[2px] rounded-full bg-ash' },
+  red: { name: 'text-bad', meta: 'text-ash', branch: 'h-0 border-0 border-t-2 border-dashed border-bad' },
+  faint: { name: 'text-ash italic', meta: 'text-ash', branch: 'h-0 border-0 border-t-2 border-dotted border-line' },
 };
 
 export function PeopleScreen() {
@@ -37,14 +35,14 @@ export function PeopleScreen() {
   const next = mostOverdue(people, today);
   return (
     <Page wide>
-      <div className="grid grid-cols-1 gap-x-10 gap-y-3 lg:grid-cols-2 lg:items-start">
-        <div className="flex min-w-0 flex-col gap-3 pt-1">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+        <div className="tile flex min-w-0 flex-col gap-3 px-[18px] py-4 lg:order-none lg:p-5">
           <Tree people={sortForTree(people, today)} today={today} />
-          <p className="m-0 text-mid">Dark names are people you spoke to this week, faded ones within two, red ones longer ago.</p>
+          <p className="m-0 text-[13px] text-ash">Bright names are people you spoke to this week, grey ones within two, red ones longer ago.</p>
         </div>
-        <div className="flex min-w-0 flex-col gap-3 lg:pt-1">
+        <div className="flex min-w-0 flex-col gap-3">
           {next ? <ReachOut key={next.id} person={next} today={today} logged={logged} onLogged={setLogged} /> : null}
-          <TextLink to="/edit/people/new" className="px-2.5">
+          <TextLink to="/edit/people/new" className="px-1">
             Add a person
           </TextLink>
         </div>
@@ -53,20 +51,18 @@ export function PeopleScreen() {
   );
 }
 
-/** A 3px ink trunk under the tree sprite; branches alternate left and right, newest contact first. */
+/** A round trunk down the middle; branches alternate left and right, newest contact first. */
 function Tree({ people, today }: { people: Person[]; today: string }) {
   return (
     <div className="flex flex-col items-center">
-      <PixelSprite map={TREE_MAP} palette={MID_PALETTE} scale={3} />
       <div className="relative w-full">
-        <div aria-hidden="true" className="absolute top-0 bottom-0 left-[calc(50%-1.5px)] w-[3px] bg-ink" />
+        <div aria-hidden="true" className="absolute top-0 bottom-0 left-[calc(50%-1.5px)] w-[3px] rounded-full bg-line" />
         <ol aria-label="People, most recent contact first" className="m-0 grid list-none grid-cols-2 gap-y-5 p-0 pt-[22px] pb-6">
           {people.map((p, i) => (
             <Branch key={p.id} person={p} side={i % 2 === 0 ? 'left' : 'right'} today={today} />
           ))}
         </ol>
       </div>
-      <div aria-hidden="true" className="h-[2px] w-full bg-faint" />
     </div>
   );
 }
@@ -82,7 +78,7 @@ function Branch({ person, side, today }: { person: Person; side: 'left' | 'right
       className={`flex min-w-0 flex-col no-underline ${side === 'left' ? 'items-end text-right' : 'items-start text-left'}`}
     >
       <span className={`${tone.name} break-words`}>{person.name}</span>
-      <span className={`${tone.meta} break-words`}>{meta}</span>
+      <span className={`${tone.meta} break-words text-[13px]`}>{meta}</span>
     </Link>
   );
   return side === 'left' ? (
@@ -101,17 +97,21 @@ function Branch({ person, side, today }: { person: Person; side: 'left' | 'right
 function ReachOut({ person, today, logged, onLogged }: { person: Person; today: string; logged: string | null; onLogged: (m: string | null) => void }) {
   const [logging, setLogging] = useState(false);
   return (
-    <section aria-label="Reach out today" data-testid="reach-out" className="flex flex-col gap-2">
-      <SectionHeader title="Reach out today" note={quietNote(person, today)} />
-      <div className="flex items-center justify-between gap-3 px-2.5">
+    <section aria-label="Reach out today" data-testid="reach-out" className="tile-ember flex flex-col gap-3 px-[18px] py-4 lg:p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-display text-[17px] font-semibold">Reach out today</span>
+        <span className="text-right text-[13px] text-ember-ink/75">{quietNote(person, today)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Link to={`/edit/people/${person.id}`} className="self-start text-ink no-underline" data-testid="reach-name">
+          <Link to={`/edit/people/${person.id}`} className="figure self-start text-[30px] text-ember-ink no-underline" data-testid="reach-name">
             {person.name}
           </Link>
-          <span className="text-mid">{person.notes?.trim() || `${person.circle}, closeness ${person.closeness} of 5${person.wantCloser ? ', you want closer' : ''}`}</span>
+          <span className="pt-1 text-[14px] text-ember-ink/80">{person.notes?.trim() || `${person.circle}, closeness ${person.closeness} of 5${person.wantCloser ? ', you want closer' : ''}`}</span>
         </div>
         {!logging ? (
           <Button
+            variant="onEmber"
             className="shrink-0"
             onClick={() => {
               onLogged(null);
@@ -123,11 +123,11 @@ function ReachOut({ person, today, logged, onLogged }: { person: Person; today: 
         ) : null}
       </div>
       {logging ? (
-        <div className="px-2.5">
+        <div>
           <LogContactForm personId={person.id} personName={person.name} onDone={onLogged} onCancel={() => setLogging(false)} />
         </div>
       ) : null}
-      {logged ? <p className="m-0 px-2.5 text-mid">{logged}</p> : null}
+      {logged ? <p className="m-0 text-[14px] text-ember-ink/80">{logged}</p> : null}
     </section>
   );
 }

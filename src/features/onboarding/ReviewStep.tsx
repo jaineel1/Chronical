@@ -93,28 +93,28 @@ function Review({ origin }: { origin: OriginResult }) {
     >
       <Section className="pb-1">
         <p>Claude read your sheet. Keep what fits, rename anything, untick the rest. You can change all of it later.</p>
-        {error ? <p className="text-red">{error}</p> : null}
+        {error ? <p className="text-bad">{error}</p> : null}
       </Section>
 
       <SuggestionLists state={state} emptyNote="Claude suggested no skills, routines or goals. Create the game now and add them yourself later." />
 
-      <SectionHeader title="Your first letter" note={`Day 1, ${briefWords} words`} />
-      <Section className="gap-3 pb-2">
+      <SectionHeader tone="bone" title="Your first letter" note={`Day 1, ${briefWords} words`} />
+      <Section tone="bone" className="gap-3 pb-2">
         <LetterView md={reply.briefMd} firstOnly />
-        <p className="text-mid">The whole letter waits on the Morning screen.</p>
+        <p className="text-[14px] text-bone-mute">The whole letter waits on the Morning screen.</p>
         <AffirmationLines lines={reply.affirmations} />
       </Section>
 
       <SectionHeader
         title="State of Me"
         note={
-          <button type="button" className="cursor-pointer text-walnut" onClick={() => setShowState((v) => !v)}>
+          <button type="button" className="cursor-pointer link" onClick={() => setShowState((v) => !v)}>
             {showState ? 'Show less' : 'Show all'}
           </button>
         }
       />
       <Section className="pb-2">
-        <p className="text-mid">What the game master will remember about you every night. Edit it any time in the Vault.</p>
+        <p className="text-ash">What the game master will remember about you every night. Edit it any time in the Vault.</p>
         <MarkdownView md={reply.stateOfMeMd} maxLines={showState ? undefined : 8} />
       </Section>
 
@@ -123,7 +123,7 @@ function Review({ origin }: { origin: OriginResult }) {
           <SectionHeader title="Notes from reading the reply" note={`${reply.errors.length}`} />
           <Section>
             {reply.errors.map((e, i) => (
-              <p key={i} className="text-mid">
+              <p key={i} className="text-ash">
                 {e}
               </p>
             ))}

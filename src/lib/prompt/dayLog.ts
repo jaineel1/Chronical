@@ -3,7 +3,7 @@
  * Plain text, no emoji, numbers first.
  */
 import { PILLARS, PILLAR_LABEL, type DayLog, type MealSlot, type Note, type Nutrition, type Pillar, type Settings, type TimetableKind } from '@/data/types';
-import { formatLongDate } from '@/lib/dates';
+import { formatLongDate, formatShortDate } from '@/lib/dates';
 import { shortWeekday } from '@/lib/game/calendar';
 import { formatNutrition, sumNutrition } from '@/lib/nutrition';
 
@@ -120,6 +120,27 @@ export interface TonightInput {
   lessonBook?: string;
   /** Quests the last letter set for today, with whether they were done. */
   questsToday?: { text: string; done: boolean }[];
+  /**
+   * Promises the player made to the console: the ones due today, kept or not, and earlier ones still open
+   * (`due` before `date`). Apart from `questsToday`, so its count stays about the letter's quests.
+   */
+  promises?: { text: string; done: boolean; due: string }[];
+}
+
+/** "Promises: ..." for tonight's block, or undefined when there are none. */
+export function promisesLine(t: Pick<TonightInput, 'date' | 'promises'>): string | undefined {
+  const all = t.promises ?? [];
+  if (!all.length) return undefined;
+  const due = all.filter((p) => p.due === t.date);
+  const late = all.filter((p) => p.due < t.date && !p.done);
+  const parts: string[] = [];
+  if (due.length) {
+    const kept = due.filter((p) => p.done).map((p) => p.text);
+    const open = due.filter((p) => !p.done).map((p) => p.text);
+    parts.push(`${kept.length} of ${due.length} due today kept.${kept.length ? ` Kept: ${kept.join('; ')}.` : ''}${open.length ? ` Not yet: ${open.join('; ')}.` : ''}`);
+  }
+  if (late.length) parts.push(`Still open from earlier: ${late.map((p) => `${p.text} (due ${formatShortDate(p.due)})`).join('; ')}.`);
+  return `Promises (made in conversation): ${parts.join(' ')}`;
 }
 
 export interface WeekAverages {
@@ -301,6 +322,8 @@ export function tonightBlock(t: TonightInput): string {
       `Today's quests from the last letter, ${done.length} of ${t.questsToday.length} done.${done.length ? ` Done: ${done.join('; ')}.` : ''}${open.length ? ` Not done: ${open.join('; ')}.` : ''}`,
     );
   }
+  const promises = promisesLine(t);
+  if (promises) lines.push(promises);
 
   const answered = t.questions.filter((q) => q.answer?.trim());
   if (answered.length) {
@@ -325,7 +348,9 @@ export interface PromptNote {
 export function notesBlock(notes: readonly PromptNote[]): string {
   if (!notes.length) return "## Today's notes\nNo notes today.";
   const lines = notes.map((n) => {
-    const [first = '', ...more] = n.text.trim().split('\n');
+    // A photo sent in the talk leaves a marker line; the letter's writer cannot see the photo, only that there was one.
+    const text = n.text.replace(/^[ \t]*\[photo:[A-Za-z0-9_-]{1,40}\][ \t]*$/gm, '(a photo was sent here)');
+    const [first = '', ...more] = text.trim().split('\n');
     return [`- ${n.time} ${n.kind}: ${first}`, ...more.map((l) => `  ${l}`)].join('\n');
   });
   return `## Today's notes\n${lines.join('\n')}`;

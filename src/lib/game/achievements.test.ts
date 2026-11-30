@@ -153,6 +153,12 @@ describe('computeBadges', () => {
     const few = badge(empty({ dayLogs: logs.slice(0, 2) }), 'quests-21');
     expect(few.progress).toBe('8 of 21 quests');
   });
+
+  it('does not count promises made to the console', () => {
+    const promise: Quest = { ...quest(true), by: 'talk' };
+    const logs = run(2).map((d) => day(d, { quests: [quest(true), promise, promise] }));
+    expect(badge(empty({ dayLogs: logs }), 'quests-21').progress).toBe('2 of 21 quests');
+  });
 });
 
 describe('streak badges', () => {
