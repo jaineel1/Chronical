@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { useDayLog, useProfile } from '@/data/hooks';
+import { readClipboard } from '@/lib/clipboard';
+import { applyHealthLine } from './apply';
+import { copiedToHealthLine } from './copied';
 import { TileTitle } from '@/features/console/bits';
 import { Tile } from '@/features/console/ui/Tile';
 import { groupDigits, stepsRing } from './stepsRing';
@@ -10,9 +14,19 @@ export function StepsTile({ date, className = '' }: { date: string; className?: 
   const r = stepsRing(log?.steps, profile?.settings.targets?.steps, log?.fromHealth?.steps !== undefined);
   const radius = 44;
   const c = 2 * Math.PI * radius;
+  const [said, setSaid] = useState('');
+  /** One press: what the Shortcut copied is read and filed here, with no call and no other screen. */
+  async function take() {
+    const copied = await readClipboard();
+    if (copied === undefined) return setSaid('This view did not let Chronicle read what you copied. Tap Paste if your phone asks.');
+    const line = copiedToHealthLine(copied);
+    const res = line ? await applyHealthLine(line, { today: date }) : null;
+    if (!res || !res.kept.length) return setSaid('No step count was copied. Run your Health shortcut, then tap here.');
+    setSaid(res.changed ? 'Updated from Health.' : 'Already up to date.');
+  }
   const note = r.steps ? (r.left ? `${groupDigits(r.left)} to go` : 'Target met') : 'None yet';
   return (
-    <Tile label="Open Apple Health" to="/health" className={className} testId="steps-tile">
+    <Tile label="Update steps from what you copied" onOpen={() => void take()} className={className} testId="steps-tile">
       <TileTitle note={note}>Steps</TileTitle>
       <div className="flex items-center gap-4">
         <div
@@ -44,6 +58,11 @@ export function StepsTile({ date, className = '' }: { date: string; className?: 
           {r.steps && r.fromHealth ? <><br />from Health</> : null}
         </p>
       </div>
+      {said ? (
+        <p className="m-0 text-[13px] text-ash" role="status" data-testid="steps-said">
+          {said}
+        </p>
+      ) : null}
     </Tile>
   );
 }
