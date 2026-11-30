@@ -15,7 +15,8 @@ describe('voice check rows', () => {
 
   it('before the tap every row waits and there is no verdict', () => {
     const r = VOICE_CHECK_START(IPHONE_APP);
-    expect(voiceCheckRows(r).map((x) => x.value).slice(1)).toEqual(['Not checked yet', 'Not checked yet', 'Not checked yet', 'Not checked yet']);
+    expect(voiceCheckRows(r).map((x) => x.value).slice(1)).toEqual(['Not checked yet', 'Not checked yet', 'Not checked yet', 'Not checked yet', 'Not checked yet']);
+    expect(voiceCheckRows(r)[2]!.label).toBe('Browser speech recognition');
     expect(voiceCheckDone(r)).toBe(false);
     expect(voiceCheckVerdict(r)).toBeNull();
   });
@@ -67,5 +68,30 @@ describe('voice check rows', () => {
     };
     expect(voiceCheckRows(r)[1]!.value).toBe('Offered. Started (state listening, after 80 ms), then stopped');
     expect(voiceCheckVerdict(r)).toBe("Here Chronicle listens through the microphone of the Claude page, and reads answers with Claude's voice.");
+  });
+
+  it('the iPhone with browser recognition: it is the path, and each outcome reads plainly', () => {
+    const base: VoiceCheckResult = {
+      ua: IPHONE_SAFARI,
+      mic: { kind: 'absent' },
+      recognition: { kind: 'started', ms: 420 },
+      tts: { kind: 'absent' },
+      synth: { kind: 'ended', voices: 2, ms: 900 },
+      focus: true,
+    };
+    expect(voiceCheckRows(base)[2]).toEqual({ label: 'Browser speech recognition', value: 'Present. Started after 420 ms, then stopped', ok: true });
+    expect(voiceCheckVerdict(base)).toBe(
+      "Here Chronicle listens through the browser's speech recognition (tap the mic once to talk hands-free), and reads answers with the device's voice.",
+    );
+    const row = (recognition: VoiceCheckResult['recognition']) => voiceCheckRows({ ...base, recognition })[2]!.value;
+    expect(row({ kind: 'refused', code: 'not-allowed' })).toBe('Present. Refused: not-allowed');
+    expect(row({ kind: 'errored', code: 'network' })).toBe('Present. Start failed: network');
+    expect(row({ kind: 'silent' })).toBe('Present. Nothing in 1.5 s, then stopped');
+    expect(row({ kind: 'absent' })).toBe('Not in this browser');
+    expect(row({ kind: 'skipped' })).toBe('Present. Not tried: the Claude page microphone is offered');
+    expect(row({ kind: 'flagged', code: 'not-allowed' })).toBe('Present. Refused earlier on this page: not-allowed');
+    const refused = { ...base, recognition: { kind: 'refused', code: 'not-allowed' } } as VoiceCheckResult;
+    expect(voiceCheckVerdict(refused)).toContain("your keyboard's microphone");
+    expect(voiceCheckText(base)).toContain('Browser speech recognition: Present. Started after 420 ms, then stopped');
   });
 });

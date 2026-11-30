@@ -587,7 +587,9 @@ export function useVoice({ onUtterance, onLeftover, onStop }: VoiceOptions): Voi
         else if (text) handlers.current.onLeftover(text);
         sleep();
         setMode('off');
-        if (reason && END_NOTE[reason]) setNote(END_NOTE[reason]);
+        // A microphone refused for the page (the browser's recognition says so after it started): the
+        // fail-over note, since the next tap is keyboard talk.
+        if (reason && END_NOTE[reason]) setNote(DEAD_MIC_REASONS.has(reason) && micDead() ? MIC_FAILOVER_NOTE : END_NOTE[reason]);
       },
     });
   }, [armWake, clearTimers, echoing, endTalk, finishChat, hub, overVoice, setMode, sleep, takeBuffer]);

@@ -48,6 +48,8 @@ declare global {
 }
 
 function installFakeHost(opts: { voice: boolean; images?: boolean }) {
+  // No voice from the host means no microphone at all here: the browser's own recognition is gone too.
+  if (!opts.voice) for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: undefined, configurable: true });
   const h: Window['__host'] = { calls: [], aborted: 0, started: 0, stopped: 0, spoken: [], delay: 600, said: [], saying: false, sayMs: 300 };
   window.__host = h;
 

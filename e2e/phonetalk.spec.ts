@@ -13,6 +13,8 @@ declare global {
 }
 
 function installHost() {
+  // This phone has no speech recognition either (the browser's own path is e2e/webspeech.spec.ts).
+  for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: undefined, configurable: true });
   const h: Window['__phone'] = { calls: [] };
   window.__phone = h;
   const sample = Object.assign(

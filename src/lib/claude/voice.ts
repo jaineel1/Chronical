@@ -3,7 +3,10 @@
  * `onPartial` / `onFinal` / `onState` only add listeners, so screens subscribe here instead and
  * unsubscribe when they leave; a screen opened twice never hears a phrase twice.
  */
-import { getDictation, getTts } from './host';
+import { createBrowserDictation, recognitionCtor, speechLang, type BrowserDictation } from './browserDictation';
+import { getBrowserVoice } from './browserVoice';
+import { browserMicDead } from './failover';
+import { getDictation, getTts, isHosted } from './host';
 
 export interface DictationEvents {
   /** A live guess that replaces the last one. */
@@ -18,6 +21,8 @@ export interface DictationHub {
   start(): Promise<void>;
   stop(): Promise<void>;
   subscribe(events: DictationEvents): () => void;
+  /** Whose microphone: the host's dictation, or the browser's own speech recognition. Absent means the host's. */
+  kind?: 'host' | 'browser';
 }
 
 export interface TtsHub {
@@ -46,16 +51,43 @@ export function clampRate(rate: number): number {
 export const SPEAK_MAX_CHARS = 2000;
 
 let dictation: Promise<DictationHub | null> | null = null;
+let hostDictation: Promise<DictationHub | null> | null = null;
+let browserDictation: BrowserDictation | null = null;
 let tts: Promise<TtsHub | null> | null = null;
 
+/**
+ * The microphone the app listens with. The host's dictation where it offers one (exactly as before);
+ * otherwise, in the claude.ai build, the browser's own speech recognition when the browser has it and it
+ * was not refused in this view; otherwise null (keyboard talk). Never both.
+ */
 export function getDictationHub(): Promise<DictationHub | null> {
-  dictation ??= getDictation().then((d) => {
+  dictation ??= getHostDictationHub().then((h) => h ?? (isHosted() ? getBrowserDictationHub() : null));
+  return dictation;
+}
+
+/** The browser's speech recognition as a hub, or null where the browser has none or refused it here. */
+export function getBrowserDictationHub(): BrowserDictation | null {
+  if (browserDictation) return browserDictation;
+  const Ctor = recognitionCtor();
+  if (!Ctor || browserMicDead() !== null) return null;
+  const voice = getBrowserVoice();
+  browserDictation = createBrowserDictation({
+    Ctor,
+    lang: speechLang(typeof navigator === 'undefined' ? undefined : navigator.language),
+    hold: voice ? { speaking: () => voice.state().speaking, subscribe: voice.subscribe } : null,
+  });
+  return browserDictation;
+}
+
+/** The host's dictation only (the Voice check tests it on its own). */
+export function getHostDictationHub(): Promise<DictationHub | null> {
+  hostDictation ??= getDictation().then((d) => {
     if (!d) return null;
     const subs = new Set<DictationEvents>();
     d.onPartial(({ text }) => subs.forEach((s) => s.onPartial?.(text)));
     d.onFinal(({ text }) => subs.forEach((s) => s.onFinal?.(text)));
     d.onState(({ state, reason }) => subs.forEach((s) => s.onState?.(state, reason)));
-    return {
+    const hub: DictationHub = {
       start: () => d.start(),
       stop: () => d.stop(),
       subscribe(events) {
@@ -63,8 +95,9 @@ export function getDictationHub(): Promise<DictationHub | null> {
         return () => void subs.delete(events);
       },
     };
+    return hub;
   });
-  return dictation;
+  return hostDictation;
 }
 
 export function getTtsHub(): Promise<TtsHub | null> {
@@ -94,6 +127,8 @@ export function getTtsHub(): Promise<TtsHub | null> {
 /** For tests: forget the wired capabilities. */
 export function resetVoiceHubs(): void {
   dictation = null;
+  hostDictation = null;
+  browserDictation = null;
   tts = null;
 }
 

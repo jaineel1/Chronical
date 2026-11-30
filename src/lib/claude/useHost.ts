@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { getBrowserVoice, type BrowserVoice, type BrowserVoiceState } from './browserVoice';
 import { getSampler, isHosted, type Sampler } from './host';
-import { getDictationHub, getTtsHub, type DictationHub, type TtsHub } from './voice';
+import { getDictationHub, getHostDictationHub, getTtsHub, type DictationHub, type TtsHub } from './voice';
 
 interface Loaded<T> {
   /** False until the host has answered (it can take a few seconds, ten at most). */
@@ -35,9 +35,14 @@ export function useSamplerStatus(): { ready: boolean; sampler: Sampler | null } 
   return { ready, sampler: value };
 }
 
-/** The microphone, where the host offers one (a Chromium tab or the Claude desktop app). */
+/** The microphone: the host's where it offers one (a Chromium tab, the desktop app), else the browser's own speech recognition. */
 export function useDictationHub(): DictationHub | null {
   return useCapabilityStatus(getDictationHub).value;
+}
+
+/** The host's own dictation only, never the browser's (the Voice check tests each on its own). */
+export function useHostDictationHub(): DictationHub | null {
+  return useCapabilityStatus(getHostDictationHub).value;
 }
 
 /** Spoken replies, where the host offers them. */

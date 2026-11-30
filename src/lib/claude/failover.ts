@@ -100,9 +100,11 @@ export const PASSING_MIC_CODES = new Set(['rate_limited']);
 interface Flags {
   mic: string | null;
   hostVoice: string | null;
+  /** The browser's own speech recognition was refused in this view (its error code), or null. */
+  browserMic: string | null;
 }
 
-let flags: Flags = { mic: null, hostVoice: null };
+let flags: Flags = { mic: null, hostVoice: null, browserMic: null };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 
@@ -144,8 +146,20 @@ export function killHostVoice(why: string): void {
   emit();
 }
 
+/** The browser's speech recognition was refused here: why, or null while it may work. */
+export function browserMicDead(): string | null {
+  return flags.browserMic;
+}
+
+/** The browser's speech recognition is refused in this view (`not-allowed`, `service-not-allowed`...). */
+export function killBrowserMic(why: string): void {
+  if (flags.browserMic !== null) return;
+  flags = { ...flags, browserMic: why };
+  emit();
+}
+
 /** For tests. */
 export function resetFailover(): void {
-  flags = { mic: null, hostVoice: null };
+  flags = { mic: null, hostVoice: null, browserMic: null };
   emit();
 }

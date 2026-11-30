@@ -4,7 +4,8 @@ import { Page } from '@/app/Shell';
 import { useShellBar } from '@/app/shellContext';
 import { TileTitle } from '@/features/console/bits';
 import { isHosted } from '@/lib/claude/host';
-import { useDictationHub, useTtsHub } from '@/lib/claude/useHost';
+import { recognitionCtor } from '@/lib/claude/browserDictation';
+import { useHostDictationHub, useTtsHub } from '@/lib/claude/useHost';
 import { copyText } from '@/lib/clipboard';
 import { Button } from '@/ui/primitives';
 import { VOICE_CHECK_START, voiceCheckDone, voiceCheckRows, voiceCheckText, voiceCheckVerdict, type VoiceCheckResult } from './VoiceCheckRows';
@@ -27,7 +28,7 @@ function speech(): { synth: CheckSynth | null; utter: ((text: string) => CheckUt
 export function VoiceCheckScreen() {
   const hosted = isHosted();
   useShellBar('Voice check', 'microphone and voice here');
-  const dictation = useDictationHub();
+  const dictation = useHostDictationHub();
   const tts = useTtsHub();
   const field = useRef<HTMLTextAreaElement>(null);
   const [result, setResult] = useState<VoiceCheckResult | null>(null);
@@ -48,10 +49,12 @@ export function VoiceCheckScreen() {
     setCopied(null);
     setRunning(true);
     const { synth, utter } = speech();
+    const Rec = recognitionCtor();
     // Straight from the tap: the focus, the microphone and the voice's unlock happen before any await.
     void runVoiceCheck({
       ua: navigator.userAgent,
       dictation,
+      recognition: Rec ? () => new Rec() : null,
       tts,
       synth,
       utter,

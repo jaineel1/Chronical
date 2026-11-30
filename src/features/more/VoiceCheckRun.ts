@@ -4,9 +4,10 @@
  * chained from them. The microphone is open for at most `MIC_START_MS` and stopped at once.
  * No model call. What fails here also marks the path dead for the page, as a failed press would.
  */
-import { MIC_START_MS, TTS_START_MS, killHostVoice, killMic, watchStart } from '@/lib/claude/failover';
+import { IGNORED_CODES, REFUSED_CODES, type RecognitionLike } from '@/lib/claude/browserDictation';
+import { MIC_START_MS, TTS_START_MS, browserMicDead, killBrowserMic, killHostVoice, killMic, watchStart } from '@/lib/claude/failover';
 import type { DictationHub, TtsHub } from '@/lib/claude/voice';
-import type { MicResult, SynthResult, TtsResult, VoiceCheckResult } from './VoiceCheckRows';
+import type { MicResult, RecognitionResult, SynthResult, TtsResult, VoiceCheckResult } from './VoiceCheckRows';
 
 /** The parts of the browser's speech API the check uses. */
 export interface CheckSynth {
@@ -23,7 +24,10 @@ export interface CheckUtterance {
 
 export interface VoiceCheckDeps {
   ua: string;
+  /** The host's dictation only. */
   dictation: DictationHub | null;
+  /** A new recognition object of the browser's own, or null where the browser has none. */
+  recognition?: (() => RecognitionLike) | null;
   tts: TtsHub | null;
   synth: CheckSynth | null;
   utter: ((text: string) => CheckUtterance) | null;
@@ -32,6 +36,57 @@ export interface VoiceCheckDeps {
   now(): number;
   /** Called with the result so far, after every step. */
   update(r: VoiceCheckResult): void;
+}
+
+/** Start the browser's recognition (synchronously, in the tap), watch it for `MIC_START_MS`, stop it. */
+function checkRecognition(d: VoiceCheckDeps): Promise<RecognitionResult> {
+  if (!d.recognition) return Promise.resolve({ kind: 'absent' });
+  if (d.dictation) return Promise.resolve({ kind: 'skipped' });
+  const flagged = browserMicDead();
+  if (flagged) return Promise.resolve({ kind: 'flagged', code: flagged });
+  const t0 = d.now();
+  let rec: RecognitionLike;
+  try {
+    rec = d.recognition();
+    rec.continuous = true;
+    rec.interimResults = true;
+  } catch (e) {
+    return Promise.resolve({ kind: 'errored', code: e instanceof Error ? e.message : 'could not make one' });
+  }
+  return new Promise<RecognitionResult>((resolve) => {
+    let settled = false;
+    const finish = (res: RecognitionResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      rec.onstart = rec.onerror = rec.onend = rec.onresult = null;
+      try {
+        rec.abort();
+      } catch {
+        /* not running */
+      }
+      if (res.kind === 'refused') {
+        killBrowserMic(res.code);
+        killMic('not_granted');
+      }
+      resolve(res);
+    };
+    const timer = setTimeout(() => finish({ kind: 'silent' }), MIC_START_MS);
+    const started = () => finish({ kind: 'started', ms: d.now() - t0 });
+    rec.onstart = started;
+    rec.onresult = started;
+    rec.onerror = (e) => {
+      const code = e?.error ?? 'unknown';
+      if (IGNORED_CODES.has(code)) return;
+      finish(REFUSED_CODES.has(code) ? { kind: 'refused', code } : { kind: 'errored', code });
+    };
+    rec.onend = () => finish({ kind: 'errored', code: 'ended without starting' });
+    try {
+      rec.start();
+    } catch (e) {
+      finish({ kind: 'errored', code: e instanceof Error ? e.name || e.message : 'start threw' });
+    }
+  });
 }
 
 /** How long the device's voice has to finish "Voice check two." once it started. */
@@ -45,7 +100,7 @@ export const lastCheckUtterance = (): CheckUtterance | null => held;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function runVoiceCheck(d: VoiceCheckDeps): Promise<VoiceCheckResult> {
-  let r: VoiceCheckResult = { ua: d.ua, mic: 'running', tts: 'waiting', synth: 'waiting', focus: 'running' };
+  let r: VoiceCheckResult = { ua: d.ua, mic: 'running', recognition: 'running', tts: 'waiting', synth: 'waiting', focus: 'running' };
   const set = (next: Partial<VoiceCheckResult>) => {
     r = { ...r, ...next };
     d.update(r);
@@ -108,10 +163,15 @@ export function runVoiceCheck(d: VoiceCheckDeps): Promise<VoiceCheckResult> {
         });
       })()
     : Promise.resolve({ kind: 'absent' });
+
+  // 3b. The browser's own recognition, inside the tap too, and only where the host offers no dictation:
+  // the two are never run together.
+  const recognition = checkRecognition(d);
   d.update(r);
 
   return (async () => {
-    set({ mic: await mic, tts: 'running' });
+    set({ mic: await mic });
+    set({ recognition: await recognition, tts: 'running' });
 
     // 4. Claude's voice: "Voice check one.", watched for two seconds.
     let ttsResult: TtsResult = { kind: 'absent' };

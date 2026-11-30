@@ -12,6 +12,18 @@ export type MicResult =
   | { kind: 'threw'; message: string }
   | { kind: 'silent' };
 
+/** What the browser's own speech recognition did with a start. */
+export type RecognitionResult =
+  | { kind: 'absent' }
+  /** Host dictation is offered: the browser's is never run beside it. */
+  | { kind: 'skipped' }
+  /** Refused earlier in this page; not tried again. */
+  | { kind: 'flagged'; code: string }
+  | { kind: 'started'; ms: number }
+  | { kind: 'refused'; code: string }
+  | { kind: 'errored'; code: string }
+  | { kind: 'silent' };
+
 /** What the platform voice did with "Voice check one." */
 export type TtsResult =
   | { kind: 'absent' }
@@ -32,6 +44,8 @@ export type SynthResult =
 export interface VoiceCheckResult {
   ua: string;
   mic: MicResult | StepState;
+  /** Optional so results made before this row existed still read. */
+  recognition?: RecognitionResult | StepState;
   tts: TtsResult | StepState;
   synth: SynthResult | StepState;
   /** A programmatic focus inside the tap made the text box the active element. */
@@ -45,7 +59,14 @@ export interface VoiceCheckRow {
   ok: boolean | null;
 }
 
-export const VOICE_CHECK_START = (ua: string): VoiceCheckResult => ({ ua, mic: 'waiting', tts: 'waiting', synth: 'waiting', focus: 'waiting' });
+export const VOICE_CHECK_START = (ua: string): VoiceCheckResult => ({
+  ua,
+  mic: 'waiting',
+  recognition: 'waiting',
+  tts: 'waiting',
+  synth: 'waiting',
+  focus: 'waiting',
+});
 
 /** The platform in plain words, from the user agent. */
 export function platformWords(ua: string): string {
@@ -90,6 +111,26 @@ export function voiceCheckRows(r: VoiceCheckResult): VoiceCheckRow[] {
           : m.kind === 'threw'
             ? { value: `Offered. Start failed: ${m.message}`, ok: false }
             : { value: 'Offered. Nothing in 1.5 s, then stopped', ok: false }),
+  });
+
+  const g = r.recognition;
+  if (g !== undefined) rows.push({
+    label: 'Browser speech recognition',
+    ...(typeof g === 'string'
+      ? { value: step(g), ok: null }
+      : g.kind === 'absent'
+        ? { value: 'Not in this browser', ok: false }
+        : g.kind === 'skipped'
+          ? { value: 'Present. Not tried: the Claude page microphone is offered', ok: null }
+          : g.kind === 'flagged'
+            ? { value: `Present. Refused earlier on this page: ${g.code}`, ok: false }
+            : g.kind === 'started'
+              ? { value: `Present. Started after ${secs(g.ms)}, then stopped`, ok: true }
+              : g.kind === 'refused'
+                ? { value: `Present. Refused: ${g.code}`, ok: false }
+                : g.kind === 'errored'
+                  ? { value: `Present. Start failed: ${g.code}`, ok: false }
+                  : { value: 'Present. Nothing in 1.5 s, then stopped', ok: false }),
   });
 
   const t = r.tts;
@@ -141,7 +182,7 @@ const done = <T extends { kind: string }>(x: T | StepState): x is T => typeof x 
 
 /** The check has an answer for every row. */
 export function voiceCheckDone(r: VoiceCheckResult): boolean {
-  return done(r.mic) && done(r.tts) && done(r.synth) && typeof r.focus === 'boolean';
+  return done(r.mic) && (r.recognition === undefined || done(r.recognition)) && done(r.tts) && done(r.synth) && typeof r.focus === 'boolean';
 }
 
 /** One sentence: which path Chronicle uses here for the microphone and for the voice. */
@@ -150,10 +191,13 @@ export function voiceCheckVerdict(r: VoiceCheckResult): string | null {
   const mic = r.mic as MicResult;
   const tts = r.tts as TtsResult;
   const synth = r.synth as SynthResult;
+  const rec = r.recognition;
   const micPath =
     mic.kind === 'started'
       ? 'the microphone of the Claude page'
-      : r.focus === true
+      : rec && typeof rec !== 'string' && rec.kind === 'started'
+        ? "the browser's speech recognition (tap the mic once to talk hands-free)"
+        : r.focus === true
         ? "your keyboard's microphone (tap the mic, then the keyboard's mic key)"
         : 'typing, since the text box did not take focus';
   const ttsOk = tts.kind === 'started' || tts.kind === 'resolved';

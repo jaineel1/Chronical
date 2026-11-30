@@ -59,7 +59,7 @@ test('the Voice check shows its rows and says which paths it will use', async ({
   await page.goto('/#/more');
   await page.getByRole('link', { name: /Voice check/ }).click();
   await expect(page).toHaveURL(/#\/voicecheck$/);
-  await expect(page.getByTestId('voicecheck-row')).toHaveCount(5);
+  await expect(page.getByTestId('voicecheck-row')).toHaveCount(6);
   await expect(page.getByTestId('voicecheck-verdict')).toHaveCount(0);
 
   await page.getByTestId('voicecheck-run').click();
@@ -71,9 +71,10 @@ test('the Voice check shows its rows and says which paths it will use', async ({
   const rows = page.getByTestId('voicecheck-row');
   await expect(rows.nth(0)).toContainText(', Chrome');
   await expect(rows.nth(1)).toContainText('Offered. Nothing in 1.5 s, then stopped');
-  await expect(rows.nth(2)).toContainText('Offered. Speak failed: Speech is not available here.');
-  await expect(rows.nth(3)).toContainText('Present, 1 voice. Spoke and ended');
-  await expect(rows.nth(4)).toContainText('Focused inside the tap');
+  await expect(rows.nth(2)).toContainText('Present. Not tried: the Claude page microphone is offered');
+  await expect(rows.nth(3)).toContainText('Offered. Speak failed: Speech is not available here.');
+  await expect(rows.nth(4)).toContainText('Present, 1 voice. Spoke and ended');
+  await expect(rows.nth(5)).toContainText('Focused inside the tap');
   await expect(page.getByTestId('voicecheck-copy')).toBeVisible();
   expect(await page.evaluate(() => window.__synth?.said ?? [])).toContain('Voice check two.');
   await context.close();
