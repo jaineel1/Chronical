@@ -1,27 +1,30 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { profileRepo, resetAll } from '@/data/repo';
-import { addDays, dayNumber, todayKey } from '@/lib/dates';
+import { dayNumber } from '@/lib/dates';
 import { DayOneField } from './DayOneField';
 
-describe('Day 1 was', () => {
+describe('Today is day', () => {
   beforeEach(async () => {
     await resetAll();
     await profileRepo.ensure('Test');
   });
 
-  it('moves the start so today is Day 2', async () => {
+  it('makes today Day 2 only when Set is pressed', async () => {
     render(<DayOneField />);
-    const input = await screen.findByTestId('day-one');
-    fireEvent.change(input, { target: { value: addDays(todayKey(4), -1) } });
+    const input = await screen.findByTestId('day-number');
+    fireEvent.change(input, { target: { value: '2' } });
+    expect(dayNumber((await profileRepo.get())!.startedAt, 4)).toBe(1);
+    fireEvent.click(screen.getByTestId('day-number-set'));
     await waitFor(async () => expect(dayNumber((await profileRepo.get())!.startedAt, 4)).toBe(2));
-    expect(await screen.findByText(/Today is Day 2\./)).toBeInTheDocument();
   });
 
-  it('refuses a day after today', async () => {
+  it('refuses zero, words and absurd numbers', async () => {
     render(<DayOneField />);
-    const before = (await profileRepo.get())!.startedAt;
-    fireEvent.change(await screen.findByTestId('day-one'), { target: { value: addDays(todayKey(4), 3) } });
-    expect((await profileRepo.get())!.startedAt).toBe(before);
+    const input = await screen.findByTestId('day-number');
+    for (const v of ['0', 'two', '99999', '-3']) {
+      fireEvent.change(input, { target: { value: v } });
+      expect(screen.getByTestId('day-number-set')).toBeDisabled();
+    }
   });
 });
