@@ -24,6 +24,7 @@ import { JourneyTile } from '@/features/journey/JourneyTile';
 import { NotebookTile } from '@/features/notebook/NotebookTile';
 import { TrackersTile } from '@/features/trackers/TrackersTile';
 import { StepsTile } from '@/features/health/StepsTile';
+import { DailyCheckTile } from '@/features/coach/DailyCheckTile';
 import { UpcomingTile } from '@/features/upcoming/UpcomingTile';
 import { AreasTile } from './ui/AreasTile';
 import { KnowsTile } from './ui/KnowsTile';
@@ -227,6 +228,7 @@ export function ConsoleScreen() {
           <NowTile date={date} now={now} rollover={rollover} to="/now" />
           <JourneyTile date={date} className="col-span-1" />
           {showSetup ? <SetupTile onOpener={opener} /> : <TodayTile date={date} onOpen={open('today')} />}
+          <DailyCheckTile date={date} onTalk={opener} className="col-span-2" />
           <StepsTile date={date} className="col-span-2" />
           <UpcomingTile date={date} note={promisesNote} className="col-span-2" />
           <GoalsTile date={date} onTalk={opener} className="col-span-2" />

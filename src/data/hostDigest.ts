@@ -28,6 +28,7 @@ import { TALK_NOTE_TITLE, parseTalk, parseTalkAll, unfiledJots } from '@/lib/pro
 import { buildTimeline } from '@/lib/schedule/schedule';
 import { briefDigestLines } from '@/features/brief/build';
 import { readBrief } from '@/features/brief/read';
+import { readChecks } from '@/features/coach/read';
 
 export interface HostDigest {
   /** ISO time this content was written. */
@@ -57,6 +58,10 @@ export interface HostDigest {
    * next 7 days and exams in 14, "Send the invoice (2 days late)". At most 5. Optional: older digests lack it.
    */
   brief?: string[];
+  /** Daily checks missed today ("weight", "progress photo"), from `src/features/coach/`. At most 5. Optional: older digests lack it. */
+  missed?: string[];
+  /** True when he turned on blunt mode: a missed check is called out plainly. Optional: older digests lack it. */
+  blunt?: boolean;
 }
 
 export type HostDigestContent = Omit<HostDigest, 'at'>;
@@ -64,7 +69,7 @@ export type HostDigestContent = Omit<HostDigest, 'at'>;
 export const DIGEST_DOC = 'digest';
 export const DIGEST_TEXT_CHARS = 120;
 export const DIGEST_MAX_BYTES = 3000;
-export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5 } as const;
+export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5 } as const;
 /** How far ahead `soon` looks, counted from today. */
 const SOON_DAYS = 7;
 /** How far back an undone promise still counts as late (as on the coming-up tile). */
@@ -81,7 +86,7 @@ const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
 
 /** Longest lists lose their last lines first until the document fits. */
 function fit(d: HostDigest): HostDigest {
-  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief'] as const;
+  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed'] as const;
   const len = (k: (typeof lists)[number]) => d[k]?.length ?? 0;
   while (bytes(d) > DIGEST_MAX_BYTES) {
     const longest = [...lists].sort((a, b) => len(b) - len(a))[0]!;
@@ -191,6 +196,7 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
   }
 
   const briefLines = briefDigestLines((await readBrief(now)) ?? [], DIGEST_CAPS.brief);
+  const missed = (await readChecks(today, now, rollover)).filter((c) => c.state === 'missed').map((c) => c.label.toLowerCase());
 
   return fit({
     at: nowIso(),
@@ -211,6 +217,8 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     cardsDue: due.length,
     jots,
     brief: briefLines.map(cut),
+    missed: missed.slice(0, DIGEST_CAPS.missed).map(cut),
+    blunt: profile.settings?.blunt === true,
   });
 }
 
@@ -238,7 +246,7 @@ export function stageLine(goals: readonly Goal[], milestones: readonly Milestone
 /* ------------------------------ the store ------------------------------ */
 
 /** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
-export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief'];
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt'];
 
 /** The content of a digest, in a fixed order, for comparing (`at` left out). */
 export function digestKey(d: Record<string, unknown> | undefined): string {

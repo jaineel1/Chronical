@@ -60,6 +60,11 @@ export interface Settings {
   calendar?: { on: boolean; calendarId?: string; calendarName?: string; what?: { plan?: boolean; dated?: boolean; routines?: boolean; classes?: boolean }; alertMin?: number };
   /** What he means to spend in a month, in rupees (the Money screen). Optional: no budget while undefined. */
   monthBudget?: number;
+  /**
+   * Blunt mode (`src/features/coach/`): a missed daily check is called out plainly, in the words he asked
+   * for. Optional: off while undefined.
+   */
+  blunt?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -342,6 +347,11 @@ export interface DayLog extends Base {
    * own and is never written over. Absent on days Health never touched.
    */
   fromHealth?: { steps?: number; sleepHours?: number; weightKg?: number; workoutMin?: number };
+  /**
+   * Supplements ticked on the Daily check tile or by the console (`src/features/coach/`), when no routine
+   * named for them exists. Optional: absent on days nothing was ticked; readers treat undefined as not taken.
+   */
+  checks?: { suppAm?: boolean; suppPm?: boolean };
 }
 
 /** One block of a day Claude planned (or the player edited). Times are 'HH:MM', 24-hour. */

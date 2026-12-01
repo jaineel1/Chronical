@@ -13,8 +13,8 @@ beforeEach(async () => {
 });
 
 describe('healthPart', () => {
-  it('is the last part and adds no tool fields', () => {
-    expect(PARTS.at(-1)).toBe(healthPart);
+  it('is registered and adds no tool fields', () => {
+    expect(PARTS).toContain(healthPart);
     expect(healthPart.fields).toBeUndefined();
     expect(healthPart.run).toBeUndefined();
   });

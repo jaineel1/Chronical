@@ -13,11 +13,12 @@ import { briefPart } from '@/features/brief/part';
 import { todosPart } from '@/features/todos/part';
 import { studyPart } from '@/features/study/part';
 import { healthPart } from '@/features/health/part';
+import { coachPart } from '@/features/coach/part';
 import type { AssistantPart, PartRun, PartSpace, PartTool } from './partTypes';
 import type { Raw } from './raw';
 
 /** In prompt order. */
-export const PARTS: readonly AssistantPart[] = [upcomingPart, programsPart, goalsPart, trackersPart, foodPart, feelingsPart, notebookPart, cardsPart, calendarPart, briefPart, moneyPart, todosPart, studyPart, healthPart];
+export const PARTS: readonly AssistantPart[] = [upcomingPart, programsPart, goalsPart, trackersPart, foodPart, feelingsPart, notebookPart, cardsPart, calendarPart, briefPart, moneyPart, todosPart, studyPart, healthPart, coachPart];
 
 /** The fields every part adds to one tool, merged. A name two parts both use is a bug: the tests refuse it. */
 export function partFields(tool: PartTool, parts: readonly AssistantPart[] = PARTS): Record<string, unknown> {

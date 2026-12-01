@@ -119,6 +119,13 @@ function SettingsForm({ profile }: { profile: Profile }) {
           note="Your Money answers stay on this device, and amounts are stripped from everything you copy to Claude."
           testId="exclude-money"
         />
+        <CheckRow
+          checked={s.blunt === true}
+          onChange={(v) => void update({ blunt: v })}
+          label="Blunt mode: call me out when I skip"
+          note="When a daily check is missed, Claude says so in one short line, in the words you asked for. Never about your body or food, and never when you say you are struggling."
+          testId="blunt-mode"
+        />
         <div className="flex flex-col gap-3">
           <span className="text-ash">Models, for the API key path. With copy and paste you pick the model in Claude.</span>
           <Field label="Nightly">
