@@ -25,8 +25,8 @@ test.describe('smoke', () => {
 
     // Each place through the navigation, then every screen of it through its row of siblings.
     const rows: [string, string, string[]][] = [
-      ['Day', 'Day', ['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do']],
-      ['Journey', 'Journey', ['Path', 'Goals', 'Map', 'Trackers', 'You', 'Progress', 'Study']],
+      ['Day', 'Day', ['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do', 'Week']],
+      ['Journey', 'Journey', ['Path', 'Goals', 'Map', 'Trackers', 'You', 'Progress', 'Study', 'Cut', 'Work']],
       ['Brain', 'Brain', ["Claude's read", 'Notebook', 'Cards', 'People', 'Mind web']],
     ];
     for (const [item, label, chips] of rows) {

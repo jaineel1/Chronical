@@ -16,7 +16,7 @@ describe('HubStrip', () => {
     strip('/trackers/abc');
     const nav = screen.getByRole('navigation', { name: 'Journey' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Path', 'Goals', 'Map', 'Trackers', 'You', 'Progress', 'Study']);
+    expect(links.map((l) => l.textContent)).toEqual(['Path', 'Goals', 'Map', 'Trackers', 'You', 'Progress', 'Study', 'Cut', 'Work']);
     const current = within(nav).getByRole('link', { current: 'page' });
     expect(current).toHaveTextContent('Trackers');
     expect(current).toHaveAttribute('href', '/trackers');
@@ -31,13 +31,13 @@ describe('HubStrip', () => {
 
   it('shows the Letter in the Day where Claude is on the page, and not where Home is the letter', () => {
     strip('/campfire');
-    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do']);
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do', 'Week']);
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Campfire');
   });
 
   it('standalone: the Day row is Today, Coming up, Night', () => {
     strip('/now', false);
-    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do']);
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do', 'Week']);
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Now');
   });
 

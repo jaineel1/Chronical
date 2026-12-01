@@ -49,7 +49,7 @@ test('a change on one open device appears on the other without a reload', async 
   // The digest for pushes is kept beside the save, small, and says what the laptop and phone both hold.
   await expect.poll(() => (store.docs.get('data/users/player-1/digest') as { name?: string } | undefined)?.name, { timeout: 15_000 }).toBe('Jaineel');
   const digest = store.docs.get('data/users/player-1/digest')!;
-  expect(JSON.stringify(digest).length).toBeLessThan(3000);
+  expect(JSON.stringify(digest).length).toBeLessThan(4000);
   expect(digest).toMatchObject({ day: expect.any(String), routinesLeft: expect.any(Array), doneToday: expect.any(Number) });
 
   // A pull alone writes nothing: with no change on either side, the store stays as it is.

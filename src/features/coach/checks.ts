@@ -59,6 +59,9 @@ function hhmm(min: number): string {
 export interface CheckFacts {
   weightKg?: number;
   sleepHours?: number;
+  /** 'HH:MM' of the night that ended this morning (`DayLog.bedAt`, `DayLog.wakeAt`). */
+  bedAt?: string;
+  wakeAt?: string;
   screenMin?: number;
   photos: number;
   meals: number;
@@ -97,8 +100,11 @@ function doneOf(id: CheckId, f: CheckFacts): { done: boolean; value?: string } {
   switch (id) {
     case 'weight':
       return typeof f.weightKg === 'number' ? { done: true, value: `${fmt(f.weightKg)} kg` } : { done: false };
-    case 'sleep':
-      return typeof f.sleepHours === 'number' ? { done: true, value: `${fmt(f.sleepHours)} h` } : { done: false };
+    case 'sleep': {
+      const night = f.bedAt && f.wakeAt ? `${f.bedAt} to ${f.wakeAt}` : undefined;
+      if (typeof f.sleepHours === 'number') return { done: true, value: night ? `${fmt(f.sleepHours)} h, ${night}` : `${fmt(f.sleepHours)} h` };
+      return night ? { done: true, value: night } : { done: false };
+    }
     case 'screen':
       return typeof f.screenMin === 'number' ? { done: true, value: screenText(f.screenMin) } : { done: false };
     case 'photo':

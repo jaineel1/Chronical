@@ -11,6 +11,8 @@ import type {
   StudySubject,
   StudyTopic,
   Spend,
+  Project,
+  WorkSession,
   Contact,
   DatedItem,
   DayLog,
@@ -87,6 +89,8 @@ export class ChronicleDB extends Dexie {
   studySubjects!: EntityTable<StudySubject, 'id'>;
   studyTopics!: EntityTable<StudyTopic, 'id'>;
   spends!: EntityTable<Spend, 'id'>;
+  projects!: EntityTable<Project, 'id'>;
+  workSessions!: EntityTable<WorkSession, 'id'>;
   /** Images for `photos`, on this device only: not in TABLE_NAMES, so never in backups or the JSON sync. */
   photoBlobs!: EntityTable<PhotoBlob, 'id'>;
 
@@ -182,6 +186,8 @@ export const TABLE_NAMES = [
   'studySubjects',
   'studyTopics',
   'spends',
+  'projects',
+  'workSessions',
 ] as const;
 
 export type TableName = (typeof TABLE_NAMES)[number];

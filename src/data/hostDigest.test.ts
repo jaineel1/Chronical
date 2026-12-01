@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { datedRepo } from './datedRepo';
 import { FakeHostStore } from './hostDbFake';
-import { DIGEST_CAPS, DIGEST_KEYS, DIGEST_MAX_BYTES, DIGEST_TEXT_CHARS, buildDigest, digestKey, forgetHostDigest, hostSyncDigest, stageLine, type HostDigest } from './hostDigest';
+import { DIGEST_CAPS, DIGEST_KEYS, DIGEST_MAX_BYTES, DIGEST_TEXT_CHARS, RECENT_CHARS, buildDigest, fitDigest, recentLine, digestKey, forgetHostDigest, hostSyncDigest, stageLine, type HostDigest } from './hostDigest';
 import { dayLogRepo, profileRepo, resetAll, routineLogRepo, routineRepo, stamp, timetableRepo } from './repo';
 import { seedDemo } from './seed';
 import type { Goal, Milestone } from './types';
@@ -48,6 +48,30 @@ describe('buildDigest on the demo', () => {
     expect(d.brief).toContain('Send two references to the cafe owner (2 days late)');
     expect(DIGEST_KEYS).toContain('brief');
     expect(digestKey(d as unknown as Record<string, unknown>)).toContain('cafe owner (2 days late)');
+  });
+
+  it('adds the morning fields: yesterday missed, the first timed thing, the last 7 days and the week line', async () => {
+    const d = (await buildDigest())!;
+    const today = d.day;
+    expect(DIGEST_MAX_BYTES).toBe(4000);
+    for (const k of ['yesterdayMissed', 'first', 'recent', 'weekLine'] as const) expect(DIGEST_KEYS).toContain(k);
+    expect(d.yesterdayMissed!.length).toBeGreaterThan(0);
+    expect(d.yesterdayMissed!.length).toBeLessThanOrEqual(DIGEST_CAPS.yesterdayMissed);
+    expect(d.yesterdayMissed).toContain('progress photo');
+    expect(d.first).toMatch(/^\d{2}:\d{2}/);
+    expect(d.recent).toHaveLength(7);
+    for (const l of d.recent!) expect(l.length).toBeLessThanOrEqual(RECENT_CHARS);
+    // Yesterday first, with the demo's weight and sleep.
+    expect(d.recent![0]).toMatch(/^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}: routines \d+\/\d+, 72\.4 kg, sleep 6\.5 h, screen 130m/);
+    expect(d.recent![0]!.startsWith(`${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekdayOf(addDays(today, -1))]} `)).toBe(true);
+    expect(d.weekLine).toMatch(/^Week of Mon \d{1,2} [A-Z][a-z]{2}: checks \d+ of \d+ hit, weight [+-]?\d/);
+    expect(new TextEncoder().encode(JSON.stringify(d)).length).toBeLessThanOrEqual(DIGEST_MAX_BYTES);
+  });
+
+  it('keeps money out of the new fields with excludeMoney', async () => {
+    await profileRepo.updateSettings({ excludeMoney: true });
+    const d = (await buildDigest())!;
+    expect(JSON.stringify([d.recent, d.weekLine, d.first, d.yesterdayMissed])).not.toMatch(/₹|money/i);
   });
 
   it('puts timed items first, then untimed ones, then promises', async () => {
@@ -116,7 +140,7 @@ describe('buildDigest on the demo', () => {
     expect(text).not.toContain('Phone bill');
   });
 
-  it('stays under 3 KB however much is open', async () => {
+  it('stays under 4 KB however much is open', async () => {
     const today = todayKey((await profileRepo.get())!.settings.rolloverHour);
     for (let i = 0; i < 30; i++) {
       await datedRepo.add({ text: `${'A long line about something that matters a lot '.repeat(3)} ${i}`, date: i % 2 ? today : addDays(today, i % 3 ? 1 : -1), time: '09:00' });
@@ -124,8 +148,33 @@ describe('buildDigest on the demo', () => {
     const d = (await buildDigest())!;
     expect(d.today.length).toBeLessThanOrEqual(DIGEST_CAPS.today);
     expect(d.late.length).toBeLessThanOrEqual(DIGEST_CAPS.late);
+    expect(d.recent!.length).toBeLessThanOrEqual(DIGEST_CAPS.recent);
     expect(new TextEncoder().encode(JSON.stringify(d)).length).toBeLessThanOrEqual(DIGEST_MAX_BYTES);
     for (const s of strings(d)) expect(s.length).toBeLessThanOrEqual(DIGEST_TEXT_CHARS);
+  });
+});
+
+describe('recentLine', () => {
+  it('leaves out what was not logged and stays within 70 characters', () => {
+    expect(recentLine('2026-11-30', { done: 5, of: 7, weightKg: 72.4, sleepHours: 6.5, screenMin: 130, meals: 3 })).toBe('Mon 30 Nov: routines 5/7, 72.4 kg, sleep 6.5 h, screen 130m, meals 3');
+    expect(recentLine('2026-11-30', { done: 0, of: 0, meals: 0 })).toBe('Mon 30 Nov: nothing logged');
+    expect(recentLine('2026-11-30', { done: 0, of: 3, weightKg: 72, meals: 0 })).toBe('Mon 30 Nov: routines 0/3, 72 kg');
+    const long = recentLine('2026-11-25', { done: 10, of: 12, weightKg: 100.4, sleepHours: 6.5, screenMin: 130, meals: 3 });
+    expect(long.length).toBeLessThanOrEqual(RECENT_CHARS);
+    expect(long).toContain('100.4 kg');
+  });
+});
+
+describe('fitDigest', () => {
+  it('drops recent first, oldest day first, before any other list', async () => {
+    await seedDemo();
+    const d = (await buildDigest())!;
+    const filler = Array.from({ length: 12 }, (_, i) => `${'x'.repeat(110)} ${i}`);
+    const big = fitDigest({ ...d, plan: [...filler], today: filler.slice(0, 8), soon: filler.slice(0, 6), recent: ['newest', ...Array.from({ length: 6 }, (_, i) => `${'y'.repeat(69)}${i}`)] });
+    expect(new TextEncoder().encode(JSON.stringify(big)).length).toBeLessThanOrEqual(DIGEST_MAX_BYTES);
+    expect(big.recent!.length).toBeLessThan(7);
+    if (big.recent!.length) expect(big.recent![0]).toBe('newest');
+    if (big.plan.length < 12) expect(big.recent).toEqual([]);
   });
 });
 

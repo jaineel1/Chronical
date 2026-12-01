@@ -21,6 +21,8 @@ describe('placeOf', () => {
     ['/trackers/abc', 'journey'],
     ['/you', 'journey'],
     ['/progress', 'journey'],
+    ['/work', 'journey'],
+    ['/work/abc', 'journey'],
     ['/read', 'brain'],
     ['/notebook', 'brain'],
     ['/notebook/abc', 'brain'],
@@ -38,6 +40,7 @@ describe('placeOf', () => {
     ['/edit/people', 'more'],
     ['/somewhere-new', 'more'],
     ['/trackersx', 'more'],
+    ['/cut', 'journey'],
   ];
   it.each(cases)('%s is %s in the claude.ai build', (path, place) => {
     expect(placeOf(path, true)).toBe(place);
@@ -64,8 +67,8 @@ describe('places', () => {
 
   it('drops the Letter chip from the Day where Home is the letter', () => {
     const day = (h: boolean) => places(h).find((p) => p.id === 'day')!.screens.map((s) => s.label);
-    expect(day(true)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do']);
-    expect(day(false)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do']);
+    expect(day(true)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do', 'Week']);
+    expect(day(false)).toEqual(['Now', 'Coming up', 'Food', 'Feelings', 'Campfire', 'Brief', 'To-do', 'Week']);
   });
 
   it('finds the current screen for deep paths', () => {

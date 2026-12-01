@@ -45,6 +45,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // how he is (several a day), and which calendar event mirrors which thing of the game.
   { version: 5, stores: { goalNotes: 'id, goalId', checkins: 'id, date', calendarLinks: 'id, key, date' } },
   { version: 6, stores: { todos: 'id, due, doneAt', studySubjects: 'id, examDate', studyTopics: 'id, subjectId', spends: 'id, date' } },
+  { version: 7, stores: { projects: 'id, dueDate', workSessions: 'id, projectId, date' } },
   // Append new migrations here. Example:
   // {
   //   version: 6,

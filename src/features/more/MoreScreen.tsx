@@ -4,6 +4,7 @@ import { useShellBar } from '@/app/shellContext';
 import { places } from '@/app/places';
 import { TileTitle } from '@/features/console/bits';
 import { isHosted } from '@/lib/claude/host';
+import { useBackupReminder } from '@/features/backup/queries';
 import { moreGroups } from './moreList';
 
 /**
@@ -12,7 +13,8 @@ import { moreGroups } from './moreList';
  */
 export function MoreScreen() {
   const hosted = isHosted();
-  const groups = moreGroups(hosted);
+  const driveBackup = useBackupReminder();
+  const groups = moreGroups(hosted, { driveBackup });
   useShellBar('More', 'everything else');
   return (
     <Page>
@@ -25,6 +27,7 @@ export function MoreScreen() {
                 <Link to={it.to} state={it.state} className="flex min-h-11 flex-col justify-center gap-0.5 py-2 text-chalk no-underline" data-testid="more-row">
                   <span>{it.label}</span>
                   <span className="text-[13px] leading-snug text-ash">{it.what}</span>
+                  {it.alert ? <span className="text-[13px] leading-snug text-chalk" data-testid="more-row-alert">{it.alert}</span> : null}
                 </Link>
               </li>
             ))}

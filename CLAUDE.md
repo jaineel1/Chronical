@@ -363,7 +363,7 @@ instead of Morning, every hand-off has Ask Claude, and the game is saved in the 
   documents beside the save, never through the save itself:
   - The digest, `data/users/<id>/digest` (`src/data/hostDigest.ts`, shape `HostDigest`): what is late, open today,
     routines left and done, the clock of the day (`plan`), tomorrow, the week ahead (`soon`), the running stage,
-    counts. Built after a save round with no model call, under 3 KB, written only when its content changes.
+    counts. Built after a save round with no model call, under 4 KB, written only when its content changes.
     `settings.excludeMoney` keeps bills, the money area and amounts out. Its readers live outside the repo: the
     daily push (a scheduled Claude task named "Chronicle evening nudge"), and Claude behind Siri or in another
     chat through the text in `siri.ts`, which names every list (`DIGEST_KEYS`; `SiriScreen.test.tsx` checks it).

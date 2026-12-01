@@ -6,7 +6,8 @@ import { useNow } from '@/features/campfire/parts';
 import { isHosted } from '@/lib/claude/host';
 import { stateWords, type Check } from './checks';
 import { useDailyChecks } from './queries';
-import { WEIGHT_MAX, WEIGHT_MIN, setSupplement, setWeight } from './read';
+import { WEIGHT_MAX, WEIGHT_MIN, setSleepTimes, setSupplement, setWeight } from './read';
+import { parseClock } from './sleep';
 
 /** The line "Tell Claude" sends: he pressed it, so this is his call to spend. */
 export const TELL_CLAUDE_LINE = 'Daily check: ask me for what is still open today, one at a time.';
@@ -31,6 +32,9 @@ export function DailyCheckTile({ date, onTalk, className = '' }: { date: string;
   const [weighing, setWeighing] = useState(false);
   const [kg, setKg] = useState('');
   const [said, setSaid] = useState('');
+  const [sleeping, setSleeping] = useState(false);
+  const [bed, setBed] = useState('');
+  const [wake, setWake] = useState('');
   if (!checks) return null;
   const done = checks.filter((c) => c.state === 'done').length;
   const left = checks.some((c) => c.state !== 'done');
@@ -45,6 +49,33 @@ export function DailyCheckTile({ date, onTalk, className = '' }: { date: string;
     setSaid('');
     setWeighing(false);
   }
+
+  async function saveSleep() {
+    const b = bed.trim() ? parseClock(bed, 'bed') : undefined;
+    const w = wake.trim() ? parseClock(wake, 'wake') : undefined;
+    if ((bed.trim() && !b) || (wake.trim() && !w) || (!b && !w)) {
+      setSaid('Bed and wake are clock times, like 23:30 or 7am.');
+      return;
+    }
+    await setSleepTimes(date, { bed: b, wake: w });
+    setBed('');
+    setWake('');
+    setSaid('');
+    setSleeping(false);
+  }
+
+  const timeInput = (label: string, value: string, set: (v: string) => void, id: string, first: boolean) => (
+    <input
+      autoFocus={first}
+      value={value}
+      onChange={(e) => set(e.target.value)}
+      onKeyDown={(e) => e.key === 'Escape' && setSleeping(false)}
+      placeholder={label}
+      aria-label={label}
+      className="h-11 min-w-[7.5rem] flex-1 rounded-full border-0 bg-slate-2 px-4 text-[16px] text-chalk placeholder:text-ash"
+      data-testid={id}
+    />
+  );
 
   const row = (c: Check) => {
     const name = <span className={`min-w-0 flex-1 ${c.state === 'done' ? 'text-ash' : ''}`}>{c.label}</span>;
@@ -93,6 +124,34 @@ export function DailyCheckTile({ date, onTalk, className = '' }: { date: string;
                 data-testid="check-weight-input"
               />
               <button type="submit" className="h-11 shrink-0 cursor-pointer rounded-full border-0 bg-slate-2 px-4 text-chalk" data-testid="check-weight-save">
+                Save
+              </button>
+            </form>
+          ) : null}
+        </div>
+      );
+    }
+    if (c.id === 'sleep') {
+      return (
+        <div className="flex flex-col gap-2">
+          <div className="flex min-h-11 items-center gap-3">
+            {name}
+            <State c={c} />
+            <button type="button" className="link min-h-11 shrink-0 cursor-pointer border-0 bg-transparent px-1 text-chalk" onClick={() => setSleeping((v) => !v)} data-testid="check-sleep-open" aria-expanded={sleeping}>
+              {c.state === 'done' ? 'Times' : 'Add'}
+            </button>
+          </div>
+          {sleeping ? (
+            <form
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveSleep();
+              }}
+            >
+              {timeInput('Bed, like 23:30', bed, setBed, 'check-bed-input', true)}
+              {timeInput('Woke, like 7am', wake, setWake, 'check-wake-input', false)}
+              <button type="submit" className="h-11 shrink-0 cursor-pointer rounded-full border-0 bg-slate-2 px-4 text-chalk" data-testid="check-sleep-save">
                 Save
               </button>
             </form>

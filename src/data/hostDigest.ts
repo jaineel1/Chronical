@@ -7,7 +7,7 @@
  * there. Never written on a timer by itself.
  *
  * Plain strings a person could read; each cut at 120 characters, each list capped, the whole document
- * under 3 KB. With `settings.excludeMoney`, bills and anything in the money area stay out, and amounts
+ * under 4 KB (when over, `recent` loses its oldest days first). With `settings.excludeMoney`, bills and anything in the money area stay out, and amounts
  * are taken out of free text.
  */
 import { isOpen } from '@/data/datedRepo';
@@ -21,7 +21,7 @@ import { dayShort, hoursOf, hoursText, lateWords } from '@/features/upcoming/whe
 import { currentStage } from '@/features/programs/stages';
 import { DEFAULT_ROLLOVER_HOUR, addDays, dayNumber, daysBetween, nowIso, todayKey, weekdayOf } from '@/lib/dates';
 import { areaOf } from '@/lib/game/areas';
-import { isScheduled } from '@/lib/game/daily';
+import { existedOn, isScheduled } from '@/lib/game/daily';
 import { letterQuests, promisesIn } from '@/lib/game/quests';
 import { sayDo } from '@/lib/game/sayDo';
 import { TALK_NOTE_TITLE, parseTalk, parseTalkAll, unfiledJots } from '@/lib/prompt/talk';
@@ -29,6 +29,8 @@ import { buildTimeline } from '@/lib/schedule/schedule';
 import { briefDigestLines } from '@/features/brief/build';
 import { readBrief } from '@/features/brief/read';
 import { readChecks } from '@/features/coach/read';
+import { weekLine } from '@/features/week/build';
+import { readWeek } from '@/features/week/read';
 
 export interface HostDigest {
   /** ISO time this content was written. */
@@ -62,14 +64,27 @@ export interface HostDigest {
   missed?: string[];
   /** True when he turned on blunt mode: a missed check is called out plainly. Optional: older digests lack it. */
   blunt?: boolean;
+  /** Daily checks missed yesterday ("weight", "progress photo"). At most 5. Optional: older digests lack it. */
+  yesterdayMissed?: string[];
+  /** The first timed thing today, "09:00-11:00 Deep work" or "09:30 exam: OS mid-sem"; empty when nothing is timed. Optional. */
+  first?: string;
+  /**
+   * The last 7 days, yesterday first, one line each (at most 70 characters): "Mon 30 Nov: routines 5/7, 72.4 kg,
+   * sleep 6.5 h, screen 130m, meals 3"; a number not logged is left out. Optional: older digests lack it.
+   */
+  recent?: string[];
+  /** One line from the weekly review of the last full week: "Week of Mon 23 Nov: checks 41 of 63 hit, weight -0.3 kg on the week before". Optional. */
+  weekLine?: string;
 }
 
 export type HostDigestContent = Omit<HostDigest, 'at'>;
 
 export const DIGEST_DOC = 'digest';
 export const DIGEST_TEXT_CHARS = 120;
-export const DIGEST_MAX_BYTES = 3000;
-export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5 } as const;
+export const DIGEST_MAX_BYTES = 4000;
+export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5, yesterdayMissed: 5, recent: 7 } as const;
+/** The longest a line of `recent` may be. */
+export const RECENT_CHARS = 70;
 /** How far ahead `soon` looks, counted from today. */
 const SOON_DAYS = 7;
 /** How far back an undone promise still counts as late (as on the coming-up tile). */
@@ -85,8 +100,10 @@ function cut(text: string): string {
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
 /** Longest lists lose their last lines first until the document fits. */
-function fit(d: HostDigest): HostDigest {
-  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed'] as const;
+export function fitDigest(d: HostDigest): HostDigest {
+  // `recent` goes first, oldest day first (it is kept yesterday first).
+  while (bytes(d) > DIGEST_MAX_BYTES && d.recent?.length) d.recent.pop();
+  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed', 'yesterdayMissed'] as const;
   const len = (k: (typeof lists)[number]) => d[k]?.length ?? 0;
   while (bytes(d) > DIGEST_MAX_BYTES) {
     const longest = [...lists].sort((a, b) => len(b) - len(a))[0]!;
@@ -197,8 +214,14 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
 
   const briefLines = briefDigestLines((await readBrief(now)) ?? [], DIGEST_CAPS.brief);
   const missed = (await readChecks(today, now, rollover)).filter((c) => c.state === 'missed').map((c) => c.label.toLowerCase());
+  const began = profile.startedAt ? todayKey(rollover, new Date(profile.startedAt)) : '';
+  const yesterdayMissed = began > addDays(today, -1) ? [] : (await readChecks(addDays(today, -1), now, rollover)).filter((c) => c.state === 'missed').map((c) => c.label.toLowerCase());
+  const timed = [...todayItems.filter((i) => i.time).map((i) => `${i.time} ${itemText(i, money)}`), ...planLines].sort((a, b) => a.slice(0, 5).localeCompare(b.slice(0, 5)));
+  const recent = await recentLines(today, rollover, routines, logs, began);
+  const review = await readWeek(undefined, now);
+  const weekReview = review ? weekLine(review) : '';
 
-  return fit({
+  return fitDigest({
     at: nowIso(),
     day: today,
     dayNo: profile.startedAt ? dayNumber(profile.startedAt, rollover, now) : 0,
@@ -219,7 +242,52 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     brief: briefLines.map(cut),
     missed: missed.slice(0, DIGEST_CAPS.missed).map(cut),
     blunt: profile.settings?.blunt === true,
+    yesterdayMissed: yesterdayMissed.slice(0, DIGEST_CAPS.yesterdayMissed).map(cut),
+    first: cut(timed[0] ?? ''),
+    recent,
+    weekLine: cut(weekReview),
   });
+}
+
+/** "Mon 30 Nov: routines 5/7, 72.4 kg, sleep 6.5 h, screen 130m, meals 3": parts that do not fit are left off the end. */
+export function recentLine(date: string, d: { done: number; of: number; weightKg?: number; sleepHours?: number; screenMin?: number; meals: number }): string {
+  const one = (n: number) => String(Math.round(n * 10) / 10);
+  const parts = [
+    d.of ? `routines ${d.done}/${d.of}` : '',
+    typeof d.weightKg === 'number' ? `${one(d.weightKg)} kg` : '',
+    typeof d.sleepHours === 'number' ? `sleep ${one(d.sleepHours)} h` : '',
+    typeof d.screenMin === 'number' ? `screen ${Math.round(d.screenMin)}m` : '',
+    d.meals ? `meals ${d.meals}` : '',
+  ].filter(Boolean);
+  const line = () => `${dayShort(date)}: ${parts.length ? parts.join(', ') : 'nothing logged'}`;
+  while (line().length > RECENT_CHARS && parts.length > 1) parts.pop();
+  return line().slice(0, RECENT_CHARS);
+}
+
+/** The last 7 days, yesterday first. Numbers only: no names, no money. */
+async function recentLines(today: string, rollover: number, routines: readonly Routine[], logs: readonly DayLog[], began: string): Promise<string[]> {
+  const from = addDays(today, -DIGEST_CAPS.recent);
+  const to = addDays(today, -1);
+  const [rLogs, meals] = await Promise.all([db.routineLogs.where('date').between(from, to, true, true).toArray(), db.meals.where('date').between(from, to, true, true).toArray()]);
+  const out: string[] = [];
+  for (let k = 1; k <= DIGEST_CAPS.recent; k++) {
+    const date = addDays(today, -k);
+    if (date < began) break;
+    const doneIds = new Set(rLogs.filter((l) => l.date === date && l.done).map((l) => l.routineId));
+    const scheduled = routines.filter((r) => isScheduled(r, weekdayOf(date)) && existedOn(r, date, rollover, rLogs.filter((l) => l.routineId === r.id).map((l) => l.date).sort()[0]));
+    const log = logs.find((l) => l.date === date);
+    out.push(
+      recentLine(date, {
+        done: scheduled.filter((r) => doneIds.has(r.id)).length,
+        of: scheduled.length,
+        weightKg: log?.weightKg,
+        sleepHours: log?.sleepHours,
+        screenMin: log?.screenMin,
+        meals: meals.filter((m) => m.date === date).length,
+      }),
+    );
+  }
+  return out;
 }
 
 /** "Invoicing module: stage 3 of 3, Send and track, 5 days left": the running stage that ends soonest. */
@@ -246,7 +314,7 @@ export function stageLine(goals: readonly Goal[], milestones: readonly Milestone
 /* ------------------------------ the store ------------------------------ */
 
 /** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
-export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt'];
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine'];
 
 /** The content of a digest, in a fixed order, for comparing (`at` left out). */
 export function digestKey(d: Record<string, unknown> | undefined): string {

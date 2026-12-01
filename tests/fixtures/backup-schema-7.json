@@ -1,0 +1,4053 @@
+{
+ "app": "chronicle",
+ "version": 1,
+ "exportedAt": "2026-12-01T08:32:17.427Z",
+ "schema": 7,
+ "tables": {
+  "profile": [
+   {
+    "id": "me",
+    "displayName": "Jaineel",
+    "startedAt": "2026-11-09T00:30:00.000Z",
+    "settings": {
+     "deepMode": false,
+     "excludeMoney": false,
+     "rolloverHour": 4,
+     "models": {
+      "nightly": "claude-haiku-4-5",
+      "weekly": "claude-sonnet-4-5",
+      "deep": "claude-sonnet-4-5"
+     },
+     "reminders": {
+      "morning": "06:30",
+      "night": "22:00"
+     },
+     "demo": true
+    },
+    "createdAt": "2026-12-01T08:32:17.299Z",
+    "updatedAt": "2026-12-01T08:32:17.310Z",
+    "onboardedAt": "2026-11-09T00:30:00.000Z",
+    "stateOfMeMd": "# State of Me\n\n**Jaineel**, 20, Ahmedabad. Final-year CS student who runs a two-person web agency on the side. Started Chronicle 22 days ago.\n\n## Where I am\n- Body: training for a sub-4 marathon (week 11 of 22, long run 22 km). Gym Mon-Sat, squat 70 kg. Weight 72.4 kg, down from 73.1.\n- Skin: evening routine held for a week for the first time. Dermatologist follow-up next month.\n- Mind: 7 of 12 books this year. Journal every night since Day 1. Weekly friend call, 8 weeks running.\n- Work: invoicing module due Friday. CGPA 7.9, target 8.5.\n- Dopamine: screen time 100-190 minutes a day, target under 120. Three phone-free evenings in a row.\n\n## Patterns the game master has noticed\n- Sleep under 6.5 h is followed by an energy rating of 3 every time.\n- Deep work happens when the block is scheduled the night before, almost never otherwise.\n- Gym streak survives travel only when the bag is packed the night before.\n\n## People\n- Family daily. Co-founder daily. Aarav every few days. Mentor fading: 3 weeks quiet.\n\n## Voice\n- Direct, warm, no exclamation marks. Numbers over adjectives. One lesson a day, never a lecture.\n",
+    "stateOfMeAt": "2026-11-29T00:30:00.000Z",
+    "originSheetMd": "## Part 1\n**Q** What should the game call you?\n**A** Jaineel\n\n_(Demo origin sheet. Yours is written during onboarding.)_\n"
+   }
+  ],
+  "pillarState": [
+   {
+    "pillar": "BODY",
+    "points": 31.06378422418566,
+    "id": "mx4fv3pyh01cipux",
+    "createdAt": "2026-12-01T08:32:17.302Z",
+    "updatedAt": "2026-12-01T08:32:17.326Z"
+   },
+   {
+    "pillar": "SKIN",
+    "points": 23.243857266866527,
+    "id": "mx4fv3q1u107qv4c",
+    "createdAt": "2026-12-01T08:32:17.305Z",
+    "updatedAt": "2026-12-01T08:32:17.334Z"
+   },
+   {
+    "pillar": "WORK",
+    "points": 37.07904284450518,
+    "id": "mx4fv3q3aek0ttgu",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.357Z"
+   },
+   {
+    "pillar": "MIND",
+    "points": 26.894435278283645,
+    "id": "mx4fv3q3uqwvtbvp",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.342Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "points": 18.31929950839593,
+    "id": "mx4fv3q46gt1l4on",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.363Z"
+   }
+  ],
+  "subStatState": [
+   {
+    "pillar": "BODY",
+    "name": "Strength",
+    "points": 30.106987758962212,
+    "id": "mx4fv3pz0a42zho0",
+    "createdAt": "2026-12-01T08:32:17.303Z",
+    "updatedAt": "2026-12-01T08:32:17.312Z"
+   },
+   {
+    "pillar": "BODY",
+    "name": "Endurance",
+    "points": 37.66057213160351,
+    "id": "mx4fv3q0eaxv3q9v",
+    "createdAt": "2026-12-01T08:32:17.304Z",
+    "updatedAt": "2026-12-01T08:32:17.315Z"
+   },
+   {
+    "pillar": "BODY",
+    "name": "Recovery",
+    "points": 25.262337370553368,
+    "id": "mx4fv3q0up4k8nws",
+    "createdAt": "2026-12-01T08:32:17.304Z",
+    "updatedAt": "2026-12-01T08:32:17.318Z"
+   },
+   {
+    "pillar": "BODY",
+    "name": "Nutrition",
+    "points": 31.22523963562355,
+    "id": "mx4fv3q1e2qcj8pb",
+    "createdAt": "2026-12-01T08:32:17.305Z",
+    "updatedAt": "2026-12-01T08:32:17.326Z"
+   },
+   {
+    "pillar": "SKIN",
+    "name": "Routine",
+    "points": 26.312960448027955,
+    "id": "mx4fv3q1el7e8r6u",
+    "createdAt": "2026-12-01T08:32:17.305Z",
+    "updatedAt": "2026-12-01T08:32:17.328Z"
+   },
+   {
+    "pillar": "SKIN",
+    "name": "Protection",
+    "points": 21.697762400791376,
+    "id": "mx4fv3q23lt9t8tk",
+    "createdAt": "2026-12-01T08:32:17.306Z",
+    "updatedAt": "2026-12-01T08:32:17.330Z"
+   },
+   {
+    "pillar": "SKIN",
+    "name": "Grooming",
+    "points": 24.742462431746915,
+    "id": "mx4fv3q28zhxcril",
+    "createdAt": "2026-12-01T08:32:17.306Z",
+    "updatedAt": "2026-12-01T08:32:17.334Z"
+   },
+   {
+    "pillar": "SKIN",
+    "name": "Progress",
+    "points": 20.222243786899863,
+    "id": "mx4fv3q2teo92nzn",
+    "createdAt": "2026-12-01T08:32:17.306Z",
+    "updatedAt": "2026-12-01T08:32:17.332Z"
+   },
+   {
+    "pillar": "MIND",
+    "name": "Connection",
+    "points": 29.004131186337712,
+    "id": "mx4fv3q363tbrhf3",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.338Z"
+   },
+   {
+    "pillar": "MIND",
+    "name": "Calm",
+    "points": 25.262337370553368,
+    "id": "mx4fv3q3dachvabz",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.336Z"
+   },
+   {
+    "pillar": "MIND",
+    "name": "Learning",
+    "points": 30.106987758962212,
+    "id": "mx4fv3q3gj72gmr7",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.340Z"
+   },
+   {
+    "pillar": "MIND",
+    "name": "Reflection",
+    "points": 23.20428479728127,
+    "id": "mx4fv3q3zl3s3aij",
+    "createdAt": "2026-12-01T08:32:17.307Z",
+    "updatedAt": "2026-12-01T08:32:17.342Z"
+   },
+   {
+    "pillar": "WORK",
+    "name": "Academics",
+    "points": 34.08964152537146,
+    "id": "mx4fv3q41issri8n",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.356Z"
+   },
+   {
+    "pillar": "WORK",
+    "name": "Output",
+    "points": 36.45372313078652,
+    "id": "mx4fv3q47jxcxt1b",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.347Z"
+   },
+   {
+    "pillar": "WORK",
+    "name": "Focus",
+    "points": 39.502507092797245,
+    "id": "mx4fv3q4meufi7lq",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.345Z"
+   },
+   {
+    "pillar": "WORK",
+    "name": "Craft",
+    "points": 38.270299629065484,
+    "id": "mx4fv3q4xujn880t",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.349Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "name": "Attention",
+    "points": 16.43429070482558,
+    "id": "mx4fv3q4z9wb87rv",
+    "createdAt": "2026-12-01T08:32:17.308Z",
+    "updatedAt": "2026-12-01T08:32:17.358Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "name": "Joy",
+    "points": 18.302012837719772,
+    "id": "mx4fv3q52dxtzev8",
+    "createdAt": "2026-12-01T08:32:17.309Z",
+    "updatedAt": "2026-12-01T08:32:17.362Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "name": "Restraint",
+    "points": 17.8302163723836,
+    "id": "mx4fv3q5hsgkowp5",
+    "createdAt": "2026-12-01T08:32:17.309Z",
+    "updatedAt": "2026-12-01T08:32:17.359Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "name": "Presence",
+    "points": 20.71067811865476,
+    "id": "mx4fv3q5pirzl1ia",
+    "createdAt": "2026-12-01T08:32:17.309Z",
+    "updatedAt": "2026-12-01T08:32:17.361Z"
+   }
+  ],
+  "routines": [
+   {
+    "name": "Gym",
+    "pillar": "BODY",
+    "subStat": "Strength",
+    "weight": 3,
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "window": "06:00-07:30",
+    "upside": "Squat 80 kg arrives on schedule",
+    "cost": "Each miss adds about 4 days to the 80 kg date",
+    "goalId": "mx4fv3rpwbm6qwlt",
+    "streak": 14,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 0,
+    "id": "mx4fv3rygfdii9qx",
+    "createdAt": "2026-12-01T08:32:17.374Z",
+    "updatedAt": "2026-12-01T08:32:17.374Z"
+   },
+   {
+    "name": "Run, 8 km at 5:52",
+    "pillar": "BODY",
+    "subStat": "Endurance",
+    "weight": 3,
+    "days": [
+     0,
+     1,
+     3,
+     5
+    ],
+    "window": "05:45-07:00",
+    "upside": "Keeps the sub-4 plan on track",
+    "cost": "A missed week costs about 10 seconds a kilometre",
+    "goalId": "mx4fv3rn39kwb0fj",
+    "streak": 6,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 1,
+    "id": "mx4fv3rz41myd6kv",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "name": "Evening skincare",
+    "pillar": "SKIN",
+    "subStat": "Routine",
+    "weight": 2,
+    "days": [],
+    "window": "22:00-22:30",
+    "upside": "Clear skin by January stays possible",
+    "cost": "Two misses a week push January to March",
+    "goalId": "mx4fv3rrtmjz0493",
+    "streak": 7,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 2,
+    "id": "mx4fv3s1bjrqgad1",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "name": "Sunscreen before leaving",
+    "pillar": "SKIN",
+    "subStat": "Protection",
+    "weight": 1,
+    "days": [],
+    "upside": "Protects every other skin routine",
+    "cost": "One skipped day undoes a week of progress photos",
+    "goalId": "mx4fv3rrtmjz0493",
+    "streak": 4,
+    "shields": 0,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 3,
+    "id": "mx4fv3s1my2kqvif",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "name": "Deep work, two hours",
+    "pillar": "WORK",
+    "subStat": "Focus",
+    "weight": 3,
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "window": "09:00-11:00",
+    "upside": "Invoicing ships Friday",
+    "cost": "Three misses and it slips a week",
+    "goalId": "mx4fv3rq2wthg7xc",
+    "streak": 2,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 4,
+    "id": "mx4fv3s2h4p04stj",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "name": "One line in the journal",
+    "pillar": "MIND",
+    "subStat": "Reflection",
+    "weight": 1,
+    "days": [],
+    "window": "22:00-23:00",
+    "upside": "The letter gets sharper every week",
+    "cost": "A blank night is a blind spot for the game master",
+    "streak": 23,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 5,
+    "id": "mx4fv3s39g0dpweo",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "name": "Read 20 pages",
+    "pillar": "MIND",
+    "subStat": "Learning",
+    "weight": 1,
+    "days": [],
+    "upside": "Twelve books by December",
+    "cost": "A week off is a book lost",
+    "goalId": "mx4fv3rrz195coja",
+    "streak": 5,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 6,
+    "id": "mx4fv3s4h8z1f9eu",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "name": "Phone-free evening",
+    "pillar": "DOPAMINE",
+    "subStat": "Restraint",
+    "weight": 2,
+    "days": [],
+    "window": "20:00-23:00",
+    "upside": "Sleep 7 h and wake up wanting to run",
+    "cost": "Every scroll night is followed by energy 3",
+    "goalId": "mx4fv3rrn5c2klzz",
+    "streak": 3,
+    "shields": 1,
+    "lastDoneDate": "2026-11-30",
+    "archived": false,
+    "sortOrder": 7,
+    "id": "mx4fv3s4iliujekn",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   }
+  ],
+  "routineLogs": [
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rz00avwed0",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-11",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rz06e7gtwn",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rz1p1coqoj",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rz8bxh1knj",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rz8t9hv8el",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-12",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3rz9vk86ngv",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-10",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3rzb2i4528h",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-24",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzet1ame89",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-23",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzgloxl8kg",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-16",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzhjolq4ae",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-18",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzizh5wws6",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-17",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzq2mjatsf",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-26",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzsifg84h3",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-13",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3rzskfph0tp",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-19",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rztbcgy7ma",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-09",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3rztbnms2a9",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-21",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzuabu0w4k",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-14",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzujeg5rs3",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rygfdii9qx",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3rzyq3mucti",
+    "createdAt": "2026-12-01T08:32:17.375Z",
+    "updatedAt": "2026-12-01T08:32:17.375Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s00q7gesa9",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s03qi2g3yg",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-18",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s04h6ejaxl",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-22",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s070n3rr56",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s0d48fz66w",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-20",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s0gcnqjgjm",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s0i2ttsczp",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-23",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s0jyhoh1q5",
+    "createdAt": "2026-12-01T08:32:17.376Z",
+    "updatedAt": "2026-12-01T08:32:17.376Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-22",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s10syq8l4o",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-12",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s139fmyjoy",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s13e00dqhg",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s13mqsjz0d",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-16",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s14q2v6deg",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-23",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s158e79b7e",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-13",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s15pl3v4is",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-15",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s17gm505j3",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s18nufovh6",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-16",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s19cosmvbn",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s19nh7seq0",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1a4ji6vc9",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-21",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1dbi2ojul",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-19",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1e590it6j",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-14",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1e5i8jmyw",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-26",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1eh0rzb5u",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-10",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1imazkp5o",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1jd4zxifw",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1jtbykfli",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-09",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1k9hy8477",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-11",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1or0hx4ym",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-09",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1qddyks8u",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-24",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1rnvmbj8q",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-18",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1s4099fzi",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-17",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1vgu4rdpk",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-11",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1vmfgx1jh",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3rz41myd6kv",
+    "date": "2026-11-13",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s1wsxiduuv",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1bjrqgad1",
+    "date": "2026-11-15",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s1z60v7w9i",
+    "createdAt": "2026-12-01T08:32:17.377Z",
+    "updatedAt": "2026-12-01T08:32:17.377Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s20deaafh5",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2432tknpo",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-23",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s24j6mw92h",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-19",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s28boy38l2",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s29f6mxksn",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-10",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2e28w7yro",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-26",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s2i0gz23v5",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-21",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2ihfforlc",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-17",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2jx35jpvf",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-14",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2ksx0vywx",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-22",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s2ljm3ogaz",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-12",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2ljne3sfq",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2pt6edrpm",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-11",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2q49wjpjg",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-24",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2qd15fly3",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-18",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2rac6a9zg",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-13",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2t3jnqylb",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-15",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s2tor34jnj",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-16",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s2uwm8jw60",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-09",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s2x53shedc",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s1my2kqvif",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s2xds2dlq6",
+    "createdAt": "2026-12-01T08:32:17.378Z",
+    "updatedAt": "2026-12-01T08:32:17.378Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-10",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s31a11tmtk",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s31em30xyn",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-17",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s32xrtr86s",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-09",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s32zjxg8sn",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s332r0zbf1",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s336lx7clo",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-24",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s34uj80zuw",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-23",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s39e1r2h2i",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3agsiq1uf",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3aqiqqs7w",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-23",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3bf75p8k1",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-21",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3cyaevw5o",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-13",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3fgxsmfr4",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-12",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3fy003309",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-26",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3g3zrljd4",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-21",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3gauty6yt",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-18",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3hfk6lqg6",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-28",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s3j0z9qyo7",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-22",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3jvafp3zx",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3ktwbo5ft",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-27",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s3lvuqpd2z",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-11",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s3oygappsw",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-26",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3oyz7faly",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3pukukw0j",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-16",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s3un9j5k07",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-14",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3usxqnedn",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3uvkzg22k",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-24",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s3vgyl3of6",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s2h4p04stj",
+    "date": "2026-11-19",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s3vuzy33ix",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-10",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s40gdn25pl",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-10",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s416ixcx8u",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s41thxwrac",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-18",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s42mbshhis",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-25",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s42pg5bbea",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-11",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s43ke4n05a",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-19",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s447szizto",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-18",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s45bzryai8",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s470zin912",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-11",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4b7ugrrkn",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-19",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4b8pzu691",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-17",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4cos6fwoi",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-09",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4dx2bq3op",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4gjzlrp5z",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4gykzhf9b",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4gzihrhvq",
+    "createdAt": "2026-12-01T08:32:17.379Z",
+    "updatedAt": "2026-12-01T08:32:17.379Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-14",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4hwr31vnr",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-16",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4hwu2wud3",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-15",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4it547mv8",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-17",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4j12yw0zu",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-16",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4lytbm737",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-26",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4m8ars1tg",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-12",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4motda9ud",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-13",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4nfvvecik",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-23",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4noptkd65",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-13",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4nt3km85p",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-22",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4plfizxz8",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-20",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4pp1hflyr",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-24",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4qafwrw0q",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-12",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4rlkwe10e",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-14",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4sjp2uft4",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-15",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4smmo3c7h",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4h8z1f9eu",
+    "date": "2026-11-21",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s4ssa8m50a",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s39g0dpweo",
+    "date": "2026-11-09",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s4vr42wnnh",
+    "createdAt": "2026-12-01T08:32:17.380Z",
+    "updatedAt": "2026-12-01T08:32:17.380Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-29",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s54tdpx4l2",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-27",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s56szw4anh",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-11",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s57jtfk5sx",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-26",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s57xzfwm3l",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-21",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5bxu7d7di",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-22",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5dw6oo1rm",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-15",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5ekbynpjc",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-28",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5f3ug6mbr",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-14",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5knlx0u6s",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-16",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5nu2t0t9n",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-12",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5o6xvhx83",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-25",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5p1nfwxz2",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-18",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5pdycc8q9",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-24",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5qwp1w64u",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-30",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5rdregxp8",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-19",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5s6427mgq",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-17",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5srhbhvm3",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-23",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5szgr282e",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-09",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5u3ltshux",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-13",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5usi3v18w",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-10",
+    "done": true,
+    "shielded": false,
+    "id": "mx4fv3s5xd5jleqw",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   },
+   {
+    "routineId": "mx4fv3s4iliujekn",
+    "date": "2026-11-20",
+    "done": false,
+    "shielded": false,
+    "id": "mx4fv3s5ycvm2r30",
+    "createdAt": "2026-12-01T08:32:17.381Z",
+    "updatedAt": "2026-12-01T08:32:17.381Z"
+   }
+  ],
+  "goals": [
+   {
+    "pillar": "BODY",
+    "title": "Sub-4 marathon",
+    "why": "Proof that I can hold a hard thing for 22 weeks.",
+    "targetDate": "2027-02-16",
+    "status": "active",
+    "id": "mx4fv3rn39kwb0fj",
+    "createdAt": "2026-12-01T08:32:17.363Z",
+    "updatedAt": "2026-12-01T08:32:17.363Z"
+   },
+   {
+    "pillar": "BODY",
+    "title": "Squat 80 kg × 5",
+    "why": "Legs that carry the marathon and everything after.",
+    "status": "active",
+    "id": "mx4fv3rpwbm6qwlt",
+    "createdAt": "2026-12-01T08:32:17.365Z",
+    "updatedAt": "2026-12-01T08:32:17.365Z"
+   },
+   {
+    "pillar": "WORK",
+    "title": "Invoicing module",
+    "why": "The agency bills on time without me chasing.",
+    "targetDate": "2026-12-06",
+    "status": "active",
+    "id": "mx4fv3rq2wthg7xc",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "pillar": "WORK",
+    "title": "CGPA 8.5",
+    "why": "Options open at graduation.",
+    "status": "active",
+    "id": "mx4fv3rqj92goldu",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "pillar": "MIND",
+    "title": "Weekly friend call",
+    "why": "The tree stays alive because I water it.",
+    "status": "active",
+    "id": "mx4fv3rrdnqtqzyn",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "pillar": "DOPAMINE",
+    "title": "Under 2 h of screen a day",
+    "why": "Evenings that belong to me.",
+    "status": "active",
+    "id": "mx4fv3rrn5c2klzz",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "pillar": "SKIN",
+    "title": "Clear skin by January",
+    "why": "Walk into a room without thinking about my face.",
+    "targetDate": "2027-02-13",
+    "status": "active",
+    "id": "mx4fv3rrtmjz0493",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "pillar": "MIND",
+    "title": "Twelve books",
+    "why": "Twelve lenses I did not have in January.",
+    "status": "active",
+    "id": "mx4fv3rrz195coja",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   }
+  ],
+  "milestones": [
+   {
+    "title": "Half marathon under 1:55",
+    "metricName": "half time",
+    "target": 115,
+    "current": 121,
+    "unit": "min",
+    "goalId": "mx4fv3rn39kwb0fj",
+    "id": "mx4fv3ro7ly4x59b",
+    "createdAt": "2026-12-01T08:32:17.364Z",
+    "updatedAt": "2026-12-01T08:32:17.364Z"
+   },
+   {
+    "title": "Long run 30 km",
+    "metricName": "long run",
+    "target": 30,
+    "current": 22,
+    "unit": "km",
+    "goalId": "mx4fv3rn39kwb0fj",
+    "id": "mx4fv3rp8ov3ewak",
+    "createdAt": "2026-12-01T08:32:17.365Z",
+    "updatedAt": "2026-12-01T08:32:17.365Z"
+   },
+   {
+    "title": "Squat 80 kg for five",
+    "metricName": "squat",
+    "target": 80,
+    "current": 70,
+    "unit": "kg",
+    "goalId": "mx4fv3rpwbm6qwlt",
+    "id": "mx4fv3rpmp0aqg01",
+    "createdAt": "2026-12-01T08:32:17.365Z",
+    "updatedAt": "2026-12-01T08:32:17.365Z"
+   },
+   {
+    "title": "Week 11 of 22",
+    "metricName": "plan weeks",
+    "target": 22,
+    "current": 11,
+    "unit": "weeks",
+    "goalId": "mx4fv3rn39kwb0fj",
+    "id": "mx4fv3rppn0kfrjy",
+    "createdAt": "2026-12-01T08:32:17.365Z",
+    "updatedAt": "2026-12-01T08:32:17.365Z"
+   },
+   {
+    "title": "Semester 5 at 8.5+",
+    "metricName": "cgpa",
+    "target": 8.5,
+    "current": 7.9,
+    "goalId": "mx4fv3rqj92goldu",
+    "id": "mx4fv3rqbdw8pguh",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "title": "PDF generation",
+    "from": "2026-11-22",
+    "dueDate": "2026-11-27",
+    "focus": "One invoice renders right, then all of them.",
+    "doneAt": "2026-11-27T00:30:00.000Z",
+    "goalId": "mx4fv3rq2wthg7xc",
+    "id": "mx4fv3rqn9tlvgmt",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "title": "Send and track",
+    "from": "2026-11-28",
+    "dueDate": "2026-12-06",
+    "focus": "Send from the app and see what is paid.",
+    "metricName": "tasks",
+    "target": 10,
+    "current": 6,
+    "unit": "tasks",
+    "goalId": "mx4fv3rq2wthg7xc",
+    "id": "mx4fv3rqywa34qym",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "title": "Data model and migrations",
+    "from": "2026-11-10",
+    "dueDate": "2026-11-21",
+    "focus": "Tables, migrations and seed data. Nothing to show yet.",
+    "doneAt": "2026-11-22T00:30:00.000Z",
+    "goalId": "mx4fv3rq2wthg7xc",
+    "id": "mx4fv3rqzaasvt3e",
+    "createdAt": "2026-12-01T08:32:17.366Z",
+    "updatedAt": "2026-12-01T08:32:17.366Z"
+   },
+   {
+    "title": "30 evening routines",
+    "metricName": "routines",
+    "target": 30,
+    "current": 7,
+    "unit": "nights",
+    "goalId": "mx4fv3rrtmjz0493",
+    "id": "mx4fv3rr8nvs1ekp",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "title": "Ten weeks in a row",
+    "metricName": "weeks",
+    "target": 10,
+    "current": 8,
+    "unit": "weeks",
+    "goalId": "mx4fv3rrdnqtqzyn",
+    "id": "mx4fv3rrkeyuofne",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "title": "Dermatologist follow-up",
+    "dueDate": "2026-12-21",
+    "goalId": "mx4fv3rrtmjz0493",
+    "id": "mx4fv3rrx5bmxqf7",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "title": "Twelve books this year",
+    "metricName": "books",
+    "target": 12,
+    "current": 7,
+    "unit": "books",
+    "goalId": "mx4fv3rrz195coja",
+    "id": "mx4fv3rrxduulgd9",
+    "createdAt": "2026-12-01T08:32:17.367Z",
+    "updatedAt": "2026-12-01T08:32:17.367Z"
+   },
+   {
+    "title": "A week under 2 h",
+    "metricName": "days",
+    "target": 7,
+    "current": 2,
+    "unit": "days",
+    "goalId": "mx4fv3rrn5c2klzz",
+    "id": "mx4fv3rsd6jmz666",
+    "createdAt": "2026-12-01T08:32:17.368Z",
+    "updatedAt": "2026-12-01T08:32:17.368Z"
+   },
+   {
+    "title": "7 phone-free evenings",
+    "metricName": "evenings",
+    "target": 7,
+    "current": 1,
+    "unit": "evenings",
+    "goalId": "mx4fv3rrn5c2klzz",
+    "id": "mx4fv3rsvvfsc0aa",
+    "createdAt": "2026-12-01T08:32:17.368Z",
+    "updatedAt": "2026-12-01T08:32:17.368Z"
+   }
+  ],
+  "visionItems": [
+   {
+    "title": "Skin I do not think about",
+    "gives": "Walk in without checking the mirror",
+    "habitCost": "Evening routine, sunscreen daily",
+    "goalId": "mx4fv3rrtmjz0493",
+    "id": "mx4fv3rx7703ftpr",
+    "createdAt": "2026-12-01T08:32:17.373Z",
+    "updatedAt": "2026-12-01T08:32:17.373Z"
+   },
+   {
+    "title": "Finisher medal, under four hours",
+    "gives": "Proof I can hold a 22-week plan",
+    "habitCost": "Run 4 mornings a week",
+    "goalId": "mx4fv3rn39kwb0fj",
+    "id": "mx4fv3rxcpq8nu8v",
+    "createdAt": "2026-12-01T08:32:17.373Z",
+    "updatedAt": "2026-12-01T08:32:17.373Z"
+   },
+   {
+    "title": "Agency billing itself",
+    "gives": "Evenings back, cash on time",
+    "habitCost": "Two deep-work hours a day",
+    "goalId": "mx4fv3rq2wthg7xc",
+    "id": "mx4fv3rxcvrh74rg",
+    "createdAt": "2026-12-01T08:32:17.373Z",
+    "updatedAt": "2026-12-01T08:32:17.373Z"
+   }
+  ],
+  "dayLogs": [
+   {
+    "date": "2026-11-30",
+    "weightKg": 72.4,
+    "sleepHours": 6.5,
+    "mood": 4,
+    "energy": 3,
+    "screenMin": 130,
+    "urgesResisted": 1,
+    "scrollSessions": 3,
+    "phoneFreeEvening": true,
+    "feltLine": "Tired but steady. The run was the best part of the day.",
+    "affirmations": [
+     "Twenty-three nights in a row. You are already the person you said you wanted to become.",
+     "Your Body pillar has climbed 2.1 levels since Day 1, mostly on 6 AM starts nobody saw."
+    ],
+    "quests": [
+     {
+      "id": "mx4fv3sa6azxurfb",
+      "pillar": "WORK",
+      "text": "Two hours of deep work on the invoicing module",
+      "reward": "ships Friday",
+      "done": false
+     },
+     {
+      "id": "mx4fv3sa5dh0faiz",
+      "pillar": "BODY",
+      "text": "Easy 5 km at 6:00 pace",
+      "reward": "week 11 of 22 stays on plan",
+      "done": false
+     },
+     {
+      "id": "mx4fv3sad6h3vggy",
+      "pillar": "MIND",
+      "text": "Message Mentor, one line is enough",
+      "reward": "Mind goes up by 2",
+      "done": false
+     }
+    ],
+    "stats": [
+     {
+      "target": "Body",
+      "delta": 2
+     },
+     {
+      "target": "Skin",
+      "delta": 0
+     },
+     {
+      "target": "Mind",
+      "delta": -1
+     },
+     {
+      "target": "Work",
+      "delta": 3
+     },
+     {
+      "target": "Dopamine",
+      "delta": 1
+     },
+     {
+      "target": "Running",
+      "from": 62,
+      "to": 62
+     }
+    ],
+    "warnings": [
+     "Gym streak at risk: one shield left this week."
+    ],
+    "insights": [
+     "Late nights are followed by energy 3. Three of three this week."
+    ],
+    "id": "mx4fv3s9s34cewvz",
+    "createdAt": "2026-12-01T08:32:17.385Z",
+    "updatedAt": "2026-12-01T08:32:17.398Z",
+    "lessonApplied": "Scheduled the 9 to 11 block the night before instead of deciding in the morning.",
+    "compiledMd": "You are the game master of Chronicle, a real-life RPG. The player logs each night; you write the next morning.\n\nReply ONLY in this format, with these exact headers:\n\n## BRIEF\nA letter to the player for tomorrow morning, 150-400 words, second person, direct and warm. Use the numbers.\n\n## AFFIRMATIONS\n- Two lines. Each must contain a specific number or noun from the player's own log.\n\n## QUESTS\n- [Pillar] quest text | reward: real-life reward\n\n## STATS\nPillar +N (or -N), one per line, from the day's routines and numbers. Skills as Name A -> B when you change a ranking.\n\n## WARNINGS\n- Streaks at risk, patterns heading the wrong way.\n\n## INSIGHTS\n- One pattern you noticed across the last two weeks.\n\n## LESSON\nOne sentence: a lesson from a book the player is reading, applied to tomorrow.\n\n---\n\n# State of Me\n\n**Jaineel**, 20, Ahmedabad. Final-year CS student who runs a two-person web agency on the side. Started Chronicle 22 days ago.\n\n## Where I am\n- Body: training for a sub-4 marathon (week 11 of 22, long run 22 km). Gym Mon-Sat, squat 70 kg. Weight 72.4 kg, down from 73.1.\n- Skin: evening routine held for a week for the first time. Dermatologist follow-up next month.\n- Mind: 7 of 12 books this year. Journal every night since Day 1. Weekly friend call, 8 weeks running.\n- Work: invoicing module due Friday. CGPA 7.9, target 8.5.\n- Dopamine: screen time 100-190 minutes a day, target under 120. Three phone-free evenings in a row.\n\n## Patterns the game master has noticed\n- Sleep under 6.5 h is followed by an energy rating of 3 every time.\n- Deep work happens when the block is scheduled the night before, almost never otherwise.\n- Gym streak survives travel only when the bag is packed the night before.\n\n## People\n- Family daily. Co-founder daily. Aarav every few days. Mentor fading: 3 weeks quiet.\n\n## Voice\n- Direct, warm, no exclamation marks. Numbers over adjectives. One lesson a day, never a lecture.\n\n\n---\n\n# Last 14 days\n(14 compressed day logs)\n\n# Tonight, Day 23\n- Routines done: Gym, Run 8 km at 5:52, Evening skincare, Sunscreen, One line in the journal, Read 20 pages, Phone-free evening\n- Routines skipped: Deep work, two hours\n- Weight 72.4 kg · Sleep 6.5 h · Mood 4/5 · Energy 3/5 · Screen 2:10\n- Meals: Oats, banana · Dal rice · Paneer wrap · Protein shake\n- Felt: Tired but steady. The run was the best part of the day.\n- Lesson applied (Deep Work): Scheduled the 9 to 11 block the night before.\n",
+    "sentAt": "2026-11-30T16:30:00.000Z",
+    "repliedAt": "2026-11-30T16:30:00.000Z",
+    "briefMd": "Day 23. Yesterday you ran 8 km at 5:52 and closed your first full week of evening skincare, which is the longest you have held that routine. Sleep was 6.5 hours again; three short nights in a row is where your energy ratings start to drop, and the log shows it, a 3 after every one of them.\n\nWork took a hit. Two days without a deep-work block, and the invoicing module slips to next week if that becomes three. Today is a focus day: protect the 9 to 11 block before anything else, then an easy 5 km to keep the legs loose for Sunday's long run. You are 11 weeks out from the marathon and 20 seconds a kilometre faster than in September.\n\nThe Mentor branch has gone quiet for three weeks; one message today costs you nothing and keeps a door open.",
+    "lessonMd": "From Deep Work: schedule the block, don't decide in the moment.",
+    "promptId": "mx4fv3sa6xl6zgtv",
+    "lessonBookId": "mx4fv3skop6gyz5p"
+   },
+   {
+    "date": "2026-11-27",
+    "weightKg": 72.6,
+    "sleepHours": 7.5,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 153,
+    "urgesResisted": 0,
+    "scrollSessions": 2,
+    "phoneFreeEvening": false,
+    "feltLine": "Felt light all day.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa0yzorzrm",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-16",
+    "weightKg": 72.9,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 101,
+    "urgesResisted": 0,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Short night, long day. Still showed up.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa110qq3ih",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-11",
+    "weightKg": 73.1,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 104,
+    "urgesResisted": 2,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Best day this week.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa2kc2jdu7",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-23",
+    "weightKg": 72.5,
+    "sleepHours": 7.5,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 115,
+    "urgesResisted": 1,
+    "scrollSessions": 0,
+    "phoneFreeEvening": false,
+    "feltLine": "Short night, long day. Still showed up.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa2rbmoigm",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-28",
+    "weightKg": 72.3,
+    "sleepHours": 7.5,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 185,
+    "urgesResisted": 2,
+    "scrollSessions": 0,
+    "phoneFreeEvening": true,
+    "feltLine": "Scrolled more than I wanted to.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa4919lvcs",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-29",
+    "weightKg": 72.4,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 162,
+    "urgesResisted": 0,
+    "scrollSessions": 1,
+    "phoneFreeEvening": true,
+    "feltLine": "Good run, bad focus.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa51o0snh9",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-24",
+    "weightKg": 72.6,
+    "sleepHours": 7.5,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 160,
+    "urgesResisted": 2,
+    "scrollSessions": 3,
+    "phoneFreeEvening": false,
+    "feltLine": "Steady. Nothing dramatic, which is the point.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sa6sblb1i0",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-14",
+    "weightKg": 72.9,
+    "sleepHours": 7.5,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 155,
+    "urgesResisted": 1,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Scrolled more than I wanted to.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sac74296q5",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-18",
+    "weightKg": 72.8,
+    "sleepHours": 7.5,
+    "mood": 5,
+    "energy": 4,
+    "screenMin": 176,
+    "urgesResisted": 2,
+    "scrollSessions": 0,
+    "phoneFreeEvening": false,
+    "feltLine": "Best day this week.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sacs4yk0ql",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-15",
+    "weightKg": 73,
+    "sleepHours": 7,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 167,
+    "urgesResisted": 0,
+    "scrollSessions": 3,
+    "phoneFreeEvening": false,
+    "feltLine": "Good run, bad focus.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sae1l60mbz",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-21",
+    "weightKg": 72.8,
+    "sleepHours": 7,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 150,
+    "urgesResisted": 0,
+    "scrollSessions": 3,
+    "phoneFreeEvening": false,
+    "feltLine": "Scrolled more than I wanted to.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3saevu0m81d",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-20",
+    "weightKg": 72.8,
+    "sleepHours": 7,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 174,
+    "urgesResisted": 0,
+    "scrollSessions": 2,
+    "phoneFreeEvening": false,
+    "feltLine": "Felt light all day.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3saj80zi3x8",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-13",
+    "weightKg": 72.9,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 102,
+    "urgesResisted": 2,
+    "scrollSessions": 3,
+    "phoneFreeEvening": false,
+    "feltLine": "Felt light all day.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sajiypiev0",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-09",
+    "weightKg": 72.9,
+    "sleepHours": 7.5,
+    "mood": 3,
+    "energy": 4,
+    "screenMin": 174,
+    "urgesResisted": 1,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Short night, long day. Still showed up.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sal0q9tw39",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-17",
+    "weightKg": 72.9,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 104,
+    "urgesResisted": 0,
+    "scrollSessions": 0,
+    "phoneFreeEvening": false,
+    "feltLine": "Steady. Nothing dramatic, which is the point.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sammh7a2cb",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-19",
+    "weightKg": 72.9,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 121,
+    "urgesResisted": 2,
+    "scrollSessions": 0,
+    "phoneFreeEvening": false,
+    "feltLine": "Tired by four, pushed through the block anyway.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3samxcp3yxu",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-26",
+    "weightKg": 72.4,
+    "sleepHours": 7.5,
+    "mood": 5,
+    "energy": 4,
+    "screenMin": 123,
+    "urgesResisted": 0,
+    "scrollSessions": 3,
+    "phoneFreeEvening": false,
+    "feltLine": "Tired by four, pushed through the block anyway.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3saplz1qip5",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-25",
+    "weightKg": 72.6,
+    "sleepHours": 7,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 105,
+    "urgesResisted": 2,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Best day this week.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3saq4qc7ov2",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-10",
+    "weightKg": 72.9,
+    "sleepHours": 6.5,
+    "mood": 3,
+    "energy": 3,
+    "screenMin": 124,
+    "urgesResisted": 1,
+    "scrollSessions": 2,
+    "phoneFreeEvening": false,
+    "feltLine": "Steady. Nothing dramatic, which is the point.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sarbeg8bu4",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-22",
+    "weightKg": 72.5,
+    "sleepHours": 7.5,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 109,
+    "urgesResisted": 3,
+    "scrollSessions": 0,
+    "phoneFreeEvening": false,
+    "feltLine": "Good run, bad focus.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3sasbyqsz4k",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   },
+   {
+    "date": "2026-11-12",
+    "weightKg": 72.8,
+    "sleepHours": 7.5,
+    "mood": 4,
+    "energy": 4,
+    "screenMin": 102,
+    "urgesResisted": 1,
+    "scrollSessions": 1,
+    "phoneFreeEvening": false,
+    "feltLine": "Tired by four, pushed through the block anyway.",
+    "affirmations": [],
+    "quests": [],
+    "stats": [],
+    "warnings": [],
+    "insights": [],
+    "id": "mx4fv3satdmlyax4",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   }
+  ],
+  "affirmations": [],
+  "foods": [
+   {
+    "name": "Oats, banana",
+    "tags": [],
+    "id": "mx4fv3smhji4sxl8",
+    "createdAt": "2026-12-01T08:32:17.398Z",
+    "updatedAt": "2026-12-01T08:32:17.398Z"
+   },
+   {
+    "name": "Protein shake",
+    "tags": [],
+    "id": "mx4fv3sn25d750em",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   },
+   {
+    "name": "Eggs, toast",
+    "tags": [],
+    "id": "mx4fv3sn4sz7w6yl",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   },
+   {
+    "name": "Curd rice",
+    "tags": [],
+    "id": "mx4fv3sn797qewjo",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   },
+   {
+    "name": "Dal rice",
+    "tags": [],
+    "id": "mx4fv3sncrlqrgo6",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   },
+   {
+    "name": "Chicken bowl",
+    "tags": [],
+    "id": "mx4fv3snepv119d1",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   },
+   {
+    "name": "Paneer wrap",
+    "tags": [],
+    "id": "mx4fv3snv2z729cd",
+    "createdAt": "2026-12-01T08:32:17.399Z",
+    "updatedAt": "2026-12-01T08:32:17.399Z"
+   }
+  ],
+  "meals": [],
+  "skills": [
+   {
+    "name": "UI design",
+    "pillar": "WORK",
+    "level": 66,
+    "hours": 600,
+    "goal": "Designs people screenshot",
+    "milestones": [
+     "66 to 72: a full app redesign shipped end to end"
+    ],
+    "lastAssessedAt": "2026-11-25T00:30:00.000Z",
+    "sortOrder": 3,
+    "id": "mx4fv3sc2znwkidd",
+    "createdAt": "2026-12-01T08:32:17.388Z",
+    "updatedAt": "2026-12-01T08:32:17.388Z"
+   },
+   {
+    "name": "Lifting",
+    "pillar": "BODY",
+    "level": 48,
+    "hours": 160,
+    "goal": "Squat 80 kg × 5",
+    "milestones": [
+     "48 to 55: squat 80 kg for five",
+     "55 to 62: a bodyweight bench press"
+    ],
+    "lastAssessedAt": "2026-11-25T00:30:00.000Z",
+    "sortOrder": 2,
+    "id": "mx4fv3sc3eegtz18",
+    "createdAt": "2026-12-01T08:32:17.388Z",
+    "updatedAt": "2026-12-01T08:32:17.388Z"
+   },
+   {
+    "name": "Frontend",
+    "pillar": "WORK",
+    "level": 71,
+    "hours": 1400,
+    "goal": "Ship products people pay for",
+    "milestones": [
+     "71 to 78: a production app with paying users",
+     "78 to 85: a design system other developers adopt"
+    ],
+    "lastAssessedAt": "2026-11-25T00:30:00.000Z",
+    "sortOrder": 1,
+    "id": "mx4fv3sct35fj0sx",
+    "createdAt": "2026-12-01T08:32:17.388Z",
+    "updatedAt": "2026-12-01T08:32:17.388Z"
+   },
+   {
+    "name": "Running",
+    "pillar": "BODY",
+    "level": 62,
+    "hours": 212,
+    "goal": "Sub-4 marathon",
+    "milestones": [
+     "62 to 70: a half marathon under 1:55",
+     "70 to 78: a 30 km long run at 5:40"
+    ],
+    "lastAssessedAt": "2026-11-25T00:30:00.000Z",
+    "sortOrder": 0,
+    "id": "mx4fv3scxyvyzxlz",
+    "createdAt": "2026-12-01T08:32:17.388Z",
+    "updatedAt": "2026-12-01T08:32:17.388Z"
+   },
+   {
+    "name": "Public speaking",
+    "pillar": "MIND",
+    "level": 31,
+    "hours": 20,
+    "goal": "Pitch without notes",
+    "milestones": [
+     "31 to 40: a ten-minute talk to strangers"
+    ],
+    "lastAssessedAt": "2026-11-18T00:30:00.000Z",
+    "sortOrder": 4,
+    "id": "mx4fv3sd7minrwf2",
+    "createdAt": "2026-12-01T08:32:17.389Z",
+    "updatedAt": "2026-12-01T08:32:17.389Z"
+   },
+   {
+    "name": "Cooking",
+    "pillar": "BODY",
+    "level": 44,
+    "hours": 90,
+    "goal": "Cook my own protein every day",
+    "milestones": [
+     "44 to 50: five dinners in a row without ordering"
+    ],
+    "lastAssessedAt": "2026-11-18T00:30:00.000Z",
+    "sortOrder": 5,
+    "id": "mx4fv3sdwgsxotxi",
+    "createdAt": "2026-12-01T08:32:17.389Z",
+    "updatedAt": "2026-12-01T08:32:17.389Z"
+   }
+  ],
+  "achievements": [
+   {
+    "skillId": "mx4fv3scxyvyzxlz",
+    "date": "2026-11-30",
+    "text": "8 km at 5:52 pace",
+    "value": 8,
+    "unit": "km",
+    "id": "mx4fv3sdkklr1qzp",
+    "createdAt": "2026-12-01T08:32:17.389Z",
+    "updatedAt": "2026-12-01T08:32:17.389Z"
+   },
+   {
+    "skillId": "mx4fv3sct35fj0sx",
+    "date": "2026-11-27",
+    "text": "Invoice PDF generation shipped",
+    "id": "mx4fv3sel5m9ujwh",
+    "createdAt": "2026-12-01T08:32:17.390Z",
+    "updatedAt": "2026-12-01T08:32:17.390Z"
+   },
+   {
+    "skillId": "mx4fv3scxyvyzxlz",
+    "date": "2026-11-23",
+    "text": "Long run 22 km",
+    "value": 22,
+    "unit": "km",
+    "id": "mx4fv3semmshftn9",
+    "createdAt": "2026-12-01T08:32:17.390Z",
+    "updatedAt": "2026-12-01T08:32:17.390Z"
+   },
+   {
+    "skillId": "mx4fv3sc3eegtz18",
+    "date": "2026-11-28",
+    "text": "Squat 70 kg × 5",
+    "value": 70,
+    "unit": "kg",
+    "id": "mx4fv3sestt2aviv",
+    "createdAt": "2026-12-01T08:32:17.390Z",
+    "updatedAt": "2026-12-01T08:32:17.390Z"
+   },
+   {
+    "skillId": "mx4fv3sc2znwkidd",
+    "date": "2026-11-19",
+    "text": "Client approved the dashboard redesign in one round",
+    "id": "mx4fv3sew160l2bt",
+    "createdAt": "2026-12-01T08:32:17.390Z",
+    "updatedAt": "2026-12-01T08:32:17.390Z"
+   }
+  ],
+  "assessments": [],
+  "people": [
+   {
+    "name": "Mom",
+    "circle": "family",
+    "closeness": 5,
+    "wantCloser": false,
+    "contactEveryDays": 2,
+    "lastContact": "2026-11-30",
+    "id": "mx4fv3sev2hv9vy3",
+    "createdAt": "2026-12-01T08:32:17.390Z",
+    "updatedAt": "2026-12-01T08:32:17.390Z"
+   },
+   {
+    "name": "Dad",
+    "circle": "family",
+    "closeness": 5,
+    "wantCloser": false,
+    "contactEveryDays": 3,
+    "lastContact": "2026-11-29",
+    "id": "mx4fv3sfgyeusqy2",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "name": "Co-founder",
+    "circle": "partner",
+    "closeness": 4,
+    "wantCloser": false,
+    "contactEveryDays": 1,
+    "lastContact": "2026-11-30",
+    "id": "mx4fv3sfp6bmtpki",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "name": "Aarav",
+    "circle": "close",
+    "closeness": 4,
+    "wantCloser": true,
+    "contactEveryDays": 5,
+    "lastContact": "2026-11-27",
+    "id": "mx4fv3sh33gabm1m",
+    "createdAt": "2026-12-01T08:32:17.393Z",
+    "updatedAt": "2026-12-01T08:32:17.393Z"
+   },
+   {
+    "name": "Gym buddy",
+    "circle": "gym",
+    "closeness": 3,
+    "wantCloser": false,
+    "contactEveryDays": 7,
+    "lastContact": "2026-11-22",
+    "id": "mx4fv3situny2y10",
+    "createdAt": "2026-12-01T08:32:17.394Z",
+    "updatedAt": "2026-12-01T08:32:17.394Z"
+   },
+   {
+    "name": "College crew",
+    "circle": "college",
+    "closeness": 3,
+    "wantCloser": true,
+    "contactEveryDays": 10,
+    "lastContact": "2026-11-19",
+    "id": "mx4fv3sj37akja86",
+    "createdAt": "2026-12-01T08:32:17.395Z",
+    "updatedAt": "2026-12-01T08:32:17.395Z"
+   },
+   {
+    "name": "Retail client",
+    "circle": "client",
+    "closeness": 2,
+    "wantCloser": false,
+    "contactEveryDays": 10,
+    "lastContact": "2026-11-15",
+    "id": "mx4fv3sjfe9g9sn4",
+    "createdAt": "2026-12-01T08:32:17.395Z",
+    "updatedAt": "2026-12-01T08:32:17.395Z"
+   },
+   {
+    "name": "Mentor",
+    "circle": "other",
+    "closeness": 3,
+    "wantCloser": true,
+    "contactEveryDays": 14,
+    "notes": "Last time: coffee. They asked about the agency.",
+    "lastContact": "2026-11-10",
+    "id": "mx4fv3skcmriiqkf",
+    "createdAt": "2026-12-01T08:32:17.396Z",
+    "updatedAt": "2026-12-01T08:32:17.396Z"
+   }
+  ],
+  "contacts": [
+   {
+    "personId": "mx4fv3sfgyeusqy2",
+    "date": "2026-11-29",
+    "kind": "text",
+    "id": "mx4fv3sfba9cwcc8",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "personId": "mx4fv3sfgyeusqy2",
+    "date": "2026-11-23",
+    "kind": "text",
+    "id": "mx4fv3sfncvva4mt",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "personId": "mx4fv3sev2hv9vy3",
+    "date": "2026-11-24",
+    "kind": "text",
+    "id": "mx4fv3sfouhaewkh",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "personId": "mx4fv3sev2hv9vy3",
+    "date": "2026-11-30",
+    "kind": "meet",
+    "id": "mx4fv3sfwodmbg8k",
+    "createdAt": "2026-12-01T08:32:17.391Z",
+    "updatedAt": "2026-12-01T08:32:17.391Z"
+   },
+   {
+    "personId": "mx4fv3sfp6bmtpki",
+    "date": "2026-11-30",
+    "kind": "meet",
+    "id": "mx4fv3sg7d5ctzyb",
+    "createdAt": "2026-12-01T08:32:17.392Z",
+    "updatedAt": "2026-12-01T08:32:17.392Z"
+   },
+   {
+    "personId": "mx4fv3sfp6bmtpki",
+    "date": "2026-11-24",
+    "kind": "text",
+    "id": "mx4fv3sgs00ueqot",
+    "createdAt": "2026-12-01T08:32:17.392Z",
+    "updatedAt": "2026-12-01T08:32:17.392Z"
+   },
+   {
+    "personId": "mx4fv3sh33gabm1m",
+    "date": "2026-11-27",
+    "kind": "meet",
+    "id": "mx4fv3sh1epug5he",
+    "createdAt": "2026-12-01T08:32:17.393Z",
+    "updatedAt": "2026-12-01T08:32:17.393Z"
+   },
+   {
+    "personId": "mx4fv3situny2y10",
+    "date": "2026-11-22",
+    "kind": "call",
+    "id": "mx4fv3sie29y4jtj",
+    "createdAt": "2026-12-01T08:32:17.394Z",
+    "updatedAt": "2026-12-01T08:32:17.394Z"
+   },
+   {
+    "personId": "mx4fv3sh33gabm1m",
+    "date": "2026-11-21",
+    "kind": "text",
+    "id": "mx4fv3sifrll1n6k",
+    "createdAt": "2026-12-01T08:32:17.394Z",
+    "updatedAt": "2026-12-01T08:32:17.394Z"
+   },
+   {
+    "personId": "mx4fv3situny2y10",
+    "date": "2026-11-16",
+    "kind": "text",
+    "id": "mx4fv3siv42qxgqy",
+    "createdAt": "2026-12-01T08:32:17.394Z",
+    "updatedAt": "2026-12-01T08:32:17.394Z"
+   },
+   {
+    "personId": "mx4fv3sjfe9g9sn4",
+    "date": "2026-11-15",
+    "kind": "meet",
+    "id": "mx4fv3sj8ipoy23v",
+    "createdAt": "2026-12-01T08:32:17.395Z",
+    "updatedAt": "2026-12-01T08:32:17.395Z"
+   },
+   {
+    "personId": "mx4fv3sj37akja86",
+    "date": "2026-11-19",
+    "kind": "call",
+    "id": "mx4fv3sjaqt7u7lf",
+    "createdAt": "2026-12-01T08:32:17.395Z",
+    "updatedAt": "2026-12-01T08:32:17.395Z"
+   },
+   {
+    "personId": "mx4fv3skcmriiqkf",
+    "date": "2026-11-10",
+    "kind": "call",
+    "note": "Coffee. They asked about the agency.",
+    "id": "mx4fv3skwrkjumdf",
+    "createdAt": "2026-12-01T08:32:17.396Z",
+    "updatedAt": "2026-12-01T08:32:17.396Z"
+   }
+  ],
+  "books": [
+   {
+    "title": "Deep Work",
+    "author": "Cal Newport",
+    "status": "reading",
+    "id": "mx4fv3skop6gyz5p",
+    "createdAt": "2026-12-01T08:32:17.396Z",
+    "updatedAt": "2026-12-01T08:32:17.396Z"
+   },
+   {
+    "title": "The Almanack of Naval Ravikant",
+    "author": "Eric Jorgenson",
+    "status": "wishlist",
+    "id": "mx4fv3sl31tjcdx4",
+    "createdAt": "2026-12-01T08:32:17.397Z",
+    "updatedAt": "2026-12-01T08:32:17.397Z"
+   },
+   {
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "status": "done",
+    "id": "mx4fv3sl7egbr0ew",
+    "createdAt": "2026-12-01T08:32:17.397Z",
+    "updatedAt": "2026-12-01T08:32:17.397Z"
+   }
+  ],
+  "lessons": [
+   {
+    "bookId": "mx4fv3skop6gyz5p",
+    "text": "Schedule the block, don't decide in the moment.",
+    "appliedCount": 4,
+    "lastApplied": "2026-11-30",
+    "id": "mx4fv3skjp8rtck0",
+    "createdAt": "2026-12-01T08:32:17.396Z",
+    "updatedAt": "2026-12-01T08:32:17.396Z"
+   },
+   {
+    "bookId": "mx4fv3sl7egbr0ew",
+    "text": "Never miss twice.",
+    "appliedCount": 1,
+    "lastApplied": "2026-11-25",
+    "id": "mx4fv3sl6oyb3j87",
+    "createdAt": "2026-12-01T08:32:17.397Z",
+    "updatedAt": "2026-12-01T08:32:17.397Z"
+   },
+   {
+    "bookId": "mx4fv3skop6gyz5p",
+    "text": "Shallow work expands to fill the time you leave it.",
+    "appliedCount": 1,
+    "lastApplied": "2026-11-25",
+    "id": "mx4fv3slkbjt7n7s",
+    "createdAt": "2026-12-01T08:32:17.397Z",
+    "updatedAt": "2026-12-01T08:32:17.397Z"
+   },
+   {
+    "bookId": "mx4fv3sl7egbr0ew",
+    "text": "Make it obvious: lay out gym clothes the night before.",
+    "appliedCount": 4,
+    "lastApplied": "2026-11-30",
+    "id": "mx4fv3slyyj4r4xd",
+    "createdAt": "2026-12-01T08:32:17.397Z",
+    "updatedAt": "2026-12-01T08:32:17.397Z"
+   }
+  ],
+  "lore": [],
+  "prompts": [
+   {
+    "kind": "nightly",
+    "model": "Haiku",
+    "promptMd": "You are the game master of Chronicle, a real-life RPG. The player logs each night; you write the next morning.\n\nReply ONLY in this format, with these exact headers:\n\n## BRIEF\nA letter to the player for tomorrow morning, 150-400 words, second person, direct and warm. Use the numbers.\n\n## AFFIRMATIONS\n- Two lines. Each must contain a specific number or noun from the player's own log.\n\n## QUESTS\n- [Pillar] quest text | reward: real-life reward\n\n## STATS\nPillar +N (or -N), one per line, from the day's routines and numbers. Skills as Name A -> B when you change a ranking.\n\n## WARNINGS\n- Streaks at risk, patterns heading the wrong way.\n\n## INSIGHTS\n- One pattern you noticed across the last two weeks.\n\n## LESSON\nOne sentence: a lesson from a book the player is reading, applied to tomorrow.\n\n---\n\n# State of Me\n\n**Jaineel**, 20, Ahmedabad. Final-year CS student who runs a two-person web agency on the side. Started Chronicle 22 days ago.\n\n## Where I am\n- Body: training for a sub-4 marathon (week 11 of 22, long run 22 km). Gym Mon-Sat, squat 70 kg. Weight 72.4 kg, down from 73.1.\n- Skin: evening routine held for a week for the first time. Dermatologist follow-up next month.\n- Mind: 7 of 12 books this year. Journal every night since Day 1. Weekly friend call, 8 weeks running.\n- Work: invoicing module due Friday. CGPA 7.9, target 8.5.\n- Dopamine: screen time 100-190 minutes a day, target under 120. Three phone-free evenings in a row.\n\n## Patterns the game master has noticed\n- Sleep under 6.5 h is followed by an energy rating of 3 every time.\n- Deep work happens when the block is scheduled the night before, almost never otherwise.\n- Gym streak survives travel only when the bag is packed the night before.\n\n## People\n- Family daily. Co-founder daily. Aarav every few days. Mentor fading: 3 weeks quiet.\n\n## Voice\n- Direct, warm, no exclamation marks. Numbers over adjectives. One lesson a day, never a lecture.\n\n\n---\n\n# Last 14 days\n(14 compressed day logs)\n\n# Tonight, Day 23\n- Routines done: Gym, Run 8 km at 5:52, Evening skincare, Sunscreen, One line in the journal, Read 20 pages, Phone-free evening\n- Routines skipped: Deep work, two hours\n- Weight 72.4 kg · Sleep 6.5 h · Mood 4/5 · Energy 3/5 · Screen 2:10\n- Meals: Oats, banana · Dal rice · Paneer wrap · Protein shake\n- Felt: Tired but steady. The run was the best part of the day.\n- Lesson applied (Deep Work): Scheduled the 9 to 11 block the night before.\n",
+    "replyMd": "## BRIEF\nDay 23. Yesterday you ran 8 km at 5:52 and closed your first full week of evening skincare, which is the longest you have held that routine. Sleep was 6.5 hours again; three short nights in a row is where your energy ratings start to drop, and the log shows it, a 3 after every one of them.\n\nWork took a hit. Two days without a deep-work block, and the invoicing module slips to next week if that becomes three. Today is a focus day: protect the 9 to 11 block before anything else, then an easy 5 km to keep the legs loose for Sunday's long run. You are 11 weeks out from the marathon and 20 seconds a kilometre faster than in September.\n\nThe Mentor branch has gone quiet for three weeks; one message today costs you nothing and keeps a door open.\n\n## AFFIRMATIONS\n- Twenty-three nights in a row. You are already the person you said you wanted to become.\n- Your Body pillar has climbed 2.1 levels since Day 1, mostly on 6 AM starts nobody saw.\n\n## QUESTS\n- [Work] Two hours of deep work on the invoicing module | reward: ships Friday\n- [Body] Easy 5 km at 6:00 pace | reward: week 11 of 22 stays on plan\n- [Mind] Message Mentor, one line is enough | reward: Mind goes up by 2\n\n## STATS\nBody +2\nSkin 0\nMind -1\nWork +3\nDopamine +1\nRunning 62 -> 62\n\n## WARNINGS\n- Gym streak at risk: one shield left this week.\n\n## INSIGHTS\n- Late nights are followed by energy 3. Three of three this week.\n\n## LESSON\nFrom Deep Work: schedule the block, don't decide in the moment.\n",
+    "parsedOk": true,
+    "tokensEst": 608,
+    "sentAt": "2026-11-30T16:30:00.000Z",
+    "repliedAt": "2026-11-30T16:30:00.000Z",
+    "subject": "2026-11-30",
+    "id": "mx4fv3sa6xl6zgtv",
+    "createdAt": "2026-12-01T08:32:17.386Z",
+    "updatedAt": "2026-12-01T08:32:17.386Z"
+   }
+  ],
+  "digests": [],
+  "photos": [],
+  "notes": [],
+  "timetable": [],
+  "webNodes": [],
+  "webEdges": [],
+  "dated": [
+   {
+    "text": "Call with the dental clinic",
+    "kind": "event",
+    "date": "2026-12-02",
+    "time": "10:00",
+    "area": "work",
+    "id": "mx4fv3soc5kswl2f",
+    "createdAt": "2026-12-01T08:32:17.400Z",
+    "updatedAt": "2026-12-01T08:32:17.400Z"
+   },
+   {
+    "text": "Send two references to the cafe owner",
+    "kind": "follow-up",
+    "date": "2026-11-29",
+    "area": "work",
+    "person": "Cafe, Bodakdev",
+    "id": "mx4fv3socmt3tv21",
+    "createdAt": "2026-12-01T08:32:17.400Z",
+    "updatedAt": "2026-12-01T08:32:17.400Z"
+   },
+   {
+    "text": "Phone bill",
+    "kind": "bill",
+    "date": "2026-12-04",
+    "area": "money",
+    "id": "mx4fv3soetq8vez0",
+    "createdAt": "2026-12-01T08:32:17.400Z",
+    "updatedAt": "2026-12-01T08:32:17.400Z"
+   },
+   {
+    "text": "Operating systems mid-sem",
+    "kind": "exam",
+    "date": "2026-12-13",
+    "time": "09:30",
+    "hoursLeft": 18,
+    "area": "learning",
+    "id": "mx4fv3sp2ei3eo8z",
+    "createdAt": "2026-12-01T08:32:17.401Z",
+    "updatedAt": "2026-12-01T08:32:17.401Z"
+   },
+   {
+    "text": "Booking page for the dental clinic",
+    "kind": "deadline",
+    "date": "2026-12-05",
+    "hoursLeft": 6,
+    "area": "work",
+    "id": "mx4fv3spguzga3f6",
+    "createdAt": "2026-12-01T08:32:17.401Z",
+    "updatedAt": "2026-12-01T08:32:17.401Z"
+   }
+  ],
+  "pages": [
+   {
+    "title": "Agency leads",
+    "area": "work",
+    "by": "you",
+    "summary": "Who is in talks and the next step with each.",
+    "body": "| Lead | Stage | Next step |\n| --- | --- | --- |\n| Dental clinic, Satellite | Proposal sent | Call on Thursday |\n| Cafe, Bodakdev | First meeting done | Send two references |\n| Tuition centre | Cold | Message the owner |",
+    "id": "mx4fv3sp7jpk1jmz",
+    "createdAt": "2026-12-01T08:32:17.401Z",
+    "updatedAt": "2026-11-25T00:30:00.000Z"
+   },
+   {
+    "title": "Study plan: Operating systems",
+    "area": "learning",
+    "by": "claude",
+    "summary": "Four weeks to the mid-sem, one unit a week.",
+    "body": "## Weeks\n1. Processes and threads\n2. Scheduling\n3. Memory and paging\n4. File systems, then two past papers\n\n## Daily\n- 50 minutes of new material before 10:00.\n- Cards for the day before, every evening.",
+    "id": "mx4fv3spoqhtijbq",
+    "createdAt": "2026-12-01T08:32:17.401Z",
+    "updatedAt": "2026-11-28T00:30:00.000Z"
+   },
+   {
+    "title": "Training program",
+    "area": "body",
+    "by": "claude",
+    "pinned": true,
+    "summary": "Six-day split and the rule for adding weight.",
+    "body": "## Split\n- Mon, Thu: push (bench, overhead press, dips)\n- Tue, Fri: pull (rows, pull-ups, curls)\n- Wed, Sat: legs, then an easy 5 km\n\n## Rules\n- Add 2.5 kg once every set reaches 8 reps.\n- Deload every sixth week.\n- Miss a day: do it the next day, never skip legs twice.",
+    "id": "mx4fv3spsccik5bv",
+    "createdAt": "2026-12-01T08:32:17.401Z",
+    "updatedAt": "2026-12-01T00:30:00.000Z"
+   }
+  ],
+  "trackers": [
+   {
+    "name": "Bench press",
+    "unit": "kg",
+    "area": "body",
+    "better": "up",
+    "target": 80,
+    "id": "mx4fv3sq7yt0y9nh",
+    "createdAt": "2026-12-01T08:32:17.402Z",
+    "updatedAt": "2026-12-01T08:32:17.402Z"
+   },
+   {
+    "name": "5 km run",
+    "unit": "min",
+    "area": "body",
+    "better": "down",
+    "target": 25,
+    "id": "mx4fv3sws1c7y7wc",
+    "createdAt": "2026-12-01T08:32:17.408Z",
+    "updatedAt": "2026-12-01T08:32:17.408Z"
+   },
+   {
+    "name": "Mock test score",
+    "unit": "%",
+    "area": "learning",
+    "better": "up",
+    "target": 85,
+    "id": "mx4fv3sy0ydtnr98",
+    "createdAt": "2026-12-01T08:32:17.410Z",
+    "updatedAt": "2026-12-01T08:32:17.410Z"
+   }
+  ],
+  "trackerEntries": [
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-11",
+    "value": 57.8,
+    "id": "mx4fv3sq96oslre5",
+    "createdAt": "2026-12-01T08:32:17.402Z",
+    "updatedAt": "2026-12-01T08:32:17.402Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-03",
+    "value": 54.4,
+    "id": "mx4fv3sqo1623euy",
+    "createdAt": "2026-12-01T08:32:17.402Z",
+    "updatedAt": "2026-12-01T08:32:17.402Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-07",
+    "value": 55.7,
+    "id": "mx4fv3sqq3n9dvr5",
+    "createdAt": "2026-12-01T08:32:17.402Z",
+    "updatedAt": "2026-12-01T08:32:17.402Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-23",
+    "value": 61.3,
+    "id": "mx4fv3sr72bcllkk",
+    "createdAt": "2026-12-01T08:32:17.403Z",
+    "updatedAt": "2026-12-01T08:32:17.403Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-19",
+    "value": 60.5,
+    "id": "mx4fv3sr7dioztmh",
+    "createdAt": "2026-12-01T08:32:17.403Z",
+    "updatedAt": "2026-12-01T08:32:17.403Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-27",
+    "value": 62.7,
+    "id": "mx4fv3srom203bxw",
+    "createdAt": "2026-12-01T08:32:17.403Z",
+    "updatedAt": "2026-12-01T08:32:17.403Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-11-15",
+    "value": 59.2,
+    "id": "mx4fv3srv3zn2t1e",
+    "createdAt": "2026-12-01T08:32:17.403Z",
+    "updatedAt": "2026-12-01T08:32:17.403Z"
+   },
+   {
+    "trackerId": "mx4fv3sq7yt0y9nh",
+    "date": "2026-12-01",
+    "value": 64,
+    "id": "mx4fv3sve14ggfnf",
+    "createdAt": "2026-12-01T08:32:17.407Z",
+    "updatedAt": "2026-12-01T08:32:17.407Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-11-16",
+    "value": 28.7,
+    "id": "mx4fv3swfxlfpfrz",
+    "createdAt": "2026-12-01T08:32:17.408Z",
+    "updatedAt": "2026-12-01T08:32:17.408Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-11-06",
+    "value": 29.4,
+    "id": "mx4fv3swncm31rc4",
+    "createdAt": "2026-12-01T08:32:17.408Z",
+    "updatedAt": "2026-12-01T08:32:17.408Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-11-11",
+    "value": 29.1,
+    "id": "mx4fv3swqu1m7lkt",
+    "createdAt": "2026-12-01T08:32:17.408Z",
+    "updatedAt": "2026-12-01T08:32:17.408Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-11-21",
+    "value": 28.4,
+    "id": "mx4fv3sx1krtucud",
+    "createdAt": "2026-12-01T08:32:17.409Z",
+    "updatedAt": "2026-12-01T08:32:17.409Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-12-01",
+    "value": 28,
+    "id": "mx4fv3sx79g916y8",
+    "createdAt": "2026-12-01T08:32:17.409Z",
+    "updatedAt": "2026-12-01T08:32:17.409Z"
+   },
+   {
+    "trackerId": "mx4fv3sws1c7y7wc",
+    "date": "2026-11-26",
+    "value": 28.3,
+    "id": "mx4fv3sxz0b1dtu0",
+    "createdAt": "2026-12-01T08:32:17.409Z",
+    "updatedAt": "2026-12-01T08:32:17.409Z"
+   },
+   {
+    "trackerId": "mx4fv3sy0ydtnr98",
+    "date": "2026-11-24",
+    "value": 67,
+    "id": "mx4fv3syqi31kxuf",
+    "createdAt": "2026-12-01T08:32:17.410Z",
+    "updatedAt": "2026-12-01T08:32:17.410Z"
+   },
+   {
+    "trackerId": "mx4fv3sy0ydtnr98",
+    "date": "2026-11-10",
+    "value": 62.2,
+    "id": "mx4fv3syrklsk10g",
+    "createdAt": "2026-12-01T08:32:17.410Z",
+    "updatedAt": "2026-12-01T08:32:17.410Z"
+   },
+   {
+    "trackerId": "mx4fv3sy0ydtnr98",
+    "date": "2026-11-17",
+    "value": 62.8,
+    "id": "mx4fv3syt62ngvuq",
+    "createdAt": "2026-12-01T08:32:17.410Z",
+    "updatedAt": "2026-12-01T08:32:17.410Z"
+   },
+   {
+    "trackerId": "mx4fv3sy0ydtnr98",
+    "date": "2026-12-01",
+    "value": 69.9,
+    "id": "mx4fv3szam5xdj86",
+    "createdAt": "2026-12-01T08:32:17.411Z",
+    "updatedAt": "2026-12-01T08:32:17.411Z"
+   }
+  ],
+  "cards": [
+   {
+    "deck": "Operating systems",
+    "front": "What is a context switch?",
+    "back": "Saving the state of the running process and loading the state of the next one, so the CPU can change what it runs.",
+    "due": "2026-12-01",
+    "interval": 3,
+    "ease": 2.5,
+    "reps": 2,
+    "lapses": 0,
+    "lastReviewed": "2026-11-28",
+    "from": "talk",
+    "id": "mx4fv3sz1ol5jenl",
+    "createdAt": "2026-12-01T08:32:17.411Z",
+    "updatedAt": "2026-12-01T08:32:17.411Z"
+   },
+   {
+    "deck": "Operating systems",
+    "front": "What does a page table map?",
+    "back": "Virtual page numbers to physical frame numbers.",
+    "due": "2026-12-01",
+    "interval": 0,
+    "ease": 2.5,
+    "reps": 0,
+    "lapses": 0,
+    "from": "talk",
+    "id": "mx4fv3sz38rzmt4v",
+    "createdAt": "2026-12-01T08:32:17.411Z",
+    "updatedAt": "2026-12-01T08:32:17.411Z"
+   },
+   {
+    "deck": "Operating systems",
+    "front": "Why can round robin starve nothing?",
+    "back": "Every ready process gets a time slice in turn, so the wait is bounded by the queue length times the slice.",
+    "due": "2026-12-02",
+    "interval": 6,
+    "ease": 2.5,
+    "reps": 3,
+    "lapses": 0,
+    "lastReviewed": "2026-11-26",
+    "from": "talk",
+    "id": "mx4fv3sz7hezgcgu",
+    "createdAt": "2026-12-01T08:32:17.411Z",
+    "updatedAt": "2026-12-01T08:32:17.411Z"
+   },
+   {
+    "deck": "Operating systems",
+    "front": "Which four conditions together make a deadlock possible?",
+    "back": "Mutual exclusion, hold and wait, no preemption, circular wait.",
+    "due": "2026-12-01",
+    "interval": 1,
+    "ease": 2.5,
+    "reps": 1,
+    "lapses": 0,
+    "lastReviewed": "2026-11-30",
+    "from": "talk",
+    "id": "mx4fv3szbos3lfy7",
+    "createdAt": "2026-12-01T08:32:17.411Z",
+    "updatedAt": "2026-12-01T08:32:17.411Z"
+   },
+   {
+    "deck": "Operating systems",
+    "front": "What is thrashing?",
+    "back": "The system spends more time swapping pages in and out than running processes, because working sets do not fit in memory.",
+    "due": "2026-12-05",
+    "interval": 9,
+    "ease": 2.5,
+    "reps": 3,
+    "lapses": 0,
+    "lastReviewed": "2026-11-26",
+    "from": "talk",
+    "id": "mx4fv3t07v3ri8om",
+    "createdAt": "2026-12-01T08:32:17.412Z",
+    "updatedAt": "2026-12-01T08:32:17.412Z"
+   },
+   {
+    "deck": "Operating systems",
+    "front": "Internal against external fragmentation?",
+    "back": "Internal: wasted space inside an allocated block. External: free memory split into pieces too small to use.",
+    "due": "2026-12-10",
+    "interval": 14,
+    "ease": 2.5,
+    "reps": 4,
+    "lapses": 0,
+    "lastReviewed": "2026-11-26",
+    "from": "talk",
+    "id": "mx4fv3t0qje256rx",
+    "createdAt": "2026-12-01T08:32:17.412Z",
+    "updatedAt": "2026-12-01T08:32:17.412Z"
+   }
+  ],
+  "goalNotes": [
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "do",
+    "text": "Long run every Sunday, before 7",
+    "date": "2026-11-11",
+    "from": "you",
+    "id": "mx4fv3ru8xgrouip",
+    "createdAt": "2026-11-11T00:30:00.000Z",
+    "updatedAt": "2026-11-11T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "do",
+    "text": "Strength twice a week, legs first",
+    "date": "2026-11-11",
+    "from": "you",
+    "id": "mx4fv3rut7jxhosx",
+    "createdAt": "2026-11-11T00:30:00.000Z",
+    "updatedAt": "2026-11-11T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "advice",
+    "text": "Move the tempo run to Wednesday so Sunday stays fresh",
+    "date": "2026-11-28",
+    "from": "claude",
+    "id": "mx4fv3rvgfthql83",
+    "createdAt": "2026-11-28T00:30:00.000Z",
+    "updatedAt": "2026-11-28T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "dont",
+    "text": "No two hard days in a row",
+    "date": "2026-11-13",
+    "from": "you",
+    "id": "mx4fv3rvi63f0r74",
+    "createdAt": "2026-11-13T00:30:00.000Z",
+    "updatedAt": "2026-11-13T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "dont",
+    "text": "No new shoes inside the last three weeks",
+    "date": "2026-11-25",
+    "from": "claude",
+    "id": "mx4fv3rvxuxlig69",
+    "createdAt": "2026-11-25T00:30:00.000Z",
+    "updatedAt": "2026-11-25T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rn39kwb0fj",
+    "kind": "advice",
+    "text": "Book the half marathon in week 14 as a test",
+    "date": "2026-11-22",
+    "from": "claude",
+    "closedAt": "2026-11-24T00:30:00.000Z",
+    "outcome": "done",
+    "id": "mx4fv3rvyqkst1h2",
+    "createdAt": "2026-11-22T00:30:00.000Z",
+    "updatedAt": "2026-11-22T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rq2wthg7xc",
+    "kind": "dont",
+    "text": "No new features until sending works end to end",
+    "date": "2026-11-27",
+    "from": "claude",
+    "id": "mx4fv3rw8u79i8ml",
+    "createdAt": "2026-11-27T00:30:00.000Z",
+    "updatedAt": "2026-11-27T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rq2wthg7xc",
+    "kind": "do",
+    "text": "Two deep-work hours before any client message",
+    "date": "2026-11-19",
+    "from": "you",
+    "id": "mx4fv3rwnm2a7f7w",
+    "createdAt": "2026-11-19T00:30:00.000Z",
+    "updatedAt": "2026-11-19T00:30:00.000Z"
+   },
+   {
+    "goalId": "mx4fv3rq2wthg7xc",
+    "kind": "advice",
+    "text": "Send one real invoice to a friendly client this week",
+    "date": "2026-11-29",
+    "from": "claude",
+    "id": "mx4fv3rx2h8dqeof",
+    "createdAt": "2026-11-29T00:30:00.000Z",
+    "updatedAt": "2026-11-29T00:30:00.000Z"
+   }
+  ],
+  "checkins": [
+   {
+    "date": "2026-11-26",
+    "at": "2026-11-26T16:30:00.000Z",
+    "mood": 4,
+    "energy": 4,
+    "feelings": [
+     "proud"
+    ],
+    "note": "Long run done before the heat.",
+    "by": "claude",
+    "id": "mx4fv3rs6pv0i2zs",
+    "createdAt": "2026-11-26T16:30:00.000Z",
+    "updatedAt": "2026-11-26T16:30:00.000Z"
+   },
+   {
+    "date": "2026-11-25",
+    "at": "2026-11-25T15:30:00.000Z",
+    "mood": 3,
+    "energy": 3,
+    "feelings": [
+     "flat"
+    ],
+    "note": "Nothing wrong, nothing moving.",
+    "by": "you",
+    "id": "mx4fv3rsvg4imwh1",
+    "createdAt": "2026-11-25T15:30:00.000Z",
+    "updatedAt": "2026-11-25T15:30:00.000Z"
+   },
+   {
+    "date": "2026-11-27",
+    "at": "2026-11-27T17:30:00.000Z",
+    "mood": 2,
+    "energy": 2,
+    "feelings": [
+     "anxious",
+     "tired"
+    ],
+    "note": "Client went quiet on the invoice. Slept five hours.",
+    "by": "claude",
+    "id": "mx4fv3rt8rq8zs9i",
+    "createdAt": "2026-11-27T17:30:00.000Z",
+    "updatedAt": "2026-11-27T17:30:00.000Z"
+   },
+   {
+    "date": "2026-11-29",
+    "at": "2026-11-29T15:30:00.000Z",
+    "mood": 4,
+    "energy": 3,
+    "feelings": [
+     "calm"
+    ],
+    "note": "Phone stayed in the drawer all evening.",
+    "by": "you",
+    "id": "mx4fv3rtatdgwb49",
+    "createdAt": "2026-11-29T15:30:00.000Z",
+    "updatedAt": "2026-11-29T15:30:00.000Z"
+   },
+   {
+    "date": "2026-12-01",
+    "at": "2026-12-01T03:30:00.000Z",
+    "mood": 3,
+    "energy": 2,
+    "feelings": [
+     "tired"
+    ],
+    "note": "Short night.",
+    "by": "you",
+    "id": "mx4fv3rthodsjurf",
+    "createdAt": "2026-12-01T03:30:00.000Z",
+    "updatedAt": "2026-12-01T03:30:00.000Z"
+   },
+   {
+    "date": "2026-11-30",
+    "at": "2026-11-30T16:30:00.000Z",
+    "mood": 4,
+    "energy": 4,
+    "feelings": [
+     "hopeful"
+    ],
+    "by": "you",
+    "id": "mx4fv3rtrgfivbnl",
+    "createdAt": "2026-11-30T16:30:00.000Z",
+    "updatedAt": "2026-11-30T16:30:00.000Z"
+   },
+   {
+    "date": "2026-11-28",
+    "at": "2026-11-28T14:30:00.000Z",
+    "mood": 3,
+    "energy": 3,
+    "feelings": [
+     "restless"
+    ],
+    "by": "you",
+    "id": "mx4fv3rtzpqy1onz",
+    "createdAt": "2026-11-28T14:30:00.000Z",
+    "updatedAt": "2026-11-28T14:30:00.000Z"
+   },
+   {
+    "date": "2026-12-01",
+    "at": "2026-12-01T09:30:00.000Z",
+    "mood": 4,
+    "energy": 4,
+    "feelings": [
+     "focused"
+    ],
+    "note": "Two clean hours on the invoicing module.",
+    "by": "claude",
+    "id": "mx4fv3rua87xw7ip",
+    "createdAt": "2026-12-01T09:30:00.000Z",
+    "updatedAt": "2026-12-01T09:30:00.000Z"
+   }
+  ],
+  "calendarLinks": [],
+  "todos": [
+   {
+    "text": "Renew bike insurance",
+    "list": "errands",
+    "due": "2026-11-29",
+    "priority": 1,
+    "by": "claude",
+    "id": "mx4fv3t32ikwdh3v",
+    "createdAt": "2026-12-01T08:32:17.415Z",
+    "updatedAt": "2026-12-01T08:32:17.415Z"
+   },
+   {
+    "text": "Buy printer ink",
+    "list": "errands",
+    "by": "claude",
+    "id": "mx4fv3t3l3nb0huj",
+    "createdAt": "2026-12-01T08:32:17.415Z",
+    "updatedAt": "2026-12-01T08:32:17.415Z"
+   },
+   {
+    "text": "Pick up laundry",
+    "list": "errands",
+    "priority": 3,
+    "by": "you",
+    "id": "mx4fv3t3px34d1x0",
+    "createdAt": "2026-12-01T08:32:17.415Z",
+    "updatedAt": "2026-12-01T08:32:17.415Z"
+   },
+   {
+    "text": "Return the library book",
+    "list": "college",
+    "doneAt": "2026-12-01T03:30:00.000Z",
+    "by": "claude",
+    "id": "mx4fv3t4hwnschix",
+    "createdAt": "2026-12-01T08:32:17.416Z",
+    "updatedAt": "2026-12-01T08:32:17.416Z"
+   },
+   {
+    "text": "Email Prof Rao about the lab file",
+    "list": "college",
+    "due": "2026-12-04",
+    "by": "claude",
+    "id": "mx4fv3t4iymsxcnz",
+    "createdAt": "2026-12-01T08:32:17.416Z",
+    "updatedAt": "2026-12-01T08:32:17.416Z"
+   }
+  ],
+  "studySubjects": [
+   {
+    "name": "Discrete mathematics",
+    "code": "MA201",
+    "examDate": "2026-12-07",
+    "examTime": "08:00",
+    "sortOrder": 0,
+    "id": "mx4fv3t4h29z81to",
+    "createdAt": "2026-12-01T08:32:17.416Z",
+    "updatedAt": "2026-12-01T08:32:17.416Z"
+   },
+   {
+    "name": "Operating systems",
+    "code": "CS301",
+    "examDate": "2026-12-13",
+    "examTime": "09:30",
+    "sortOrder": 1,
+    "id": "mx4fv3t59tkb4xpy",
+    "createdAt": "2026-12-01T08:32:17.417Z",
+    "updatedAt": "2026-12-01T08:32:17.417Z"
+   },
+   {
+    "name": "Engineering economics",
+    "code": "HS202",
+    "sortOrder": 2,
+    "id": "mx4fv3t71lgnc2ud",
+    "createdAt": "2026-12-01T08:32:17.419Z",
+    "updatedAt": "2026-12-01T08:32:17.419Z"
+   }
+  ],
+  "studyTopics": [
+   {
+    "subjectId": "mx4fv3t4h29z81to",
+    "name": "Logic and proofs",
+    "level": 3,
+    "sortOrder": 0,
+    "minutes": 180,
+    "lastOn": "2026-11-28",
+    "id": "mx4fv3t4nu8l9t2u",
+    "createdAt": "2026-12-01T08:32:17.416Z",
+    "updatedAt": "2026-12-01T08:32:17.416Z"
+   },
+   {
+    "subjectId": "mx4fv3t4h29z81to",
+    "name": "Combinatorics",
+    "level": 1,
+    "sortOrder": 2,
+    "minutes": 45,
+    "lastOn": "2026-11-23",
+    "id": "mx4fv3t59i221klv",
+    "createdAt": "2026-12-01T08:32:17.417Z",
+    "updatedAt": "2026-12-01T08:32:17.417Z"
+   },
+   {
+    "subjectId": "mx4fv3t4h29z81to",
+    "name": "Sets and relations",
+    "level": 2,
+    "sortOrder": 1,
+    "minutes": 120,
+    "lastOn": "2026-11-26",
+    "id": "mx4fv3t5nnk352cx",
+    "createdAt": "2026-12-01T08:32:17.417Z",
+    "updatedAt": "2026-12-01T08:32:17.417Z"
+   },
+   {
+    "subjectId": "mx4fv3t4h29z81to",
+    "name": "Graph theory",
+    "level": 1,
+    "sortOrder": 3,
+    "minutes": 30,
+    "lastOn": "2026-11-29",
+    "id": "mx4fv3t5pjdfl8g6",
+    "createdAt": "2026-12-01T08:32:17.417Z",
+    "updatedAt": "2026-12-01T08:32:17.417Z"
+   },
+   {
+    "subjectId": "mx4fv3t4h29z81to",
+    "name": "Recurrences",
+    "level": 0,
+    "sortOrder": 4,
+    "id": "mx4fv3t5wtt8z4oo",
+    "createdAt": "2026-12-01T08:32:17.417Z",
+    "updatedAt": "2026-12-01T08:32:17.417Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "Scheduling",
+    "level": 2,
+    "sortOrder": 1,
+    "minutes": 90,
+    "lastOn": "2026-11-30",
+    "id": "mx4fv3t619t0y13q",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "Deadlocks",
+    "level": 1,
+    "sortOrder": 3,
+    "minutes": 25,
+    "lastOn": "2026-11-22",
+    "id": "mx4fv3t67n6jhg36",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "Synchronisation",
+    "level": 0,
+    "sortOrder": 5,
+    "id": "mx4fv3t692j8zbjg",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "Memory and paging",
+    "level": 1,
+    "sortOrder": 2,
+    "minutes": 50,
+    "lastOn": "2026-12-01",
+    "id": "mx4fv3t6gp59nhfh",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "File systems",
+    "level": 0,
+    "sortOrder": 4,
+    "id": "mx4fv3t6kwck9kb6",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t59tkb4xpy",
+    "name": "Processes and threads",
+    "level": 3,
+    "sortOrder": 0,
+    "minutes": 150,
+    "lastOn": "2026-11-25",
+    "id": "mx4fv3t6mb5j9pru",
+    "createdAt": "2026-12-01T08:32:17.418Z",
+    "updatedAt": "2026-12-01T08:32:17.418Z"
+   },
+   {
+    "subjectId": "mx4fv3t71lgnc2ud",
+    "name": "Time value of money",
+    "level": 1,
+    "sortOrder": 1,
+    "minutes": 40,
+    "lastOn": "2026-11-20",
+    "id": "mx4fv3t8lc4mh019",
+    "createdAt": "2026-12-01T08:32:17.420Z",
+    "updatedAt": "2026-12-01T08:32:17.420Z"
+   },
+   {
+    "subjectId": "mx4fv3t71lgnc2ud",
+    "name": "Demand and supply",
+    "level": 2,
+    "sortOrder": 0,
+    "minutes": 60,
+    "lastOn": "2026-11-27",
+    "id": "mx4fv3t8xasuenp0",
+    "createdAt": "2026-12-01T08:32:17.420Z",
+    "updatedAt": "2026-12-01T08:32:17.420Z"
+   },
+   {
+    "subjectId": "mx4fv3t71lgnc2ud",
+    "name": "Break-even analysis",
+    "level": 0,
+    "sortOrder": 2,
+    "id": "mx4fv3t8z37dhqmm",
+    "createdAt": "2026-12-01T08:32:17.420Z",
+    "updatedAt": "2026-12-01T08:32:17.420Z"
+   },
+   {
+    "subjectId": "mx4fv3t71lgnc2ud",
+    "name": "Depreciation",
+    "level": 0,
+    "sortOrder": 3,
+    "id": "mx4fv3t9l7tqpvwh",
+    "createdAt": "2026-12-01T08:32:17.421Z",
+    "updatedAt": "2026-12-01T08:32:17.421Z"
+   }
+  ],
+  "spends": [
+   {
+    "date": "2026-11-22",
+    "amount": 180,
+    "kind": "out",
+    "category": "food",
+    "text": "canteen thali",
+    "by": "claude",
+    "id": "mx4fv3t0hu8irpun",
+    "createdAt": "2026-12-01T08:32:17.412Z",
+    "updatedAt": "2026-12-01T08:32:17.412Z"
+   },
+   {
+    "date": "2026-11-23",
+    "amount": 500,
+    "kind": "out",
+    "category": "fuel",
+    "by": "claude",
+    "id": "mx4fv3t1837e5e1t",
+    "createdAt": "2026-12-01T08:32:17.413Z",
+    "updatedAt": "2026-12-01T08:32:17.413Z"
+   },
+   {
+    "date": "2026-11-26",
+    "amount": 650,
+    "kind": "out",
+    "category": "food",
+    "text": "dinner out",
+    "by": "claude",
+    "id": "mx4fv3t18l0zn9zb",
+    "createdAt": "2026-12-01T08:32:17.413Z",
+    "updatedAt": "2026-12-01T08:32:17.413Z"
+   },
+   {
+    "date": "2026-11-24",
+    "amount": 1500,
+    "kind": "out",
+    "category": "gym",
+    "text": "month fee",
+    "by": "claude",
+    "id": "mx4fv3t1ccwivzkk",
+    "createdAt": "2026-12-01T08:32:17.413Z",
+    "updatedAt": "2026-12-01T08:32:17.413Z"
+   },
+   {
+    "date": "2026-11-26",
+    "amount": 25000,
+    "kind": "in",
+    "category": "client",
+    "text": "landing page, first half",
+    "by": "claude",
+    "id": "mx4fv3t1xzqv1p7a",
+    "createdAt": "2026-12-01T08:32:17.413Z",
+    "updatedAt": "2026-12-01T08:32:17.413Z"
+   },
+   {
+    "date": "2026-11-25",
+    "amount": 240,
+    "kind": "out",
+    "category": "food",
+    "text": "chai and samosa with the team",
+    "by": "claude",
+    "id": "mx4fv3t1z7swqqw4",
+    "createdAt": "2026-12-01T08:32:17.413Z",
+    "updatedAt": "2026-12-01T08:32:17.413Z"
+   },
+   {
+    "date": "2026-11-30",
+    "amount": 210,
+    "kind": "out",
+    "category": "food",
+    "text": "lunch",
+    "by": "claude",
+    "id": "mx4fv3t210ue6qui",
+    "createdAt": "2026-12-01T08:32:17.414Z",
+    "updatedAt": "2026-12-01T08:32:17.414Z"
+   },
+   {
+    "date": "2026-11-28",
+    "amount": 120,
+    "kind": "out",
+    "category": "food",
+    "by": "claude",
+    "id": "mx4fv3t2ams9w547",
+    "createdAt": "2026-12-01T08:32:17.414Z",
+    "updatedAt": "2026-12-01T08:32:17.414Z"
+   },
+   {
+    "date": "2026-11-29",
+    "amount": 899,
+    "kind": "out",
+    "category": "software",
+    "text": "domain renewal",
+    "by": "claude",
+    "id": "mx4fv3t2p0vfj4j3",
+    "createdAt": "2026-12-01T08:32:17.414Z",
+    "updatedAt": "2026-12-01T08:32:17.414Z"
+   },
+   {
+    "date": "2026-11-27",
+    "amount": 300,
+    "kind": "out",
+    "category": "fuel",
+    "by": "claude",
+    "id": "mx4fv3t2pmil5njt",
+    "createdAt": "2026-12-01T08:32:17.414Z",
+    "updatedAt": "2026-12-01T08:32:17.414Z"
+   },
+   {
+    "date": "2026-11-30",
+    "amount": 400,
+    "kind": "out",
+    "category": "fuel",
+    "by": "claude",
+    "id": "mx4fv3t2pso2u3vt",
+    "createdAt": "2026-12-01T08:32:17.414Z",
+    "updatedAt": "2026-12-01T08:32:17.414Z"
+   },
+   {
+    "date": "2026-12-01",
+    "amount": 95,
+    "kind": "out",
+    "category": "food",
+    "text": "coffee",
+    "by": "claude",
+    "id": "mx4fv3t311nb7g2g",
+    "createdAt": "2026-12-01T08:32:17.415Z",
+    "updatedAt": "2026-12-01T08:32:17.415Z"
+   }
+  ],
+  "projects": [
+   {
+    "name": "Dealer invoicing module",
+    "client": "Carecay",
+    "dueDate": "2026-12-31",
+    "outcome": "Invoices issued from the suite",
+    "id": "mx4fv3t9dzgv1p0j",
+    "createdAt": "2026-12-01T08:32:17.421Z",
+    "updatedAt": "2026-12-01T08:32:17.421Z"
+   }
+  ],
+  "workSessions": [
+   {
+    "projectId": "mx4fv3t9dzgv1p0j",
+    "date": "2026-10-17",
+    "minutes": 90,
+    "text": "Line items table",
+    "by": "claude",
+    "id": "mx4fv3ta8b0vkye4",
+    "createdAt": "2026-12-01T08:32:17.422Z",
+    "updatedAt": "2026-12-01T08:32:17.422Z"
+   }
+  ]
+ }
+}

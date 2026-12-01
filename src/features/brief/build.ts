@@ -80,6 +80,10 @@ export interface BriefInput {
   /** Yesterday's check-ins. */
   checkins: readonly Pick<Checkin, 'at' | 'mood'>[];
   people: readonly Person[];
+  /** The Drive backup reminder ("Backup is 9 days old"), when it is on and the copy is old. Optional. */
+  backupNote?: string;
+  /** Daily checks missed yesterday, lower case (`src/features/coach/`). Optional. */
+  yesterdayMissed?: readonly string[];
 }
 
 const numberFormat = new Intl.NumberFormat('en-IN');
@@ -143,7 +147,8 @@ function dueSection(i: BriefInput, open: readonly DatedItem[], text: (s: string)
   const strip = <T extends BriefLine>({ key, text: t, pill, tone, tick }: T): BriefLine => ({ key, text: t, pill, tone, ...(tick ? { tick } : {}) });
   late.sort((a, b) => a.date.localeCompare(b.date));
   today.sort((a, b) => a.order.localeCompare(b.order));
-  return section('due', 'Late and due today', [...late.map(strip), ...today.map(strip)]);
+  const backup: BriefLine[] = i.backupNote ? [{ key: 'backup-drive', text: i.backupNote, tone: 'late' }] : [];
+  return section('due', 'Late and due today', [...late.map(strip), ...today.map(strip), ...backup]);
 }
 
 /** Section 3: dated items in the next 7 days and exams in the next 14, soonest first, with days left. */
@@ -199,6 +204,10 @@ function yesterdaySection(i: BriefInput, text: (s: string) => string, shownRouti
     if (typeof total.proteinG === 'number') parts.push(t.proteinG ? `${n0(total.proteinG)} of ${n0(t.proteinG)} g protein` : `${n0(total.proteinG)} g protein`);
     const meals = `${i.meals.length} ${i.meals.length === 1 ? 'meal' : 'meals'}`;
     lines.push({ key: 'food', text: parts.length ? `Food: ${parts.join(', ')}` : `Food: ${meals} logged, no numbers yet` });
+  }
+  if (i.yesterdayMissed?.length) {
+    const m = i.yesterdayMissed;
+    lines.push({ key: 'checks', text: `Checks missed: ${m.slice(0, 4).join(', ')}${m.length > 4 ? ` and ${m.length - 4} more` : ''}` });
   }
   const last = [...i.checkins].sort((a, b) => a.at.localeCompare(b.at)).pop();
   if (last) lines.push({ key: 'mood', text: `Mood ${last.mood} of 5` });

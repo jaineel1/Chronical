@@ -17,6 +17,7 @@ const ROUTE_FILES: { file: string; base: string }[] = [
 /** Screens of the claude.ai build only: elsewhere they send the player on to More. */
 const HOSTED_ONLY = new Set(['/siri', '/calendar', '/speed']);
 HOSTED_ONLY.add('/voicecheck');
+HOSTED_ONLY.add('/backup-drive');
 
 /** Two paths for one screen: `/sync` is the Vault's sync, outside the onboarding guard. */
 const SAME_SCREEN: Record<string, string> = { '/vault/sync': '/sync' };
@@ -81,5 +82,16 @@ describe('every route is reachable', () => {
   it('links only to paths the app routes', () => {
     const paths = new Set(routePaths());
     for (const p of linked(true)) expect(paths.has(p) || paths.has(Object.keys(SAME_SCREEN).find((k) => SAME_SCREEN[k] === p) ?? ''), p).toBe(true);
+  });
+});
+
+describe('the Drive backup row', () => {
+  it('sits under Backups in the claude.ai build only, with its reminder', () => {
+    const data = (hosted: boolean, note?: string) => moreGroups(hosted, { driveBackup: note }).find((g) => g.title === 'Your data')!.items;
+    expect(data(false).some((i) => i.to === '/backup-drive')).toBe(false);
+    const items = data(true, 'Backup is 9 days old');
+    const at = items.findIndex((i) => i.to === '/vault/data');
+    expect(items[at + 1]).toMatchObject({ label: 'Copy to Google Drive', to: '/backup-drive', alert: 'Backup is 9 days old' });
+    expect(data(true)[at + 1]!.alert).toBeUndefined();
   });
 });

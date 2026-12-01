@@ -7,6 +7,7 @@
  */
 import { db } from './db';
 import type { Todo } from './types';
+import type { Project, WorkSession } from './types';
 import { newId } from './ids';
 import { gameRepo, profileRepo, resetAll, stamp } from './repo';
 import { addDays, nowIso, todayKey, fromDayKey } from '@/lib/dates';
@@ -538,6 +539,31 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
     await db.studySubjects.put(row);
     for (const [i, [name, level, minutes, ago]] of topics.entries()) {
       await db.studyTopics.put(stamp<StudyTopic>({ subjectId: row.id, name, level, sortOrder: i, ...(minutes ? { minutes } : {}), ...(ago !== undefined ? { lastOn: dayKeyAgo(ago) } : {}) }));
+    }
+  }
+
+  // The cut: a target 70 days out, so the Cut screen shows a pace (the demo weights fall about 0.2 kg a week).
+  await profileRepo.updateSettingsWith((cur) => ({ cut: { ...cur.cut, targetKg: 70, byDate: dayKeyAgo(-70), startKg: 73.1, startDate: dayKeyAgo(DEMO_DAY - 1) } }));
+  // Work: three projects, one due in 30 days, one due in 9 with little time this week; 8 sessions over two weeks.
+  const workRows: { project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>; sessions: [number, number, string?][] }[] = [
+    {
+      project: { name: 'Carecay inventory module', client: 'Carecay', dueDate: dayKeyAgo(-30), outcome: 'Stock in, stock out and the monthly report live for the showroom', link: 'https://github.com/example/carecay-suite' },
+      sessions: [[13, 120, 'Schema and stock-in form'], [9, 90, 'Stock-out flow'], [6, 150, 'Report queries'], [1, 105, 'Report page']],
+    },
+    {
+      project: { name: 'Dental clinic site', client: 'Bloomsberg', dueDate: dayKeyAgo(-9), outcome: 'Live with the booking form and five service pages' },
+      sessions: [[12, 60, 'Wireframes'], [8, 75, 'Home and services']],
+    },
+    {
+      project: { name: 'Portfolio rewrite', status: 'paused', outcome: 'New case studies up' },
+      sessions: [[10, 45, 'Case study outline'], [5, 40]],
+    },
+  ];
+  for (const { project, sessions } of workRows) {
+    const row = stamp<Project>(project);
+    await db.projects.put(row);
+    for (const [ago, minutes, text] of sessions) {
+      await db.workSessions.put(stamp<WorkSession>({ projectId: row.id, date: dayKeyAgo(ago), minutes, ...(text ? { text } : {}), by: 'claude' }));
     }
   }
 

@@ -46,6 +46,10 @@ const HealthScreen = lazy(() => import('@/features/health/HealthScreen').then((m
 const MoneyScreen = lazy(() => import('@/features/money/MoneyScreen').then((m) => ({ default: m.MoneyScreen })));
 const TodosScreen = lazy(() => import('@/features/todos/TodosScreen').then((m) => ({ default: m.TodosScreen })));
 const StudyScreen = lazy(() => import('@/features/study/StudyScreen').then((m) => ({ default: m.StudyScreen })));
+const BackupDriveScreen = lazy(() => import('@/features/backup/BackupDriveScreen').then((m) => ({ default: m.BackupDriveScreen })));
+const WeekScreen = lazy(() => import('@/features/week/WeekScreen').then((m) => ({ default: m.WeekScreen })));
+const CutScreen = lazy(() => import('@/features/cut/CutScreen').then((m) => ({ default: m.CutScreen })));
+const WorkScreen = lazy(() => import('@/features/work/WorkScreen').then((m) => ({ default: m.WorkScreen })));
 
 /** Quiet paper while a chunk loads; never a spinner. */
 function Quiet() {
@@ -120,6 +124,10 @@ export function App() {
                 <Route path="money/*" element={<MoneyScreen />} />
                 <Route path="todos" element={<TodosScreen />} />
                 <Route path="study/*" element={<StudyScreen />} />
+                <Route path="backup-drive" element={<BackupDriveScreen />} />
+                <Route path="week/*" element={<WeekScreen />} />
+                <Route path="cut" element={<CutScreen />} />
+                <Route path="work/*" element={<WorkScreen />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -9,6 +9,7 @@ import { addDays } from '@/lib/dates';
 import { CHECK_LABEL, namesOf, stateWords, type Check } from './checks';
 import { phoneLines, runPhoneUse, TIPS_TITLE } from './phone';
 import { readChecks, rolloverHour, setSupplement } from './read';
+import { runSleep, sleepLine } from './sleepPart';
 
 /** The longest the checks part of the block may be (the screen-time lines and blunt rule come after). */
 export const CHECKS_CONTEXT_CHARS = 500;
@@ -46,10 +47,10 @@ export async function coachContext(at: { date: string; now: Date }): Promise<str
   const profile = await profileRepo.get();
   if (!profile) return undefined;
   const hour = profile.settings.rolloverHour;
-  const [today, yesterday, phone] = await Promise.all([readChecks(at.date, at.now, hour), readChecks(addDays(at.date, -1), at.now, hour), phoneLines(at.date)]);
+  const [today, yesterday, phone, sleep] = await Promise.all([readChecks(at.date, at.now, hour), readChecks(addDays(at.date, -1), at.now, hour), phoneLines(at.date), sleepLine(at.date)]);
   const yMissed = yesterday.filter((c) => c.state === 'missed');
   const checks = [`Today, ${hhmm(at.now)}: ${checksLine(today)}`, yMissed.length ? `Yesterday missed: ${namesOf(yMissed)}.` : 'Yesterday: nothing missed.'].join('\n');
-  return ['## Daily checks', clip(checks, CHECKS_CONTEXT_CHARS), ...phone, bluntRule(profile.settings.blunt === true)].join('\n');
+  return ['## Daily checks', clip(checks, CHECKS_CONTEXT_CHARS), ...(sleep ? [sleep] : []), ...phone, bluntRule(profile.settings.blunt === true)].join('\n');
 }
 
 async function lookChecks(_input: Raw, at: { date: string }): Promise<string> {
@@ -88,6 +89,7 @@ async function runChecks(input: Raw, run: PartRun): Promise<void> {
 
 async function runLog(input: Raw, run: PartRun): Promise<void> {
   await runChecks(input, run);
+  await runSleep(input, run);
   await runPhoneUse(input, run);
 }
 
@@ -96,6 +98,7 @@ const RULES = `- "Daily checks" lists what he asked to be held to every day. Aft
 - Blunt mode is set by him; follow the line at the end of "Daily checks".`;
 
 const TOOL_NOTES = `log: checks {suppAm, suppPm}: true when he says he took his morning or night supplements, false undoes it. phoneUse {date, totalMin, apps [{name, min}], pickups}: from a Screen Time screenshot or his words, all in minutes; date is 'today' (the default), 'yesterday' or YYYY-MM-DD within 7 days; one reading a day per app, so a second screenshot of a day replaces it.
+bed and wake: clock times of the night he slept ("23:30", "1am", "7"), the night that ended this morning; a bed time said alone from 18:00 on is tonight's. With both, sleep hours fill in unless he gave a number.
 look checks: the daily checks for today and the last 7 days, each done, open or missed.`;
 
 export const coachPart: AssistantPart = {
@@ -104,17 +107,19 @@ export const coachPart: AssistantPart = {
   fields: {
     log: {
       checks: { type: 'object', properties: { suppAm: { type: 'boolean' }, suppPm: { type: 'boolean' } } },
+      bed: { type: 'string' },
+      wake: { type: 'string' },
       phoneUse: { type: 'object', properties: { date: { type: 'string' }, totalMin: { type: 'integer' }, apps: { type: 'array', items: { type: 'object' } }, pickups: { type: 'integer' } } },
     },
   },
   run: { log: runLog },
   looks: { checks: lookChecks },
-  describe: { log: 'checks ticks supplements; phoneUse files Screen Time (total and per app).' },
+  describe: { log: 'checks ticks supplements; bed and wake are sleep times; phoneUse files Screen Time (total and per app).' },
   toolNotes: TOOL_NOTES,
   rules: { title: 'Daily checks and screen time', body: RULES },
   context: coachContext,
   examples: {
-    log: { checks: { suppAm: true, suppPm: false }, phoneUse: { date: 'yesterday', totalMin: 312, apps: [{ name: 'Instagram', min: 104 }], pickups: 88 } },
+    log: { checks: { suppAm: true, suppPm: false }, bed: '23:30', wake: '7am', phoneUse: { date: 'yesterday', totalMin: 312, apps: [{ name: 'Instagram', min: 104 }], pickups: 88 } },
     looks: [{ what: 'checks' }],
   },
 };

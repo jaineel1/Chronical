@@ -479,3 +479,58 @@ function installVoiceFaults(faults: VoiceFaults) {
 export async function withVoiceFaults(context: BrowserContext, faults: VoiceFaults): Promise<void> {
   await context.addInitScript(installVoiceFaults, faults);
 }
+
+/* ------------------------------ Google Drive ------------------------------ */
+
+/**
+ * A fake of the host's `mcp` capability with one Google Drive behind it, kept in the test process. It
+ * answers `create_file` (a new file every call) and counts every call; `failNext` fails the next call with a
+ * code. Give it to a context made by `hostContext` with `withDrive`.
+ */
+export class FakeDriveHost {
+  files: { id: string; input: Record<string, unknown> }[] = [];
+  calls: { server: string; tool: string; input: Record<string, unknown> }[] = [];
+  failNext: string[] = [];
+
+  op(server: string, tool: string, input: Record<string, unknown> | null): Record<string, unknown> {
+    const a = input ?? {};
+    this.calls.push({ server, tool, input: JSON.parse(JSON.stringify(a)) as Record<string, unknown> });
+    if (server !== 'Google Drive') return { error: { code: 'server_not_connected', message: 'not connected' } };
+    const fail = this.failNext.shift();
+    if (fail) return { error: { code: fail, message: fail } };
+    if (tool !== 'create_file') return { error: { code: 'not_in_manifest', message: tool } };
+    const id = `file${this.files.length + 1}`;
+    this.files.push({ id, input: a });
+    return { payload: { id, webViewLink: `https://drive.example/${id}` } };
+  }
+}
+
+declare global {
+  interface Window {
+    __driveOp(server: string, tool: string, input: Record<string, unknown> | null): Promise<Record<string, unknown>>;
+  }
+}
+
+function installDrive() {
+  const host = (window as unknown as { claude?: { use: (name: string) => Promise<unknown> } }).claude;
+  if (!host) return;
+  const use = host.use;
+  const mcp = {
+    listTools: async () => ({ servers: [{ server: 'Google Drive', authStatus: 'connected', tools: [{ name: 'create_file', description: 'create_file' }] }] }),
+    callTool: async (server: string, tool: string, input?: Record<string, unknown>) => {
+      const r = await window.__driveOp(server, tool, input ?? {});
+      if (r.error) throw r.error;
+      return { payload: r.payload, content: [] };
+    },
+    describeTool: async () => {
+      throw { code: 'bad_request', message: 'no schema' };
+    },
+  };
+  host.use = async (name: string) => (name === 'mcp' ? mcp : use(name));
+}
+
+/** Give a context made by `hostContext` the Google Drive connector, answered by `drive`. */
+export async function withDrive(context: BrowserContext, drive: FakeDriveHost): Promise<void> {
+  await context.exposeFunction('__driveOp', (server: string, tool: string, input: Record<string, unknown> | null) => drive.op(server, tool, input));
+  await context.addInitScript(installDrive);
+}

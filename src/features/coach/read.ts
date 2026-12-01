@@ -6,6 +6,7 @@ import { DEFAULT_ROLLOVER_HOUR, addDays } from '@/lib/dates';
 import { promisesIn } from '@/lib/game/quests';
 import { TALK_NOTE_TITLE, parseTalkAll } from '@/lib/prompt/talk';
 import { dailyChecks, suppSlot, type Check, type CheckFacts } from './checks';
+import { sleepFill } from './sleep';
 
 /** The live supplement routine for a slot, when there is exactly one; else undefined. */
 export function suppRoutine(routines: readonly Routine[], slot: 'am' | 'pm'): Routine | undefined {
@@ -34,6 +35,8 @@ export async function readFacts(date: string): Promise<CheckFacts> {
   return {
     weightKg: log?.weightKg,
     sleepHours: log?.sleepHours,
+    bedAt: log?.bedAt,
+    wakeAt: log?.wakeAt,
     screenMin: log?.screenMin,
     photos,
     meals,
@@ -82,4 +85,23 @@ export async function setWeight(date: string, kg: number): Promise<boolean> {
   if (!Number.isFinite(kg) || kg < WEIGHT_MIN || kg > WEIGHT_MAX) return false;
   await dayLogRepo.update(date, { weightKg: Math.round(kg * 10) / 10 });
   return true;
+}
+
+/**
+ * Bed and/or wake time ('HH:MM', already parsed) for the night that ended on `date`'s morning. Sleep hours
+ * are filled from the two when no number is stored or the stored one came from the old times. Returns
+ * the hours filled, if any.
+ */
+export async function setSleepTimes(date: string, times: { bed?: string; wake?: string }): Promise<{ sleepHours?: number }> {
+  return db.transaction('rw', db.dayLogs, async () => {
+    const cur = await dayLogRepo.ensure(date);
+    const after = { bed: times.bed ?? cur.bedAt, wake: times.wake ?? cur.wakeAt };
+    const fill = sleepFill(cur.sleepHours, { bed: cur.bedAt, wake: cur.wakeAt }, after);
+    const changes: Partial<DayLog> = {};
+    if (times.bed) changes.bedAt = times.bed;
+    if (times.wake) changes.wakeAt = times.wake;
+    if (fill !== undefined) changes.sleepHours = fill;
+    await dayLogRepo.update(date, changes);
+    return { sleepHours: fill };
+  });
 }

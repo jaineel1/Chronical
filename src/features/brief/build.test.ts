@@ -132,6 +132,12 @@ describe('buildBrief', () => {
     expect(s.lines.map((l) => l.text)).toEqual(['Routines: 2 of 3 done', 'Missed: Deep work', 'Food: 1,850 of 2,200 kcal, 112 of 150 g protein', 'Mood 4 of 5']);
   });
 
+  it('yesterday: the daily checks missed, four named at most', () => {
+    expect(sec(input({ yesterdayMissed: ['weight', 'progress photo'] }), 'yesterday')!.lines.map((l) => l.text)).toEqual(['Checks missed: weight, progress photo']);
+    expect(sec(input({ yesterdayMissed: ['a', 'b', 'c', 'd', 'e', 'f'] }), 'yesterday')!.lines[0]!.text).toBe('Checks missed: a, b, c, d and 2 more');
+    expect(sec(input({ yesterdayMissed: [] }), 'yesterday')).toBeUndefined();
+  });
+
   it('yesterday: food with no targets, or with no numbers', () => {
     expect(sec(input({ meals: [{ nutrition: { kcal: 500 } }] }), 'yesterday')!.lines[0]!.text).toBe('Food: 500 kcal');
     expect(sec(input({ meals: [{}, {}] }), 'yesterday')!.lines[0]!.text).toBe('Food: 2 meals logged, no numbers yet');
@@ -190,5 +196,13 @@ describe('buildBrief', () => {
     expect(briefSentences(sections)).toEqual(['Today.', 'Gym.', 'Late and due today.', 'Cafe refs, 2 days late.', 'Coming up.', 'Dental call, tomorrow.']);
     expect(briefDigestLines(sections)).toEqual(['Cafe refs (2 days late)', 'Dental call (tomorrow)']);
     expect(daysLeftWords(0)).toBe('today');
+  });
+});
+
+describe('the Drive backup reminder in the brief', () => {
+  it('is a line under late and due today only when given', () => {
+    expect(buildBrief(input()).some((s) => s.lines.some((l) => l.key === 'backup-drive'))).toBe(false);
+    const due = buildBrief(input({ backupNote: 'Backup is 9 days old' })).find((s) => s.id === 'due');
+    expect(due?.lines.at(-1)).toEqual({ key: 'backup-drive', text: 'Backup is 9 days old', tone: 'late' });
   });
 });

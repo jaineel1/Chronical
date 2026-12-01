@@ -691,7 +691,7 @@ test.describe('home screen (claude.ai build)', () => {
     // Where Claude is on the page, the letter is a screen of the Day.
     await nav.getByRole('link', { name: 'Day' }).click();
     const day = page.getByRole('navigation', { name: 'Day' });
-    await expect(day.getByRole('link')).toHaveText(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do']);
+    await expect(day.getByRole('link')).toHaveText(['Now', 'Coming up', 'Food', 'Feelings', 'Morning', 'Campfire', 'Brief', 'To-do', 'Week']);
     await day.getByRole('link', { name: 'Morning' }).click();
     await expect(page.locator('.letter').first()).toBeVisible();
     await expect(day.getByRole('link', { name: 'Morning' })).toHaveAttribute('aria-current', 'page');

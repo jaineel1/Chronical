@@ -7,6 +7,8 @@ export interface MoreItem {
   to: string;
   /** Router state for a link that opens a sheet on the home (the claude.ai build only). */
   state?: { open: 'areas' | 'quests' };
+  /** A short reminder shown under the row (the Drive backup's age). */
+  alert?: string;
 }
 
 export interface MoreGroup {
@@ -14,7 +16,7 @@ export interface MoreGroup {
   items: MoreItem[];
 }
 
-export function moreGroups(hosted: boolean): MoreGroup[] {
+export function moreGroups(hosted: boolean, notes?: { driveBackup?: string }): MoreGroup[] {
   const day: MoreItem[] = [
     { label: 'Morning letter', what: "Last night's letter, quests and stats", to: '/morning' },
     { label: 'Night log', what: "Tonight's log and the letter it asks for", to: '/campfire' },
@@ -53,6 +55,7 @@ export function moreGroups(hosted: boolean): MoreGroup[] {
   ];
   if (hosted) data.push({ label: 'Speed check', what: 'How fast Claude answers here, at each speed', to: '/speed' });
   if (hosted) data.push({ label: 'Voice check', what: 'Whether the mic and the voice work in this view', to: '/voicecheck' });
+  if (hosted) data.splice(data.findIndex((i) => i.to === '/vault/data') + 1, 0, { label: 'Copy to Google Drive', what: 'A copy of your game in your own Drive, on your click', to: '/backup-drive', alert: notes?.driveBackup });
 
   return [
     { title: 'The day', items: day },

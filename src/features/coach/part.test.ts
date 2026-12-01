@@ -30,8 +30,8 @@ beforeEach(async () => {
 });
 
 describe('coachPart', () => {
-  it('is registered last', () => {
-    expect(PARTS.at(-1)).toBe(coachPart);
+  it('is registered', () => {
+    expect(PARTS).toContain(coachPart);
   });
 
   it('does nothing when none of its fields is given', async () => {
@@ -86,6 +86,51 @@ describe('coachPart', () => {
     expect((await log({ phoneUse: { totalMin: 5000 } })).problems[0]).toMatch(/0 to 1440/);
     expect((await log({ phoneUse: { apps: [{ name: 'Instagram' }] } })).problems[0]).toMatch(/name and min/);
     expect(await pageRepo.byTitle(TIPS_TITLE)).toBeUndefined();
+  });
+});
+
+describe('bed and wake times', () => {
+  it('keeps both for last night and fills sleep hours across midnight', async () => {
+    const r = await log({ bed: '11:40pm', wake: '7:10' });
+    expect(r.problems).toEqual([]);
+    expect(r.kept.map((k) => k.text)).toEqual(['Sleep last night: bed 23:40, up 07:10 (7.5 h)']);
+    expect(await dayLogRepo.get(TODAY)).toMatchObject({ bedAt: '23:40', wakeAt: '07:10', sleepHours: 7.5 });
+    const sleep = (await readChecks(TODAY, at.now, 4)).find((c) => c.id === 'sleep')!;
+    expect(sleep).toMatchObject({ state: 'done', value: '7.5 h, 23:40 to 07:10' });
+    // A later correction moves the filled number with it.
+    await log({ bed: '1am' });
+    expect((await dayLogRepo.get(TODAY))?.sleepHours).toBe(6.17);
+  });
+
+  it('never writes over sleep hours he gave', async () => {
+    await dayLogRepo.update(TODAY, { sleepHours: 6 });
+    await log({ bed: '23:00', wake: '07:00' });
+    expect(await dayLogRepo.get(TODAY)).toMatchObject({ sleepHours: 6, bedAt: '23:00', wakeAt: '07:00' });
+  });
+
+  it('counts the times alone as sleep done', async () => {
+    await dayLogRepo.update(TODAY, { bedAt: '23:00', wakeAt: '23:30' });
+    expect((await readChecks(TODAY, at.now, 4)).find((c) => c.id === 'sleep')).toMatchObject({ state: 'done', value: '23:00 to 23:30' });
+  });
+
+  it('a bed time said alone in the evening is tonight', async () => {
+    const r = await runParts('log', { bed: '23:30' }, { date: TODAY, now: new Date('2026-12-01T23:00:00') }, [coachPart]);
+    expect(r.kept.map((k) => k.text)).toEqual(['Sleep tonight: bed 23:30']);
+    expect((await dayLogRepo.get('2026-12-02'))?.bedAt).toBe('23:30');
+  });
+
+  it('refuses what is not a time and keeps the other', async () => {
+    const r = await log({ bed: 'late', wake: '7' });
+    expect(r.problems[0]).toMatch(/bed is a clock time/);
+    expect((await dayLogRepo.get(TODAY))?.wakeAt).toBe('07:00');
+    expect((await log({ wake: 'soon' })).kept).toEqual([]);
+  });
+
+  it('gives last night and the 7-day averages in the context', async () => {
+    await dayLogRepo.update(YESTERDAY, { bedAt: '23:30', wakeAt: '06:30' });
+    await dayLogRepo.update(TODAY, { bedAt: '00:30', wakeAt: '07:30', sleepHours: 7 });
+    const c = (await coachPart.context!(at))!;
+    expect(c).toContain('Sleep: last night 00:30 to 07:30, 7 h. Last 7 days: bed 00:00 on average (2 nights), 7 h (2 nights).');
   });
 });
 

@@ -22,7 +22,7 @@ export function siriShortcutText(userId: string, artifactId: string = CHRONICLE_
     `One: if it asks about my day, read the document data/users/${userId}/digest and answer from it in one or two short sentences. ` +
     `Its fields: day (the day it describes; if that is not today, say which day it is from), late, today, routinesLeft, done, ` +
     `plan (today's clock: work out what is next from the time now), tomorrow, soon (the week ahead), week, stage, kept, cardsDue, ` +
-    `jots (notes waiting to be filed), brief (the most urgent lines: late, due today, coming up), missed (my daily checks missed today), blunt (true when I asked to be called out plainly for a missed check). ` +
+    `jots (notes waiting to be filed), brief (the most urgent lines: late, due today, coming up), missed (my daily checks missed today), blunt (true when I asked to be called out plainly for a missed check), yesterdayMissed (my daily checks missed yesterday), first (the first timed thing today), recent (the last 7 days, yesterday first, one line a day: routines done of scheduled, weight in kg, sleep hours, screen minutes, meals logged; use it for how was my week or what did I weigh on a day), weekLine (last full week in one line: daily checks hit and weight change). ` +
     `Two: if it tells you something to keep (something I did, a number, a plan, a date, a thing to remember), ` +
     `set a new document at data/users/${userId}/inbox/items/<a new id made from the current time, digits only> ` +
     `with the fields text (what I said, unchanged), at (the time now in ISO format) and from (the word siri), then say Filed. ` +

@@ -65,6 +65,17 @@ export interface Settings {
    * for. Optional: off while undefined.
    */
   blunt?: boolean;
+  /**
+   * The copy of the game in his Google Drive (`src/features/backup/`, the claude.ai build only): when the
+   * last copy was made and how big it was, and whether to remind him when it is older than 7 days.
+   * Optional: never copied and no reminder while undefined.
+   */
+  driveBackup?: { lastAt?: string; lastBytes?: number; remind?: boolean };
+  /**
+   * The cut (`src/features/cut/`): a target weight and date, and where it started. Optional: no target
+   * while undefined; every key inside is optional too.
+   */
+  cut?: { targetKg?: number; byDate?: string; startKg?: number; startDate?: string };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -352,6 +363,13 @@ export interface DayLog extends Base {
    * named for them exists. Optional: absent on days nothing was ticked; readers treat undefined as not taken.
    */
   checks?: { suppAm?: boolean; suppPm?: boolean };
+  /**
+   * Bed and wake time, 'HH:MM', of the night that ENDED on this day's morning (`src/features/coach/sleep.ts`).
+   * Optional: absent until he says or types them. When both are known and `sleepHours` was not his own number,
+   * `sleepHours` is filled from them.
+   */
+  bedAt?: string;
+  wakeAt?: string;
 }
 
 /** One block of a day Claude planned (or the player edited). Times are 'HH:MM', 24-hour. */
@@ -572,6 +590,37 @@ export interface Spend extends Base {
   kind: 'out' | 'in';
   /** In his words, lower case ('food', 'fuel', 'gym', 'salary'). */
   category?: string;
+  text?: string;
+  by?: 'you' | 'claude';
+}
+
+/* ------------------------------ round 14: work -------------------------------- */
+
+/** A piece of work he runs: a client build, a venture, a college project. */
+export interface Project extends Base {
+  name: string;
+  /** Who it is for, in his words ('Carecay', 'Bloomsberg', 'college'). */
+  client?: string;
+  /** Absent means active. */
+  status?: 'active' | 'paused' | 'done';
+  /** Day key it is due. */
+  dueDate?: string;
+  /** Where its code or page lives (a repository or site address), shown as a link only. */
+  link?: string;
+  /** What "done" means, one line. */
+  outcome?: string;
+  note?: string;
+  archivedAt?: string;
+  sortOrder?: number;
+}
+
+/** Time he put into a project on a day. */
+export interface WorkSession extends Base {
+  projectId: string;
+  /** Day key (the game day). */
+  date: string;
+  minutes: number;
+  /** What got done, in his words. */
   text?: string;
   by?: 'you' | 'claude';
 }

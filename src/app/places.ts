@@ -31,6 +31,7 @@ const DAY_HOSTED: readonly PlaceScreen[] = [
   { to: '/campfire', label: 'Campfire' },
   { to: '/brief', label: 'Brief' },
   { to: '/todos', label: 'To-do' },
+  { to: '/week', label: 'Week' },
 ];
 
 // Each chip says what its screen calls itself (Now, Morning, Campfire, Map, Progress are the game's own names).
@@ -45,6 +46,8 @@ const JOURNEY: readonly PlaceScreen[] = [
   { to: '/you', label: 'You' },
   { to: '/progress', label: 'Progress' },
   { to: '/study', label: 'Study' },
+  { to: '/cut', label: 'Cut' },
+  { to: '/work', label: 'Work' },
 ];
 
 const BRAIN: readonly PlaceScreen[] = [

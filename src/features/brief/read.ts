@@ -5,8 +5,11 @@
  */
 import { db } from '@/data/db';
 import { routineRepo, timetableRepo } from '@/data/repo';
+import { backupReminder } from '@/features/backup/age';
+import { isHosted } from '@/lib/claude/host';
 import { DEFAULT_ROLLOVER_HOUR, addDays, todayKey, weekdayOf } from '@/lib/dates';
 import { buildTimeline, gameMinute } from '@/lib/schedule/schedule';
+import { readChecks } from '@/features/coach/read';
 import { buildBrief, PROMISE_LATE_DAYS, type BriefInput, type BriefSection } from './build';
 
 /** How far back routine logs are read, for yesterday and for streaks. */
@@ -49,6 +52,9 @@ export async function readBriefData(today: string): Promise<BriefData | undefine
     targets: profile.settings?.targets,
     checkins,
     people,
+    backupNote: backupReminder(profile.settings, isHosted()),
+    // Before the game began nothing can be missed.
+    yesterdayMissed: profile.startedAt && todayKey(profile.settings?.rolloverHour ?? DEFAULT_ROLLOVER_HOUR, new Date(profile.startedAt)) > y ? [] : (await readChecks(y, new Date(), profile.settings?.rolloverHour ?? DEFAULT_ROLLOVER_HOUR)).filter((c) => c.state === 'missed').map((c) => c.label.toLowerCase()),
   };
 }
 
