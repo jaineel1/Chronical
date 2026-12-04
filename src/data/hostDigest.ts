@@ -66,6 +66,8 @@ export interface HostDigest {
   blunt?: boolean;
   /** Daily checks missed yesterday ("weight", "progress photo"). At most 5. Optional: older digests lack it. */
   yesterdayMissed?: string[];
+  /** Things he asked to be reminded of, or asked his assistant outside the page to do, in the next 7 days: 'YYYY-MM-DD HH:MM text'. */
+  asks?: string[];
   /** The first timed thing today, "09:00-11:00 Deep work" or "09:30 exam: OS mid-sem"; empty when nothing is timed. Optional. */
   first?: string;
   /**
@@ -82,7 +84,10 @@ export type HostDigestContent = Omit<HostDigest, 'at'>;
 export const DIGEST_DOC = 'digest';
 export const DIGEST_TEXT_CHARS = 120;
 export const DIGEST_MAX_BYTES = 4000;
-export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5, yesterdayMissed: 5, recent: 7 } as const;
+/** A dated item that is a reminder, or a thing for the assistant outside the page to do. */
+export const ASK_PREFIX = /^(remind(er)?|duet)\s*[:,-]\s*/i;
+
+export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5, yesterdayMissed: 5, recent: 7, asks: 6 } as const;
 /** The longest a line of `recent` may be. */
 export const RECENT_CHARS = 70;
 /** How far ahead `soon` looks, counted from today. */
@@ -103,7 +108,7 @@ const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
 export function fitDigest(d: HostDigest): HostDigest {
   // `recent` goes first, oldest day first (it is kept yesterday first).
   while (bytes(d) > DIGEST_MAX_BYTES && d.recent?.length) d.recent.pop();
-  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed', 'yesterdayMissed'] as const;
+  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed', 'yesterdayMissed', 'asks'] as const;
   const len = (k: (typeof lists)[number]) => d[k]?.length ?? 0;
   while (bytes(d) > DIGEST_MAX_BYTES) {
     const longest = [...lists].sort((a, b) => len(b) - len(a))[0]!;
@@ -177,6 +182,12 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
   const tomorrowLines = [...tomorrowItems.filter((i) => i.time).map((i) => `${i.time} ${itemText(i, money)}`), ...tomorrowItems.filter((i) => !i.time).map((i) => itemText(i, money))];
   const soonLines = open.filter((i) => i.date > tomorrow && i.date <= addDays(today, SOON_DAYS)).map((i) => `${dayShort(i.date)} ${i.time ? `${i.time} ` : ''}${itemText(i, money)}`);
 
+  // Reminders and asks for the assistant outside the page: dated items he had filed as "Remind: ..." (or "Duet: ...").
+  const askLines = open
+    .filter((i) => i.date >= today && i.date <= addDays(today, SOON_DAYS) && ASK_PREFIX.test(i.text) && (money || (i.kind !== 'bill' && i.area !== 'money')))
+    .sort((a, b) => `${a.date} ${a.time ?? '99'}`.localeCompare(`${b.date} ${b.time ?? '99'}`))
+    .map((i) => `${i.date}${i.time ? ` ${i.time}` : ''} ${text(i.text.replace(ASK_PREFIX, ''))}`);
+
   // Routines scheduled today, as the Today tile counts them.
   const weekday = weekdayOf(today);
   const doneIds = new Set(routineLogs.filter((l) => l.done).map((l) => l.routineId));
@@ -243,6 +254,7 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     missed: missed.slice(0, DIGEST_CAPS.missed).map(cut),
     blunt: profile.settings?.blunt === true,
     yesterdayMissed: yesterdayMissed.slice(0, DIGEST_CAPS.yesterdayMissed).map(cut),
+    asks: askLines.slice(0, DIGEST_CAPS.asks).map(cut),
     first: cut(timed[0] ?? ''),
     recent,
     weekLine: cut(weekReview),
@@ -314,7 +326,7 @@ export function stageLine(goals: readonly Goal[], milestones: readonly Milestone
 /* ------------------------------ the store ------------------------------ */
 
 /** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
-export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine'];
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine', 'asks'];
 
 /** The content of a digest, in a fixed order, for comparing (`at` left out). */
 export function digestKey(d: Record<string, unknown> | undefined): string {

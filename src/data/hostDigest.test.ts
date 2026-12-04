@@ -267,3 +267,21 @@ describe('hostSyncDigest', () => {
   });
 });
 
+
+describe('asks: reminders for the assistant outside the page', () => {
+  beforeEach(async () => {
+    await resetAll();
+    await profileRepo.ensure('Jaineel');
+  });
+
+  it('lists dated items filed as "Remind: ..." in the next 7 days, soonest first, and nothing else', async () => {
+    const today = todayKey(4);
+    await datedRepo.add({ text: 'Remind: call the consultant', date: addDays(today, 1), time: '17:30', kind: 'event' });
+    await datedRepo.add({ text: 'Duet: check the Carecay inbox', date: today, time: '09:00', kind: 'event' });
+    await datedRepo.add({ text: 'Remind: renew the gym pass', date: addDays(today, 20) });
+    await datedRepo.add({ text: 'Dentist', date: today, time: '16:30', kind: 'event' });
+    const d = (await buildDigest(new Date()))!;
+    expect(d.asks).toEqual([`${today} 09:00 check the Carecay inbox`, `${addDays(today, 1)} 17:30 call the consultant`]);
+    expect(DIGEST_KEYS).toContain('asks');
+  });
+});
