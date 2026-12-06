@@ -252,7 +252,7 @@ instead of Morning, every hand-off has Ask Claude, and the game is saved in the 
 - Tools (`voiceTools` in `commands.ts`): `log`, `plan`, `propose`, `decide`, `remember`, `look`, `show`,
   `send_night_log`. They write only through repositories, and validate every argument: they arrive unchecked, so
   coerce, range-check and match names (`matchName`) before writing. Written at once (all can be edited later):
-  `log` (today's log, quests and promises ticked), `plan` (a day's blocks and its promises), `remember` (the mind
+  `log` (today's log, or with `day` an earlier day up to 180 days back, quests and promises ticked), `plan` (a day's blocks and its promises), `remember` (the mind
   web). Proposed only, applied after a yes in a later message (`decide`, by number) or Apply: `propose` (routines,
   goals, milestones, targets, timetable, State of Me, `fresh_start`, people, skills, sub-stats). `look` reads;
   `show` moves the screen. Each tool reports what it kept and on which shelf (`log`, `memory`, `people`, `game`,

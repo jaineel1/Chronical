@@ -51,6 +51,52 @@ beforeEach(async () => {
 });
 
 describe('runLog', () => {
+  it('writes into an earlier day when day names one, marks every kept line with it, and leaves today alone', async () => {
+    const gym = await addRoutine('Gym');
+    const { host, kept } = makeHost();
+    const result = await runLog(host, {
+      day: 'yesterday',
+      numbers: { sleepHours: 6, weightKg: 71.4 },
+      routines: [{ name: 'gym', done: true }],
+      meals: [{ name: 'Paneer wrap', kcal: 430 }],
+      notes: ['Skipped the evening walk'],
+      checks: { suppPm: true },
+      bed: '23:40',
+    });
+    const y = '2026-11-24';
+    const log = await dayLogRepo.get(y);
+    expect(log?.sleepHours).toBe(6);
+    expect(log?.weightKg).toBe(71.4);
+    expect(log?.bedAt).toBe('23:40');
+    expect((await routineLogRepo.forDate(y)).find((r) => r.routineId === gym.id)?.done).toBe(true);
+    expect((await mealRepo.forDate(y)).map((m) => m.slot)).toEqual(['lunch']);
+    expect((await noteRepo.forDate(y)).map((n) => n.text)).toEqual(['Skipped the evening walk']);
+    const today = await dayLogRepo.get(DATE);
+    expect(today?.sleepHours).toBeUndefined();
+    expect(await routineLogRepo.forDate(DATE)).toEqual([]);
+    expect(await mealRepo.forDate(DATE)).toEqual([]);
+    expect(result.kept.length).toBeGreaterThan(5);
+    for (const line of result.kept) expect(line).toMatch(/\(.*24 Nov.*\)$/);
+    for (const k of kept) expect(k.text).toMatch(/24 Nov/);
+  });
+
+  it('corrects an earlier day: a number given again replaces the old one and done false unticks', async () => {
+    const gym = await addRoutine('Gym');
+    const { host } = makeHost();
+    await runLog(host, { day: '2026-11-20', numbers: { steps: 4000 }, routines: [{ name: 'gym', done: true }] });
+    await runLog(host, { day: '2026-11-20', numbers: { steps: 9100 }, routines: [{ name: 'gym', done: false }] });
+    expect((await dayLogRepo.get('2026-11-20'))?.steps).toBe(9100);
+    expect((await routineLogRepo.forDate('2026-11-20')).find((r) => r.routineId === gym.id)?.done).toBe(false);
+  });
+
+  it('refuses a day ahead, a day too far back and a day it cannot read, and writes nothing', async () => {
+    const { host } = makeHost();
+    await expect(runLog(host, { day: '2026-11-26', numbers: { steps: 100 } })).rejects.toThrow(/has not happened yet/);
+    await expect(runLog(host, { day: '2025-11-24', numbers: { steps: 100 } })).rejects.toThrow(/more than 180 days back/);
+    await expect(runLog(host, { day: 'last friday', numbers: { steps: 100 } })).rejects.toThrow(/'yesterday' or YYYY-MM-DD/);
+    expect(await db.dayLogs.count()).toBe(0);
+  });
+
   it('writes numbers, a routine, a meal with an estimate and a note in one call, and says where each went', async () => {
     const gym = await addRoutine('Gym');
     const { host, kept } = makeHost();

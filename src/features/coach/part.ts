@@ -95,6 +95,7 @@ async function runLog(input: Raw, run: PartRun): Promise<void> {
 
 const RULES = `- "Daily checks" lists what he asked to be held to every day. After answering his line, ask for ONE open or missed check (most overdue first) in one short question; never a list, never when he is talking about how he feels. Never invent a value: a check is done only when he gives it.
 - A Screen Time screenshot or usage he says: file it with phoneUse for the day it shows (total, Instagram and any social app on it, pickups if visible), then give ONE tip chosen from the data (the largest app, the time of day, pickups), not a list. Tips that work are on the notebook page "${TIPS_TITLE}"; add what works for him there.
+- A day that passed is filled in, not lost. What he tells you about yesterday (or an earlier day) goes into that day with log and its day: checks, bed and wake, numbers, meals, routines. When "Yesterday missed" names something, ask for it once, in your first answer of the day, in one short question.
 - Blunt mode is set by him; follow the line at the end of "Daily checks".`;
 
 const TOOL_NOTES = `log: checks {suppAm, suppPm}: true when he says he took his morning or night supplements, false undoes it. phoneUse {date, totalMin, apps [{name, min}], pickups}: from a Screen Time screenshot or his words, all in minutes; date is 'today' (the default), 'yesterday' or YYYY-MM-DD within 7 days; one reading a day per app, so a second screenshot of a day replaces it.

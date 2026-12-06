@@ -37,6 +37,10 @@ test('daily check: rows in words, morning supplements tick, a typed weight count
   await expect(tile).toContainText('Morning supplements');
   await expect(tile).toContainText('Plan for tomorrow');
   await expect(tile.getByTestId('check-tell')).toBeVisible();
+  // Yesterday (Day 22 of the demo) lacks things: the tile says so and offers both ways to fill it in.
+  await expect(tile.getByTestId('check-yesterday')).toContainText(/Yesterday is missing \d+: /);
+  await expect(tile.getByTestId('check-catch-up')).toBeVisible();
+  await expect(tile.getByTestId('check-yesterday-edit')).toHaveAttribute('href', /#\/edit\/day\/\d{4}-\d{2}-\d{2}$/);
 
   const am = tile.getByTestId('check-suppAm');
   await am.getByTestId('check-tick-suppAm').click();

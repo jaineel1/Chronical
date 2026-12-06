@@ -62,7 +62,7 @@ import { WEB_NODE_TYPES, webNodeTypeFrom, type WebLinkUpdate, type WebNodeUpdate
 import { freshStart, freshStartSummary } from './fresh';
 import { runLook } from './look';
 import { hasPartFields, partDescribe, partFields, partLookKinds, partScreens, runParts, type PartKept } from './parts';
-import { boolOf, given, list, obj, ranged, str, strings, trim1, type Raw } from './raw';
+import { boolOf, dayKeyOf, given, list, obj, ranged, str, strings, trim1, type Raw } from './raw';
 import { matchName, plainName } from './match';
 import { dayMinute, readPeople, readSkills } from './queries';
 
@@ -318,10 +318,34 @@ async function tickableQuests(host: VoiceHost): Promise<{ date: string; quest: Q
   return out;
 }
 
-export async function runLog(host: VoiceHost, input: Raw): Promise<RunResult> {
+/** How far back log writes. A wrong year from the model must not land in a day long gone. */
+export const LOG_BACK_DAYS = 180;
+
+/**
+ * The day a log call is about: today, or the earlier day it names in `day`. For an earlier day the
+ * clock the tools see is that day's noon, so nothing is stamped or sorted as if it happened now.
+ */
+export function logDayOf(raw: unknown, today: string): { date: string } | { problem: string } {
+  if (!given(raw)) return { date: today };
+  const date = dayKeyOf(raw, today);
+  if (!date) return { problem: `day is 'yesterday' or YYYY-MM-DD; ${String(raw).slice(0, 20)} is neither, so nothing was logged.` };
+  if (date > today) return { problem: `${date} has not happened yet, so nothing was logged. A day ahead is written with plan.` };
+  if (date < addDays(today, -LOG_BACK_DAYS)) return { problem: `${date} is more than ${LOG_BACK_DAYS} days back, so nothing was logged. Check the year.` };
+  return { date };
+}
+
+export async function runLog(real: VoiceHost, input: Raw): Promise<RunResult> {
+  const day = logDayOf(input.day, real.date);
+  if ('problem' in day) throw new Error(day.problem);
+  const past = day.date !== real.date;
+  // Every line kept for another day says which, in the result Claude reads and on the chip he sees.
+  const mark = past ? ` (${formatShortDate(day.date)})` : '';
+  const host: VoiceHost = past
+    ? { ...real, date: day.date, now: new Date(`${day.date}T12:00:00`), keep: (k) => real.keep({ ...k, text: `${k.text}${mark}` }) }
+    : real;
   const out: RunResult = { kept: [], problems: [] };
   const keep = (shelf: Shelf, text: string) => {
-    out.kept.push(text);
+    out.kept.push(`${text}${mark}`);
     host.keep({ shelf, text });
   };
 
@@ -421,7 +445,7 @@ export async function runLog(host: VoiceHost, input: Raw): Promise<RunResult> {
       if (m.kind === 'many') out.problems.push(`"${name}" could be ${m.names.join(' or ')}: ask which.`);
       else if (m.kind === 'one') {
         await personRepo.logContact(m.item.id, kind, host.date, note);
-        keep('people', `${m.item.name}: ${kind === 'other' ? 'in touch' : kind} today${note ? `, ${note}` : ''}`);
+        keep('people', `${m.item.name}: ${kind === 'other' ? 'in touch' : kind}${past ? '' : ' today'}${note ? `, ${note}` : ''}`);
       } else {
         // Someone new is a change to the game: Claude proposes add_person and logs the contact after the yes.
         out.problems.push(`"${name}" is not in your people, so the contact was not logged. Propose add_person if they matter, then log it after the yes.`);
@@ -451,16 +475,16 @@ export async function runLog(host: VoiceHost, input: Raw): Promise<RunResult> {
   }
 
   const blocks = list(input.blocks);
-  if (blocks.length) await tickBlocks(host, blocks.slice(0, 30), out, keep);
+  if (blocks.length) await tickBlocks(host, blocks.slice(0, 30), out, keep, past ? 'that day' : 'today');
 
   const parts = await runParts('log', input, host);
-  out.kept.push(...keepParts(host, parts.kept));
+  out.kept.push(...keepParts(host, parts.kept).map((text) => `${text}${mark}`));
   out.problems.push(...parts.problems);
   return finish(out, 'Nothing to log was given.');
 }
 
 /** Tick (or untick) blocks of today's plan, found by their text. One read-modify-write of the day's plan. */
-async function tickBlocks(host: VoiceHost, blocks: readonly Raw[], out: RunResult, keep: (shelf: Shelf, text: string) => void): Promise<void> {
+async function tickBlocks(host: VoiceHost, blocks: readonly Raw[], out: RunResult, keep: (shelf: Shelf, text: string) => void, day: 'today' | 'that day'): Promise<void> {
   const wanted: { text: string; done: boolean }[] = [];
   for (const b of blocks) {
     const text = str(b.text, 120);
@@ -474,13 +498,13 @@ async function tickBlocks(host: VoiceHost, blocks: readonly Raw[], out: RunResul
   await db.transaction('rw', db.dayLogs, async () => {
     const plan = (await dayLogRepo.get(host.date))?.plan ?? [];
     if (!plan.length) {
-      out.problems.push("There is no plan for today, so no block was ticked: write one with plan first.");
+      out.problems.push(`There is no plan for ${day}, so no block was ticked: write one with plan first.`);
       return;
     }
     const next = plan.map((p) => ({ ...p }));
     for (const w of wanted) {
       const m = matchName(next, (p) => p.text, w.text);
-      if (m.kind === 'none') out.problems.push(`There is no block like "${w.text}" in today's plan.`);
+      if (m.kind === 'none') out.problems.push(`There is no block like "${w.text}" in ${day === 'today' ? "today's" : "that day's"} plan.`);
       else if (m.kind === 'many') out.problems.push(`"${w.text}" could be ${m.names.join(' or ')}: ask which.`);
       else {
         m.item.done = w.done;
@@ -1893,6 +1917,7 @@ const LOG_SCHEMA: SampleToolInputSchema = {
     },
     quests: { type: 'array', items: { type: 'object', properties: { text, done: { type: 'boolean' } }, required: ['text'] } },
     blocks: { type: 'array', items: { type: 'object', properties: { text, done: { type: 'boolean' } }, required: ['text'] } },
+    day: { type: 'string', description: "An earlier day this whole call is about: 'yesterday' or YYYY-MM-DD. Today when left out." },
     ...partFields('log'),
   },
 };
@@ -2057,7 +2082,7 @@ export function voiceTools(host: VoiceHost): SampleTool[] {
     {
       name: 'log',
       description:
-        "Write what the player said about today into the day's log: numbers, routines done or not, meals (with your calorie and macro estimate), notes, contacts with people already in their people, quests and promises done, blocks of today's plan done. One call with everything. Returns what was kept and what was skipped and why." + partDescribe('log'),
+        "Write what the player said about today (or, with day, an earlier day) into that day's log: numbers, routines done or not, meals (with your calorie and macro estimate), notes, contacts with people already listed, quests and promises done, plan blocks done. One call with everything. Returns what was kept and what was skipped and why." + partDescribe('log'),
       inputSchema: LOG_SCHEMA,
       execute: (input) => runLog(host, input),
     },

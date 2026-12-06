@@ -5,12 +5,16 @@ import { Tile } from '@/features/console/ui/Tile';
 import { useNow } from '@/features/campfire/parts';
 import { isHosted } from '@/lib/claude/host';
 import { stateWords, type Check } from './checks';
-import { useDailyChecks } from './queries';
+import { addDays } from '@/lib/dates';
+import { useDailyChecks, useYesterdayMissed } from './queries';
 import { WEIGHT_MAX, WEIGHT_MIN, setSleepTimes, setSupplement, setWeight } from './read';
 import { parseClock } from './sleep';
 
 /** The line "Tell Claude" sends: he pressed it, so this is his call to spend. */
 export const TELL_CLAUDE_LINE = 'Daily check: ask me for what is still open today, one at a time.';
+
+/** The line "Fill in yesterday" sends. What he then says is written into yesterday, not today. */
+export const CATCH_UP_LINE = 'Catch up on yesterday: ask me for what I missed, one at a time, and log each answer into yesterday.';
 
 function State({ c }: { c: Check }) {
   const tone = c.state === 'missed' ? 'text-bad' : c.state === 'done' ? 'text-good' : 'text-ash';
@@ -29,6 +33,7 @@ function State({ c }: { c: Check }) {
 export function DailyCheckTile({ date, onTalk, className = '' }: { date: string; onTalk?: (line: string) => void; className?: string }) {
   const now = useNow(30_000);
   const checks = useDailyChecks(date, now);
+  const behind = useYesterdayMissed(date, now);
   const [weighing, setWeighing] = useState(false);
   const [kg, setKg] = useState('');
   const [said, setSaid] = useState('');
@@ -192,6 +197,23 @@ export function DailyCheckTile({ date, onTalk, className = '' }: { date: string;
         <p className="m-0 text-[13px] text-bad" role="status">
           {said}
         </p>
+      ) : null}
+      {behind?.length ? (
+        <div className="flex flex-col gap-2 border-t border-line pt-3" data-testid="check-yesterday">
+          <p className="m-0 text-[13px] text-ash">
+            Yesterday is missing {behind.length}: {behind.join(', ')}. It can still be filled in.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {onTalk && isHosted() ? (
+              <button type="button" onClick={() => onTalk(CATCH_UP_LINE)} className="inline-flex h-11 cursor-pointer items-center rounded-full border-0 bg-slate-2 px-4 text-chalk" data-testid="check-catch-up">
+                Fill in yesterday
+              </button>
+            ) : null}
+            <Link to={`/edit/day/${addDays(date, -1)}`} className="link inline-flex min-h-11 items-center text-chalk" data-testid="check-yesterday-edit">
+              Edit by hand
+            </Link>
+          </div>
+        </div>
       ) : null}
       {left && onTalk && isHosted() ? (
         <button type="button" onClick={() => onTalk(TELL_CLAUDE_LINE)} className="inline-flex h-11 cursor-pointer items-center self-start rounded-full border-0 bg-slate-2 px-4 text-chalk" data-testid="check-tell">
