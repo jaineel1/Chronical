@@ -48,7 +48,7 @@ describe('a part, through the tools', () => {
     expect(Object.keys(props('remember'))).toContain('eta');
     expect((props('look').what as Json).enum).toContain('horizon');
     expect((props('show').screen as Json).enum).toContain('upcoming');
-    expect(voiceTools(makeHost().host).find((t) => t.name === 'plan')!.description).toMatch(/ Also files anything with a date\.$/);
+    expect(voiceTools(makeHost().host).find((t) => t.name === 'plan')!.description).toMatch(/ Also files anything with a date\./);
   });
 
   it('plan with only the part field writes no day plan and does not fail for having no blocks', async () => {

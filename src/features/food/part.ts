@@ -10,6 +10,7 @@ import type { AssistantPart, PartRun } from '@/features/console/partTypes';
 import { matchName, plainName } from '@/features/console/match';
 import { boolOf, dayKeyOf, given, list, ranged, str, type Raw } from '@/features/console/raw';
 import { addDays, daysBetween } from '@/lib/dates';
+import { parseMicros } from '@/lib/intake/micros';
 import { portionName, scaleNutrition, scalePortion } from '@/lib/nutrition';
 import { SLOTS, dayName, dayTotals, figureOf, measures, oneDecimal, portionFigures, targetOf, weekAverages, weekRows, whole, type Targets } from './lib/day';
 
@@ -129,13 +130,19 @@ async function fixOne(e: Raw, run: PartRun, cache: Map<string, Row[]>): Promise<
     else run.problem(`${label} had no count, so its numbers were not rescaled for ${given_.count}. Send the new numbers as well.`);
   }
   if (given_.count !== undefined) change.count = given_.count;
+  // Micros on a fix replace the portion's micros. They are an estimate beside his numbers, never over them.
+  const read = parseMicros(e.micros);
+  for (const p of read.problems) run.problem(`${foodName}: ${p}`);
+  // With nothing else changed, the portion keeps whose numbers it has.
+  const microsOnly = !!read.micros && !change.nutrition;
+  if (read.micros) change.nutrition = { ...(change.nutrition ?? meal.nutrition ?? {}), micros: read.micros };
 
   if (!change.nutrition && change.count === undefined) {
-    const touched = bounds.some(([f]) => given(e[f]));
+    const touched = bounds.some(([f]) => given(e[f])) || given(e.micros);
     if (!touched) run.problem(`${label}: a fix needs remove true, a count, grams or numbers; nothing changed.`);
     return;
   }
-  if (change.nutrition) await mealRepo.setNutrition(meal.id, change.nutrition, 'claude');
+  if (change.nutrition) await mealRepo.setNutrition(meal.id, change.nutrition, microsOnly ? (meal.nutritionFrom ?? 'claude') : 'claude');
   if (change.count !== undefined && change.count !== null) await mealRepo.setCount(meal.id, change.count);
   const now = change.nutrition ?? meal.nutrition;
   const shown = portionName(foodName, change.count ?? meal.count);
@@ -281,7 +288,7 @@ const RULES = `- Every food he names goes in at once with log meals: grams and k
 - Asked what to eat: recommend from what is left, his saved foods (look food with query) and what he has said he eats.
 - A target he did not ask for is proposed, never set.`;
 
-const TOOL_NOTES = `log: mealFixes [{name, slot, date, grams, count, kcal, proteinG, carbsG, fatG, remove}] corrects portions already logged, found by the food's name (add slot when two share a name; date defaults to today). remove true takes one out; numbers replace its numbers; grams or count alone rescale it. Numbers he typed himself are left alone.
+const TOOL_NOTES = `log: mealFixes [{name, slot, date, grams, count, kcal, proteinG, carbsG, fatG, micros, remove}] corrects portions already logged, found by the food's name (add slot when two share a name; date defaults to today). remove true takes one out; numbers replace its numbers; grams or count alone rescale it. Numbers he typed himself are left alone.
 look food: date for one day's portions and totals, from and to for per-day totals and averages, query for his saved foods and their usual portion.`;
 
 const SPACE_RULES = `He is looking at his food. Stay on food here: what he ate, what is left, what to eat next. Anything he says he ate goes in at once with log meals; a correction goes through mealFixes. Give the number that matters first (calories and protein left), then one suggestion. Keep it short, and leave other areas alone unless he turns to them.`;

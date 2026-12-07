@@ -359,6 +359,17 @@ instead of Morning, every hand-off has Ask Claude, and the game is saved in the 
   - Money (`src/features/money/`, `/money`, in More): spends through `log.spends`, rupees, never estimated.
     With `settings.excludeMoney` nothing of it reaches a prompt, a look or the digest.
 
+- **Micronutrients and supplements** (schema 8: `supplements`; `src/features/micros/`, pure logic in
+  `src/lib/intake/micros.ts`): a portion's `nutrition.micros` (optional, an estimate like the macros) comes with
+  `log.meals[].micros` and scales with the portion; a supplement is a row (name, slot `am`/`pm`/`both`, dose,
+  what one dose holds) written through `plan.supplements`, archived and never deleted, and it counts on a day
+  only when that day's supplement check is ticked (`readMicroDay`). Tool names carry the unit (`vitd_mcg`); the
+  21 nutrients, the label daily values and the upper limits live in one table (`MICROS`). A limit that applies to
+  supplements only (magnesium, niacin, folate, vitamin E) is compared with the supplement part alone. His own
+  targets are `settings.microTargets` (`plan.microTargets`). The tiles sit on `/food`. Copy and rules never tell
+  him to start, stop or change a dose; past an upper limit they say so once and point to a doctor or pharmacist.
+  Do not soften that or change a reference number without a source.
+
 - **Claude outside the page** (other chats, Siri, a scheduled task) reaches the game only through two small
   documents beside the save, never through the save itself:
   - The digest, `data/users/<id>/digest` (`src/data/hostDigest.ts`, shape `HostDigest`): what is late, open today,

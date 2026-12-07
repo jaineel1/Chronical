@@ -10,6 +10,7 @@ import { Button } from '@/ui/primitives';
 import { SLOTS, dayLabel, dayName, dayTotals, figureOf, fitting, leftText, measures, missingText, oneDecimal, portionFigures, targetOf, weekAverages, weekRows, whole, type Targets } from '../lib/day';
 import { restoreMeal } from '../mealWrites';
 import { useFoods, usePortions, useTargets, useToday, useWeekMeals, type Portion } from '../queries';
+import { MicrosTiles } from '@/features/micros/MicrosTiles';
 import { PortionSheet } from './PortionSheet';
 
 export const ASK_NEXT = 'What should I eat next today, given what is left?';
@@ -234,6 +235,7 @@ export function DayView({ date }: { date: string }) {
         </div>
       ) : null}
       {date === today && targets ? <WhatFits portions={portions} targets={targets} /> : null}
+      <MicrosTiles date={date} />
       <Week end={date} today={today} targets={targets} />
       <p className="m-0 text-[13px] text-ash">
         <Link to="/vault/meals" className="link" data-testid="food-saved-link">

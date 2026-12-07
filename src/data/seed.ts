@@ -8,6 +8,7 @@
 import { db } from './db';
 import type { Todo } from './types';
 import type { Project, WorkSession } from './types';
+import type { Supplement } from './types';
 import { newId } from './ids';
 import { gameRepo, profileRepo, resetAll, stamp } from './repo';
 import { addDays, nowIso, todayKey, fromDayKey } from '@/lib/dates';
@@ -566,6 +567,13 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
       await db.workSessions.put(stamp<WorkSession>({ projectId: row.id, date: dayKeyAgo(ago), minutes, ...(text ? { text } : {}), by: 'claude' }));
     }
   }
+
+  // Supplements: one with each daily check, with what a dose holds as its label states it.
+  const supplements: Pick<Supplement, 'name' | 'slot' | 'dose' | 'micros'>[] = [
+    { name: 'Vitamin D3', slot: 'am', dose: '1 capsule', micros: { vitd: 25 } },
+    { name: 'Magnesium glycinate', slot: 'pm', dose: '2 tablets', micros: { magnesium: 200 } },
+  ];
+  for (const sup of supplements) await db.supplements.put(stamp<Supplement>(sup));
 
   return { routines, goals, skills, people, books };
 }

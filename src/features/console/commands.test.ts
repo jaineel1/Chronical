@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/data/db';
-import { dayLogRepo, mealRepo, noteRepo, profileRepo, resetAll, routineLogRepo, routineRepo } from '@/data/repo';
+import { dayLogRepo, foodRepo, mealRepo, noteRepo, profileRepo, resetAll, routineLogRepo, routineRepo } from '@/data/repo';
 import type { Pillar } from '@/data/types';
 import { levelFromPoints } from '@/lib/game/level';
 import {
@@ -51,6 +51,28 @@ beforeEach(async () => {
 });
 
 describe('runLog', () => {
+  it('keeps the micros of a meal, adds them to a saved meal that had none, and scales them back to its usual portion', async () => {
+    const { host } = makeHost();
+    const r = await runLog(host, { meals: [{ name: 'Paneer bhurji', slot: 'lunch', grams: 300, kcal: 500, proteinG: 26, micros: { calcium_mg: 450, iron_mg: 3, vitd_iu: 40, copper_mg: 1 } }] });
+    expect(r.problems.join(' ')).toMatch(/Paneer bhurji: micros has no copper_mg/);
+    const [meal] = await mealRepo.forDate(DATE);
+    expect(meal?.nutrition).toMatchObject({ grams: 300, kcal: 500, micros: { calcium: 450, iron: 3, vitd: 1 } });
+    expect((await db.foods.get(meal!.foodId))?.nutrition?.micros).toEqual({ calcium: 450, iron: 3, vitd: 1 });
+
+    // A meal saved before micros were followed: his own macros stay, the micros come beside them.
+    const dal = await foodRepo.ensure('Dal rice');
+    await foodRepo.setNutrition(dal.id, { grams: 400, kcal: 520, proteinG: 18 }, 'you');
+    await runLog(host, { meals: [{ name: 'Dal rice', slot: 'dinner', grams: 200, kcal: 999, micros: { iron_mg: 2, fiber_g: 4 } }] });
+    const dinner = (await mealRepo.forDate(DATE)).find((m) => m.slot === 'dinner')!;
+    expect(dinner.nutrition).toMatchObject({ grams: 200, kcal: 260, micros: { iron: 2, fiber: 4 } });
+    expect(dinner.nutritionFrom).toBe('you');
+    expect((await db.foods.get(dal.id))?.nutrition).toMatchObject({ grams: 400, kcal: 520, micros: { iron: 4, fiber: 8 } });
+    expect((await db.foods.get(dal.id))?.nutritionFrom).toBe('you');
+    // The next portion of it brings its micros along, scaled.
+    await runLog(host, { meals: [{ name: 'Dal rice', slot: 'snack', grams: 100 }] });
+    expect((await mealRepo.forDate(DATE)).find((m) => m.slot === 'snack')?.nutrition?.micros).toEqual({ iron: 1, fiber: 2 });
+  });
+
   it('writes into an earlier day when day names one, marks every kept line with it, and leaves today alone', async () => {
     const gym = await addRoutine('Gym');
     const { host, kept } = makeHost();

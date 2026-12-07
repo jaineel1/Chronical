@@ -46,6 +46,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 5, stores: { goalNotes: 'id, goalId', checkins: 'id, date', calendarLinks: 'id, key, date' } },
   { version: 6, stores: { todos: 'id, due, doneAt', studySubjects: 'id, examDate', studyTopics: 'id, subjectId', spends: 'id, date' } },
   { version: 7, stores: { projects: 'id, dueDate', workSessions: 'id, projectId, date' } },
+  // 8: the supplements he takes, with what a dose holds. Micros on portions are an optional field, no change.
+  { version: 8, stores: { supplements: 'id, name' } },
   // Append new migrations here. Example:
   // {
   //   version: 6,

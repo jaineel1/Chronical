@@ -65,6 +65,8 @@ export interface Settings {
    * for. Optional: off while undefined.
    */
   blunt?: boolean;
+  /** His own daily targets for micronutrients, where they differ from the label daily values. Optional. */
+  microTargets?: Micros;
   /**
    * The copy of the game in his Google Drive (`src/features/backup/`, the claude.ai build only): when the
    * last copy was made and how big it was, and whether to remind him when it is older than 7 days.
@@ -627,6 +629,14 @@ export interface WorkSession extends Base {
 
 /* ---------------------------------- food ------------------------------------- */
 
+/** The micronutrients that are followed. Units and reference amounts live in `src/lib/intake/micros.ts`. */
+export type MicroId =
+  | 'fiber' | 'sodium' | 'potassium' | 'calcium' | 'iron' | 'magnesium' | 'zinc' | 'selenium' | 'iodine'
+  | 'vita' | 'vitc' | 'vitd' | 'vite' | 'vitk' | 'b1' | 'b2' | 'b3' | 'b6' | 'folate' | 'b12' | 'omega3';
+
+/** Amounts by nutrient, each in that nutrient's own unit (g, mg or mcg). Only what is known. */
+export type Micros = Partial<Record<MicroId, number>>;
+
 /** One portion: its weight, energy and macros. Any part can be unknown. */
 export interface Nutrition {
   grams?: number;
@@ -634,6 +644,22 @@ export interface Nutrition {
   proteinG?: number;
   carbsG?: number;
   fatG?: number;
+  /** Micronutrients of this portion, an estimate like the macros. Optional: older portions have none. */
+  micros?: Micros;
+}
+
+/**
+ * A supplement he takes: what one dose holds and with which daily supplement check it goes (morning,
+ * night, or both). Its micros count on a day when that check is ticked, from the day the row was made
+ * until it is archived. Never deleted: archived, so past days keep what they held.
+ */
+export interface Supplement extends Base {
+  name: string;
+  slot: 'am' | 'pm' | 'both';
+  /** The dose in his words: "1 tablet", "2 g". */
+  dose?: string;
+  micros?: Micros;
+  archivedAt?: string;
 }
 
 /** Where a portion's numbers came from: Claude's estimate, or typed by the player (never overwritten). */

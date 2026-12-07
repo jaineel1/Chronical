@@ -34,6 +34,8 @@ import {
   type DayLog,
   type Goal,
   type Guide,
+  type Food,
+  type Meal,
   type MealSlot,
   type Milestone,
   type Nutrition,
@@ -55,6 +57,7 @@ import { FOCUS_CHARS, isStage, overlaps, spanText } from '@/features/programs/st
 import type { SampleTool, SampleToolInputSchema } from '@/lib/claude/host';
 import { DEFAULT_ROLLOVER_HOUR, addDays, formatLongDate, formatShortDate, nowIso, weekdayOf } from '@/lib/dates';
 import { pointsForLevel } from '@/lib/game/level';
+import { parseMicros, scaleMicros } from '@/lib/intake/micros';
 import { portionName } from '@/lib/nutrition';
 import { formatScreen } from '@/lib/prompt/dayLog';
 import { buildTimeline, formatMinute, gameMinute, parseTime } from '@/lib/schedule/schedule';
@@ -270,6 +273,19 @@ export function slotByClock(now: Date): MealSlot {
   return h < 4 ? 'snack' : h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 22 ? 'dinner' : 'snack';
 }
 
+/**
+ * How a portion's amounts turn back into the saved meal's usual portion: by grams when both have them,
+ * by count when both have one, as they are when the portion is the usual one. Undefined when the two
+ * cannot be compared, so nothing wrong is saved on the meal.
+ */
+function savedFactor(food: Food, meal: Meal, count: number | undefined): number | undefined {
+  const g = meal.nutrition?.grams;
+  const fg = food.nutrition?.grams;
+  if (g && fg) return fg / g;
+  if (count !== undefined) return food.count ? food.count / count : undefined;
+  return g === undefined ? 1 : undefined;
+}
+
 function estimateOf(m: Raw, grams: number | undefined): Nutrition | undefined {
   const kcal = ranged(m.kcal, 0, 6000);
   if (kcal === undefined) return undefined;
@@ -416,12 +432,22 @@ export async function runLog(real: VoiceHost, input: Raw): Promise<RunResult> {
     const grams = ranged(m.grams, 1, 5000);
     const food = await foodRepo.ensure(name);
     const meal = await mealRepo.addPortion(host.date, food, slot, { grams, count });
+    const read = parseMicros(m.micros);
+    out.problems.push(...read.problems.map((p) => `${name}: ${p}`));
     const estimate = estimateOf(m, grams);
+    if (estimate && read.micros) estimate.micros = read.micros;
     // A saved meal brings its own numbers; Claude's estimate only fills a portion that has none.
     const filled = meal.nutrition?.kcal !== undefined;
     if (estimate && !filled) {
       await mealRepo.setNutrition(meal.id, estimate, 'claude');
       if (!food.nutrition) await foodRepo.setNutrition(food.id, estimate, 'claude');
+    } else if (read.micros && meal.nutrition && !meal.nutrition.micros) {
+      // A saved meal from before micronutrients were followed: its macros stay as they are (his own
+      // numbers included), and the micros are added beside them, on this portion and on the saved meal.
+      await mealRepo.setNutrition(meal.id, { ...meal.nutrition, micros: read.micros }, meal.nutritionFrom ?? 'claude');
+      const back = savedFactor(food, meal, count);
+      const saved = back === undefined ? undefined : scaleMicros(read.micros, back);
+      if (saved && food.nutrition && !food.nutrition.micros) await foodRepo.setNutrition(food.id, { ...food.nutrition, micros: saved }, food.nutritionFrom ?? 'claude');
     }
     const kcal = filled ? meal.nutrition?.kcal : estimate?.kcal;
     keep('log', `${slot[0]!.toUpperCase()}${slot.slice(1)}: ${portionName(food.name, count)}${kcal !== undefined ? `, about ${Math.round(kcal)} kcal` : ''}`);
@@ -1898,7 +1924,7 @@ const LOG_SCHEMA: SampleToolInputSchema = {
       type: 'array',
       items: {
         type: 'object',
-        properties: { name: text, slot: { type: 'string', enum: [...MEAL_SLOTS] }, count: number, grams: number, kcal: number, proteinG: number, carbsG: number, fatG: number },
+        properties: { name: text, slot: { type: 'string', enum: [...MEAL_SLOTS] }, count: number, grams: number, kcal: number, proteinG: number, carbsG: number, fatG: number, micros: { type: 'object' } },
         required: ['name'],
       },
     },

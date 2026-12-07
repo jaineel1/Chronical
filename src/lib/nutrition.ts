@@ -3,6 +3,7 @@
  * matching Claude's ## MEALS estimates to the meals the player logged. Pure.
  */
 import type { MealSlot, Nutrition } from '@/data/types';
+import { scaleMicros } from '@/lib/intake/micros';
 
 export const MACROS = ['grams', 'kcal', 'proteinG', 'carbsG', 'fatG'] as const;
 
@@ -35,6 +36,8 @@ export function scaleNutrition(saved: Nutrition, grams: number | undefined): Nut
     const v = saved[k];
     if (typeof v === 'number') out[k] = Math.round(v * f * 10) / 10;
   }
+  const micros = scaleMicros(saved.micros, f);
+  if (micros) out.micros = micros;
   return out;
 }
 
@@ -57,6 +60,8 @@ export function scalePortion(saved: Nutrition | undefined, savedCount: number | 
     const v = saved[k];
     if (typeof v === 'number') out[k] = Math.round(v * f * 10) / 10;
   }
+  const micros = scaleMicros(saved.micros, f);
+  if (micros) out.micros = micros;
   if (grams !== undefined) out.grams = grams;
   return out;
 }
