@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ORB_LABEL, ORB_MOODS, formatElapsed, isActive, shouldPop } from './orb';
+import { ORB_LABEL, ORB_MOODS, formatElapsed, isActive, shouldPop } from './orbState';
 
 describe('orb moods', () => {
   it('names every mood', () => {

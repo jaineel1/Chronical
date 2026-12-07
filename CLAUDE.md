@@ -176,6 +176,9 @@ The full specification is `docs/design-ember.md`; read it before changing how an
   Data-layer tests run against `fake-indexeddb` (already in `tests/setup.ts`); create a fresh
   `new ChronicleDB('test-' + Math.random())` per test or `resetAll()` in `beforeEach`.
 - Component tests with Testing Library only where logic lives in the component (form validation, paste flow).
+- File names: no two source files may differ only by letter case or extension (`Orb.tsx` beside `orb.ts`).
+  Windows and macOS read them as one file, and the Windows and iPhone builds then fail their tests while
+  Linux passes (`src/app/fileNames.test.ts` guards it).
 - `e2e/smoke.spec.ts` must keep passing: fresh install → onboarding, "Try the demo" → Morning shows Day 23,
   every main route renders. Add specs under `e2e/` for your flow if it is user-visible.
 
@@ -368,7 +371,9 @@ instead of Morning, every hand-off has Ask Claude, and the game is saved in the 
   supplements only (magnesium, niacin, folate, vitamin E) is compared with the supplement part alone. His own
   targets are `settings.microTargets` (`plan.microTargets`). The tiles sit on `/food`. Copy and rules never tell
   him to start, stop or change a dose; past an upper limit they say so once and point to a doctor or pharmacist.
-  Do not soften that or change a reference number without a source.
+  Do not soften that or change a reference number without a source. Older meals: `plan.foodNumbers` gives a
+  saved meal the numbers of its usual portion and every portion of it what it lacks, scaled (`backfill.ts`);
+  `look micros` with query `missing` lists what is left; nothing already there is written over.
 
 - **Claude outside the page** (other chats, Siri, a scheduled task) reaches the game only through two small
   documents beside the save, never through the save itself:

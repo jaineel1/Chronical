@@ -4,7 +4,7 @@ import { setQuestDone } from '@/features/morning/QuestList';
 import { datedRepo } from '@/data/datedRepo';
 import { useTileItems, useTodayQuests } from '@/features/upcoming/queries';
 import { DEFAULT_ROLLOVER_HOUR } from '@/lib/dates';
-import { comingUp, type ComingRow } from './comingUp';
+import { comingUp, type ComingRow } from './comingRows';
 
 /** The same two writes as the home tile: a dated item is done, or a quest on its day's log. */
 function tickRow(row: ComingRow, done: boolean): Promise<unknown> {

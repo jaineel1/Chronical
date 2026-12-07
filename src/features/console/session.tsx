@@ -37,7 +37,7 @@ import { endsSentence, watchFirstRound } from './earlyFinish';
 import { freshStart } from './fresh';
 import { runNight } from './night';
 import { partSpaceFor } from './parts';
-import type { OrbMood } from './orb';
+import type { OrbMood } from './orbState';
 import { UNREADABLE_PHOTO, browserCodec, looksLikeImage, newPhotoId, preparePhoto, saveThumb, type PhotoCodec, type PreparedPhoto } from './photos';
 import { restorePending, savePending } from './pendingStore';
 import { readCarriedJots, readConsoleExtras, useCarriedJots } from './queries';

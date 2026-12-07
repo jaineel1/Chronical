@@ -61,8 +61,12 @@ describe('the review', () => {
     expect(screen.getByTestId('review-progress').textContent).toBe('1 of 2');
     expect(screen.queryByTestId('review-answer')).toBeNull();
 
-    fireEvent.keyDown(window, { key: ' ' });
-    expect(screen.getByTestId('review-answer').textContent).toBe('First');
+    // The key listener is attached in an effect that can run a tick after the question is on screen,
+    // so press until it lands (a second press on a shown answer does nothing).
+    await waitFor(() => {
+      fireEvent.keyDown(window, { key: ' ' });
+      expect(screen.getByTestId('review-answer').textContent).toBe('First');
+    });
     expect(screen.getByTestId('grade-good').textContent).toBe('Good2 d');
     fireEvent.keyDown(window, { key: '1' }); // again
     await waitFor(() => expect(question()).toBe('Two?'));

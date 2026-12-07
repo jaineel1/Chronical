@@ -3,7 +3,7 @@ import type { Pillar } from '@/data/types';
 import type { SampleEffort } from '@/lib/claude/host';
 import type { EffortMode, Pace, TalkTurn } from '@/lib/prompt/talk';
 import type { Kept, PendingChange } from './commands';
-import type { OrbMood } from './orb';
+import type { OrbMood } from './orbState';
 import type { PreparedPhoto } from './photos';
 import type { Voice } from './useVoice';
 

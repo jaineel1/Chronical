@@ -97,6 +97,7 @@ describe('DayHeader', () => {
 describe('TodayCard', () => {
   it('ticks a routine, moves the ring, and shows what it earns', async () => {
     await routineRepo.create({ ...draft, name: 'Gym', weight: 10 });
+    await new Promise((r) => setTimeout(r, 5)); // a later createdAt: listed second
     await routineRepo.create({ ...draft, name: 'Read', weight: 3 });
     renderAt('/now', <TodayCard date={today} />);
     expect(await screen.findByTestId('today-status')).toHaveTextContent('2 to go');

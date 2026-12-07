@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ORB_LABEL, shouldPop, type OrbMood } from './orb';
+import { ORB_LABEL, shouldPop, type OrbMood } from './orbState';
 import './console.css';
 
 /**

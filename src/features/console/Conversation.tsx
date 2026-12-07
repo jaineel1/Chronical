@@ -7,7 +7,7 @@ import { KeptChip } from './bits';
 import type { KeptItem, VoiceSession } from './sessionContext';
 import { Orb } from './Orb';
 import { looksLikeImage, readThumb, type PreparedPhoto } from './photos';
-import { ORB_PX, isActive } from './orb';
+import { ORB_PX, isActive } from './orbState';
 import { CLEAR_CHAT_QUESTION, CUT_IN_HINT, JOT_NOTICE, chatHint, deviceVoiceText, isBusy, micAction, statusOf, toFileText, wakeHelp } from './talkText';
 import { CloseIcon, DownIcon, MicIcon, SendIcon, StopIcon, TuneIcon } from './ui/icons';
 import { fromOf } from './ui/inboxFrom';

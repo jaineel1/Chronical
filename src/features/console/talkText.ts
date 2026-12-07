@@ -1,4 +1,4 @@
-import { formatElapsed } from './orb';
+import { formatElapsed } from './orbState';
 import type { VoiceSession } from './sessionContext';
 import type { Voice } from './useVoice';
 

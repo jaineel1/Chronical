@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { useIsDesktop } from '@/features/campfire/parts';
 import { CUT_IN_HINT, isBusy, statusOf, tail } from './talkText';
 import { Orb } from './Orb';
-import { ORB_PX } from './orb';
+import { ORB_PX } from './orbState';
 import { useVoiceSession, type VoiceSession } from './sessionContext';
 import { TALK_PANEL_ID, dockDrawsTalk, dockShown } from './VoiceDockRules';
 import './console.css';

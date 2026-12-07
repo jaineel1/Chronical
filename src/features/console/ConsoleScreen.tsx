@@ -12,7 +12,7 @@ import { dayNoFor } from '@/lib/game/calendar';
 import { Conversation } from './Conversation';
 import { MoreMenu, freshStartDone } from './MoreMenu';
 import { Orb } from './Orb';
-import { ORB_PX, shouldPop, type OrbMood } from './orb';
+import { ORB_PX, shouldPop, type OrbMood } from './orbState';
 import { useVoiceSession, type VoiceSession } from './sessionContext';
 import { isBusy, micAction, pillText } from './talkText';
 import { CloseIcon, MicIcon } from './ui/icons';

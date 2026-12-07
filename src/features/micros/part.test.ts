@@ -86,6 +86,60 @@ describe('microsPart', () => {
     expect((await readMicroDay('2020-01-01')).stack).toEqual([]);
   });
 
+  it('fills in older meals: the saved meal and every portion of it, scaled, without touching what is there', async () => {
+    // Dal rice: saved with his own macros, eaten three times in three sizes, no micros anywhere.
+    const dal = await foodRepo.ensure('Dal rice');
+    await foodRepo.setNutrition(dal.id, { grams: 400, kcal: 520, proteinG: 18 }, 'you');
+    const saved = (await db.foods.get(dal.id))!;
+    await mealRepo.addPortion('2026-11-20', saved, 'lunch', {});
+    await mealRepo.addPortion('2026-11-21', saved, 'lunch', { grams: 200 });
+    await mealRepo.addPortion(TODAY, saved, 'dinner', { grams: 600 });
+    // Banana: never had any number; one portion with a count, one with a weight.
+    const banana = await foodRepo.ensure('Banana');
+    await mealRepo.addPortion('2026-11-22', banana, 'snack', {});
+    await mealRepo.addPortion('2026-11-23', banana, 'snack', { grams: 240 });
+    // Curd already has everything.
+    await eat('Curd', { calcium: 200 });
+
+    const missing = await look({ query: 'missing' });
+    expect(missing).toMatch(/^2 saved meals lack numbers/);
+    expect(missing).toMatch(/- Dal rice \(400 g · 520 kcal · P 18; eaten 3 times\): micros/);
+    expect(missing).toMatch(/- Banana \(size unknown; eaten 2 times\): calories and macros and micros/);
+    expect(missing).not.toMatch(/Curd/);
+
+    const r = await plan({
+      foodNumbers: [
+        { name: 'Dal rice', kcal: 999, micros: { iron_mg: 4, fiber_g: 8 } },
+        { name: 'Banana', grams: 120, kcal: 105, protein: 1.3, carbs: 27, fat: 0.4, micros: { potassium_mg: 420 } },
+        { name: 'Curd', micros: { calcium_mg: 999 } },
+        { name: 'Unknown thing', kcal: 100 },
+      ],
+    });
+    expect(r.kept.map((k) => k.text)).toEqual(['Older meals filled in: 2 saved meals, 5 portions (Dal rice, Banana)']);
+    expect(r.problems.join('\n')).toMatch(/Curd: nothing was missing/);
+    expect(r.problems.join('\n')).toMatch(/No saved meal is called "Unknown thing"/);
+
+    // His own macros stayed; micros came beside them, scaled per portion.
+    expect((await db.foods.get(dal.id))?.nutrition).toEqual({ grams: 400, kcal: 520, proteinG: 18, micros: { iron: 4, fiber: 8 } });
+    expect((await db.foods.get(dal.id))?.nutritionFrom).toBe('you');
+    const dals = (await db.meals.where('foodId').equals(dal.id).sortBy('date')).map((m) => [m.nutrition?.kcal, m.nutrition?.micros, m.nutritionFrom]);
+    expect(dals).toEqual([
+      [520, { iron: 4, fiber: 8 }, 'you'],
+      [260, { iron: 2, fiber: 4 }, 'you'],
+      [780, { iron: 6, fiber: 12 }, 'you'],
+    ]);
+    // Banana got its numbers, and both portions theirs.
+    expect((await db.foods.get(banana.id))?.nutrition).toEqual({ grams: 120, kcal: 105, proteinG: 1.3, carbsG: 27, fatG: 0.4, micros: { potassium: 420 } });
+    const bananas = (await db.meals.where('foodId').equals(banana.id).sortBy('date')).map((m) => m.nutrition);
+    expect(bananas[0]).toEqual({ grams: 120, kcal: 105, proteinG: 1.3, carbsG: 27, fatG: 0.4, micros: { potassium: 420 } });
+    expect(bananas[1]).toEqual({ grams: 240, kcal: 210, proteinG: 2.6, carbsG: 54, fatG: 0.8, micros: { potassium: 840 } });
+    expect((await db.foods.get((await db.foods.where('name').equals('Curd').first())!.id))?.nutrition?.micros).toEqual({ calcium: 200 });
+
+    expect(await look({ query: 'missing' })).toMatch(/Nothing is left to fill in/);
+    // A second pass changes nothing.
+    expect((await plan({ foodNumbers: [{ name: 'Dal rice', micros: { iron_mg: 40 } }] })).kept).toEqual([]);
+  });
+
   it('keeps a target of his own and compares against it', async () => {
     const r = await plan({ microTargets: { iron_mg: 8 } });
     expect(r.kept[0]?.text).toBe('His own daily target: Iron 8 mg');

@@ -3,10 +3,14 @@ import { supplementRepo } from '@/data/supplementRepo';
 import type { Supplement } from '@/data/types';
 import { setSupplement } from '@/features/coach/read';
 import { RoundBar, TileTitle, plural } from '@/features/console/bits';
+import { useVoiceSession } from '@/features/console/sessionContext';
 import { MICROS, microFigure, microList, microRows, type MicroRow } from '@/lib/intake/micros';
 import { Button } from '@/ui/primitives';
-import { useMicroDay } from './queries';
+import { useMicroDay, useMissingCount } from './queries';
 import { SLOT_WORDS, type MicroDay } from './read';
+
+/** The line "Fill in older meals" sends: his press, so his call to spend. */
+export const FILL_LINE = 'Fill in the calories and the vitamins and minerals of my older meals.';
 
 function refText(r: MicroRow): string {
   if (r.target === undefined) return 'No daily value is set for it.';
@@ -47,6 +51,8 @@ function Micronutrients({ day }: { day: MicroDay }) {
   const rows = microRows(day.food, day.supp, day.own, all);
   const any = rows.some((r) => r.total > 0);
   const without = day.portions - day.withMicros;
+  const older = useMissingCount();
+  const session = useVoiceSession();
   return (
     <section className="tile flex flex-col gap-3 p-4 lg:p-5" aria-label="Micronutrients" data-testid="food-micros">
       <TileTitle note={any ? 'estimates' : undefined}>Micronutrients</TileTitle>
@@ -65,6 +71,16 @@ function Micronutrients({ day }: { day: MicroDay }) {
         <p className="m-0 text-[13px] text-ash" data-testid="micros-missing">
           {`${without} of ${plural(day.portions, 'portion')} carry no amounts, so the food side runs low.`}
         </p>
+      ) : null}
+      {older && older.portions > 0 ? (
+        <div className="flex flex-col items-start gap-2 border-t border-line pt-3" data-testid="micros-older">
+          <p className="m-0 text-[13px] text-ash">{`${plural(older.portions, 'portion')} of ${plural(older.foods, 'saved meal')} logged so far ${older.portions === 1 ? 'lacks' : 'lack'} numbers.`}</p>
+          {session?.online ? (
+            <Button variant="outline" onClick={() => session.ask(FILL_LINE)} data-testid="micros-fill">
+              Fill in older meals
+            </Button>
+          ) : null}
+        </div>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="text-[13px] text-ash">Against the daily values printed on labels, one set for all adults.</span>

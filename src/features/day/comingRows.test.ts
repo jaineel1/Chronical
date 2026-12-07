@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DatedItem } from '@/data/types';
 import type { TileQuest } from '@/features/upcoming/queries';
-import { comingUp } from './comingUp';
+import { comingUp } from './comingRows';
 
 const TODAY = '2026-11-29'; // a Sunday
 let n = 0;

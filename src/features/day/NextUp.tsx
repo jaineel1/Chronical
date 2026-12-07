@@ -5,7 +5,7 @@ import { useVoiceSession } from '@/features/console/sessionContext';
 import { useDaySchedule } from '@/features/now/useDaySchedule';
 import { formatMinute, gameMinute } from '@/lib/schedule/schedule';
 import { Button } from '@/ui/primitives';
-import { nextUp, planAction } from './nextUp';
+import { nextUp, planAction } from './nextStep';
 import { useDayToday } from './queries';
 
 /**
