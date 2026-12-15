@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { datedRepo } from './datedRepo';
 import { FakeHostStore } from './hostDbFake';
 import { DIGEST_CAPS, DIGEST_KEYS, DIGEST_MAX_BYTES, DIGEST_TEXT_CHARS, RECENT_CHARS, buildDigest, fitDigest, recentLine, digestKey, forgetHostDigest, hostSyncDigest, stageLine, type HostDigest } from './hostDigest';
-import { dayLogRepo, profileRepo, resetAll, routineLogRepo, routineRepo, stamp, timetableRepo } from './repo';
+import { db } from './db';
+import { dayLogRepo, foodRepo, mealRepo, profileRepo, resetAll, routineLogRepo, routineRepo, stamp, timetableRepo } from './repo';
 import { seedDemo } from './seed';
 import type { Goal, Milestone } from './types';
 import { addDays, todayKey, weekdayOf } from '@/lib/dates';
@@ -38,6 +39,23 @@ describe('buildDigest on the demo', () => {
     expect(d.at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     for (const s of strings(d)) expect(s.length).toBeLessThanOrEqual(DIGEST_TEXT_CHARS);
     expect(new TextEncoder().encode(JSON.stringify(d)).length).toBeLessThan(DIGEST_MAX_BYTES);
+  });
+
+  it('gives today\'s food: calories and macros so far, portions, and his targets', async () => {
+    // Nothing eaten today and no target set: the field is left out.
+    expect((await buildDigest())!.food).toBeUndefined();
+    await profileRepo.updateSettings({ targets: { kcal: 2200 } });
+    expect((await buildDigest())!.food).toEqual({ kcal: 0, protein: 0, carbs: 0, fat: 0, portions: 0, kcalTarget: 2200 });
+    const today = todayKey(4);
+    const food = await foodRepo.ensure('Paneer bhurji');
+    await foodRepo.setNutrition(food.id, { grams: 300, kcal: 540.4, proteinG: 28.2, carbsG: 46, fatG: 26.6 }, 'claude');
+    const saved = (await db.foods.get(food.id))!;
+    await mealRepo.addPortion(today, saved, 'lunch', {});
+    await mealRepo.addPortion(today, saved, 'dinner', { grams: 150 });
+    await mealRepo.addPortion(addDays(today, -1), saved, 'dinner', {});
+    await profileRepo.updateSettings({ targets: { kcal: 2200, proteinG: 140 } });
+    expect((await buildDigest())!.food).toEqual({ kcal: 811, protein: 42, carbs: 69, fat: 40, portions: 2, kcalTarget: 2200, proteinTarget: 140 });
+    expect(DIGEST_KEYS).toContain('food');
   });
 
   it('carries the most urgent lines of the brief: late and due first, then coming up, five at most', async () => {

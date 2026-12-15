@@ -15,6 +15,7 @@ import { cardRepo } from '@/data/cardRepo';
 import { db } from '@/data/db';
 import type { HostStore } from '@/data/hostSave';
 import { pushRepo, summarise } from '@/data/pushRepo';
+import { sumNutrition } from '@/lib/nutrition';
 import { routineLogRepo, routineRepo, timetableRepo } from '@/data/repo';
 import type { DatedItem, DayLog, Goal, Milestone, Routine } from '@/data/types';
 import { withoutAmounts } from '@/features/upcoming/horizon';
@@ -71,6 +72,12 @@ export interface HostDigest {
   asks?: string[];
   /** What was pushed to his projects' repositories: "Carecay Suite: 9 commits Mon 14 Dec, 46 in 7 days". At most 3. Optional. */
   code?: string[];
+  /**
+   * What he has eaten today, from the portions logged: calories and macros (grams) so far, how many portions,
+   * and his targets where he set them. Estimates, like the portions. Absent when nothing is logged today and
+   * no target is set. Optional: older digests lack it.
+   */
+  food?: { kcal: number; protein: number; carbs: number; fat: number; portions: number; kcalTarget?: number; proteinTarget?: number; carbsTarget?: number; fatTarget?: number };
   /** The first timed thing today, "09:00-11:00 Deep work" or "09:30 exam: OS mid-sem"; empty when nothing is timed. Optional. */
   first?: string;
   /**
@@ -200,6 +207,25 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     .sort((a, b) => b.sum.last!.date.localeCompare(a.sum.last!.date))
     .map((x) => `${text(projectNames.get(x.id) ?? x.sum.last!.repo)}: ${x.sum.last!.commits} ${x.sum.last!.commits === 1 ? 'commit' : 'commits'} ${dayShort(x.sum.last!.date)}, ${x.sum.week} in 7 days`);
 
+  // Today's food: what the logged portions add up to, and his targets.
+  const eaten = await db.meals.where('date').equals(today).toArray();
+  const sum = sumNutrition(eaten.map((m) => m.nutrition)).total;
+  const targets = profile.settings?.targets;
+  const target = (n: number | undefined) => (typeof n === 'number' && n > 0 ? Math.round(n) : undefined);
+  const foodTargets = { kcalTarget: target(targets?.kcal), proteinTarget: target(targets?.proteinG), carbsTarget: target(targets?.carbsG), fatTarget: target(targets?.fatG) };
+  const hasTarget = Object.values(foodTargets).some((v) => v !== undefined);
+  const food: HostDigest['food'] =
+    eaten.length || hasTarget
+      ? {
+          kcal: Math.round(sum.kcal ?? 0),
+          protein: Math.round(sum.proteinG ?? 0),
+          carbs: Math.round(sum.carbsG ?? 0),
+          fat: Math.round(sum.fatG ?? 0),
+          portions: eaten.length,
+          ...Object.fromEntries(Object.entries(foodTargets).filter(([, v]) => v !== undefined)),
+        }
+      : undefined;
+
   // Routines scheduled today, as the Today tile counts them.
   const weekday = weekdayOf(today);
   const doneIds = new Set(routineLogs.filter((l) => l.done).map((l) => l.routineId));
@@ -268,6 +294,7 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     yesterdayMissed: yesterdayMissed.slice(0, DIGEST_CAPS.yesterdayMissed).map(cut),
     asks: askLines.slice(0, DIGEST_CAPS.asks).map(cut),
     code: codeLines.slice(0, DIGEST_CAPS.code).map(cut),
+    ...(food ? { food } : {}),
     first: cut(timed[0] ?? ''),
     recent,
     weekLine: cut(weekReview),
@@ -339,7 +366,7 @@ export function stageLine(goals: readonly Goal[], milestones: readonly Milestone
 /* ------------------------------ the store ------------------------------ */
 
 /** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
-export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine', 'asks', 'code'];
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine', 'asks', 'code', 'food'];
 
 /** The content of a digest, in a fixed order, for comparing (`at` left out). */
 export function digestKey(d: Record<string, unknown> | undefined): string {
