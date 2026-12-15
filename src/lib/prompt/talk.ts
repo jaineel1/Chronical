@@ -309,6 +309,24 @@ function rewriteTalk(current: string | undefined, fn: (turns: TalkTurn[]) => Tal
   return body ? `${head}\n\n${body}` : head;
 }
 
+/**
+ * Takes out of the talk the jotted lines that `ours` claims (lines that were never words for Claude: a
+ * line a newer build files by itself, kept as a jot by an older one). Returns the note text without
+ * them and the lines taken; the same text when there are none.
+ */
+export function takeJots(current: string | undefined, ours: (text: string) => boolean): { text: string | undefined; taken: string[] } {
+  if (!current) return { text: current, taken: [] };
+  const taken: string[] = [];
+  const next = rewriteTalk(current, (have) =>
+    have.filter((t) => {
+      if (t.who !== 'you' || !t.jot || t.photos?.length || !ours(t.text)) return true;
+      taken.push(t.text);
+      return false;
+    }),
+  );
+  return taken.length ? { text: next, taken } : { text: current, taken };
+}
+
 /* ------------------------------------------------------------------ */
 /* Clear chat                                                          */
 /* ------------------------------------------------------------------ */

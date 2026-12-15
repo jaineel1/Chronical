@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/data/db';
 import { projectRepo } from '@/data/projectRepo';
 import { cleanRepo, pushRepo, summarise } from '@/data/pushRepo';
-import { profileRepo, resetAll } from '@/data/repo';
+import { noteRepo, profileRepo, resetAll } from '@/data/repo';
+import { parseTalk, serializeTalk, unfiledJots } from '@/lib/prompt/talk';
+import { filePushJots } from './pushJots';
 import { buildDigest } from '@/data/hostDigest';
 import { workContext, workPart } from './part';
 import { applyPushLine, parsePushLine } from './pushLine';
@@ -29,7 +31,9 @@ describe('a push line', () => {
   it('is not ours when it does not start with push, and refused when it cannot be read', () => {
     expect(parsePushLine('pushed the car to the garage', TODAY)).toBeNull();
     expect(parsePushLine('remember to push the release', TODAY)).toBeNull();
-    for (const bad of ['push yesterday a/b 3', 'push 2026-12-16 a/b 3', 'push 2026-12-14 notarepo 3', 'push 2026-12-14 a/b 0', 'push 2026-12-14 a/b many', 'push 2020-01-01 a/b 3', 'push 2026-13-40 a/b 3']) {
+    expect(parsePushLine('push yesterday a/b 3', TODAY)).toBeNull();
+    expect(parsePushLine('push the meeting to Friday', TODAY)).toBeNull();
+    for (const bad of ['push 2026-12-14', 'push 2026-12-16 a/b 3', 'push 2026-12-14 notarepo 3', 'push 2026-12-14 a/b 0', 'push 2026-12-14 a/b many', 'push 2020-01-01 a/b 3', 'push 2026-13-40 a/b 3']) {
       expect(parsePushLine(bad, TODAY), bad).toBe('refused');
     }
     expect(cleanRepo('a b/c')).toBeUndefined();
@@ -58,8 +62,32 @@ describe('a push line', () => {
     const rows = await db.pushes.toArray();
     expect(rows.map((p) => [p.commits, p.text])).toEqual([[5, 'one; two']]);
     expect(await db.projects.count()).toBe(1);
-    expect(await applyPushLine('push nonsense', { today: TODAY })).toEqual({ ok: false });
+    expect(await applyPushLine('push 2026-12-14 nonsense', { today: TODAY })).toEqual({ ok: false });
+    expect(await applyPushLine('push nonsense', { today: TODAY })).toBeNull();
     expect(await applyPushLine('Had dal rice', { today: TODAY })).toBeNull();
+  });
+
+  it('push lines an older build kept as jots are filed and taken out of the talk; his own jots stay', async () => {
+    const text = serializeTalk([
+      { who: 'you', text: 'Morning' },
+      { who: 'gm', text: 'Morning. What is first?' },
+      { who: 'you', text: 'push 2026-12-14 jaineel1/carecaysuite 9 | feat: one; fix: two', jot: true },
+      { who: 'you', text: 'lunch 2 roti dal', jot: true },
+      { who: 'you', text: 'push 2026-12-12 jaineel1/carecaysuite 4', jot: true },
+      { who: 'you', text: 'push it harder tomorrow', jot: true },
+    ]);
+    await noteRepo.add(TODAY, 'rant', text);
+    await noteRepo.add('2026-12-14', 'rant', serializeTalk([{ who: 'you', text: 'push 2026-12-11 jaineel1/carecaysuite 3 | perf: faster pages', jot: true }]));
+    expect(await filePushJots(TODAY)).toBe(3);
+    expect((await db.pushes.orderBy('date').toArray()).map((p) => [p.date, p.commits])).toEqual([['2026-12-11', 3], ['2026-12-12', 4], ['2026-12-14', 9]]);
+    const left = parseTalk((await noteRepo.forDate(TODAY))[0]!.text);
+    expect(left.map((t) => t.text)).toEqual(['Morning', 'Morning. What is first?', 'lunch 2 roti dal', 'push it harder tomorrow']);
+    expect(unfiledJots(left).map((t) => t.text)).toEqual(['lunch 2 roti dal', 'push it harder tomorrow']);
+    expect(parseTalk((await noteRepo.forDate('2026-12-14'))[0]!.text)).toEqual([]);
+    // Nothing left to take: nothing is written.
+    const before = (await noteRepo.forDate(TODAY))[0]!.updatedAt;
+    expect(await filePushJots(TODAY)).toBe(0);
+    expect((await noteRepo.forDate(TODAY))[0]!.updatedAt).toBe(before);
   });
 
   it('reaches the Work context, a look, and the digest', async () => {

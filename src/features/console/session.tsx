@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { applyHealthLine } from '@/features/health/apply';
 import { applyPushLine } from '@/features/work/pushLine';
+import { filePushJots } from '@/features/work/pushJots';
 import { useLocation, useNavigate } from 'react-router';
 import { useProfile, useTable } from '@/data/hooks';
 import { getInboxHandler, setInboxHandler, type InboxHandler } from '@/data/hostInbox';
@@ -724,6 +725,8 @@ export function VoiceSessionProvider({ children, photoCodec = browserCodec }: { 
   const takesInbox = !!profile?.onboardedAt && profile.settings.demo !== true;
   useEffect(() => {
     if (!takesInbox) return;
+    // Push lines an older build kept as jots are filed and taken out of the talk before anything is said.
+    void queueSave(() => filePushJots(freshDate())).catch(() => undefined);
     const handler: InboxHandler = async (item) => {
       // Untrusted plain text: cleaned, then kept exactly like a typed jot (the same escaping), with no call.
       const clean = cleanInboxText(item?.text);
