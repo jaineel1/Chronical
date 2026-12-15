@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { applyHealthLine } from '@/features/health/apply';
+import { applyPushLine } from '@/features/work/pushLine';
 import { useLocation, useNavigate } from 'react-router';
 import { useProfile, useTable } from '@/data/hooks';
 import { getInboxHandler, setInboxHandler, type InboxHandler } from '@/data/hostInbox';
@@ -729,6 +730,8 @@ export function VoiceSessionProvider({ children, photoCodec = browserCodec }: { 
       if (!clean) return;
       // A line from the Health shortcut is filed as numbers, with no call and no jot.
       if (await queueSave(() => applyHealthLine(clean, { today: freshDate() }))) return;
+      // A day of commits pushed to a repository is filed on its project, with no call and no jot.
+      if (await queueSave(() => applyPushLine(clean, { today: freshDate() }))) return;
       const today = freshDate();
       await queueSave(() => appendToTalk(today, [{ who: 'you', text: clean, jot: true }], true));
       const next = rememberInboxFrom(today, clean, inboxFromLabel(item.from));

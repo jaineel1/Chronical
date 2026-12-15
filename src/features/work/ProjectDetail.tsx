@@ -7,7 +7,8 @@ import { dayLabel } from '@/features/trackers/lib/format';
 import { BackLink, Button, Chip, Tile } from '@/ui/primitives';
 import { dueText, hoursText, sessionText, STATUS_WORD } from './lib';
 import { ProjectForm } from './ProjectForm';
-import { useProject, useRemoveSession, useToday } from './queries';
+import { summarise } from '@/data/pushRepo';
+import { usePushes, useProject, useRemoveSession, useToday } from './queries';
 import { SessionForm, type SessionValues } from './SessionForm';
 import { WeekBars } from './WeekBars';
 
@@ -26,6 +27,8 @@ export function ProjectDetail() {
   const today = useToday();
   const data = useProject(id, today);
   const { removed, remove, undo } = useRemoveSession();
+  const pushes = usePushes(id);
+  const [allPushes, setAllPushes] = useState(false);
   const [editingProject, setEditingProject] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -181,6 +184,34 @@ export function ProjectDetail() {
             </p>
           ) : null}
         </Tile>
+
+        {pushes?.length || p.repo ? (
+          <Tile title="Pushed code" note={pushes?.length ? `${summarise(pushes, today).week} commits in 7 days` : undefined} data-testid="project-pushes">
+            <p className="m-0 text-[13px] text-ash">{`From ${p.repo ?? pushes?.[0]?.repo ?? 'GitHub'}, read once a day. What was built, not hours.`}</p>
+            {pushes?.length ? (
+              <>
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {(allPushes ? pushes : pushes.slice(0, 7)).map((d) => (
+                    <li key={d.id} className="flex flex-col gap-0.5 border-t border-line py-2 first:border-t-0" data-testid="push-day">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="text-[13px] text-ash">{dayLabel(d.date, today)}</span>
+                        <span className="text-[13px] text-ash">{`${d.commits} ${d.commits === 1 ? 'commit' : 'commits'}`}</span>
+                      </span>
+                      {d.text ? <span className="break-words">{d.text}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+                {pushes.length > 7 ? (
+                  <Button variant="text" type="button" className="min-h-11 self-start" onClick={() => setAllPushes((v) => !v)} data-testid="pushes-all" aria-expanded={allPushes}>
+                    {allPushes ? 'Only the last 7' : `All ${pushes.length} days`}
+                  </Button>
+                ) : null}
+              </>
+            ) : (
+              <p className="m-0 text-ash">Nothing has come in yet. It arrives the next time Chronicle is open after the daily read.</p>
+            )}
+          </Tile>
+        ) : null}
       </div>
     </Page>
   );

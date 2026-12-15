@@ -9,6 +9,7 @@ import { db } from './db';
 import type { Todo } from './types';
 import type { Project, WorkSession } from './types';
 import type { Supplement } from './types';
+import { pushRepo } from './pushRepo';
 import { newId } from './ids';
 import { gameRepo, profileRepo, resetAll, stamp } from './repo';
 import { addDays, nowIso, todayKey, fromDayKey } from '@/lib/dates';
@@ -567,6 +568,15 @@ export async function seedDemo(displayName = 'Jaineel'): Promise<DemoIds> {
       await db.workSessions.put(stamp<WorkSession>({ projectId: row.id, date: dayKeyAgo(ago), minutes, ...(text ? { text } : {}), by: 'claude' }));
     }
   }
+
+  // Pushed code: four days of commits on the inventory module's repository (matched by its link).
+  const pushed: [number, number, string][] = [
+    [6, 5, 'feat(stock): stock-out form with batch pick; fix(stock): negative counts refused'],
+    [3, 8, 'feat(report): monthly stock report queries; chore: seed data for the showroom'],
+    [1, 6, 'feat(report): report page with export; fix(report): month boundary in IST'],
+    [0, 2, 'fix(report): totals row; docs: how the report is built'],
+  ];
+  for (const [ago, commits, text] of pushed) await pushRepo.put('example/carecay-suite', dayKeyAgo(ago), commits, text);
 
   // Supplements: one with each daily check, with what a dose holds as its label states it.
   const supplements: Pick<Supplement, 'name' | 'slot' | 'dose' | 'micros'>[] = [

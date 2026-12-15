@@ -3,8 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfile } from '@/data/hooks';
 import { projectRepo, type ProjectWithTotals } from '@/data/projectRepo';
-import type { WorkSession } from '@/data/types';
-import { todayKey } from '@/lib/dates';
+import { pushRepo, summarise, type PushSummary } from '@/data/pushRepo';
+import type { Push, WorkSession } from '@/data/types';
+import { addDays, todayKey } from '@/lib/dates';
 
 /** How long "Undo" stays after a session is removed. */
 export const UNDO_MS = 8000;
@@ -57,4 +58,18 @@ export function useRemoveSession(): { removed: WorkSession | null; remove(id: st
     setRemoved(null);
   }, [removed]);
   return { removed, remove, undo };
+}
+
+/** What was pushed to each project's repository in the last 14 days, by project id. */
+export function usePushSummaries(today: string): Map<string, PushSummary> | undefined {
+  return useLiveQuery(async () => {
+    const by = new Map<string, Push[]>();
+    for (const p of await pushRepo.between(addDays(today, -13), today)) by.set(p.projectId, [...(by.get(p.projectId) ?? []), p]);
+    return new Map([...by].map(([id, list]) => [id, summarise(list, today)]));
+  }, [today]);
+}
+
+/** A project's push days, newest first. */
+export function usePushes(projectId: string | undefined): Push[] | undefined {
+  return useLiveQuery(async () => (projectId ? (await pushRepo.forProject(projectId)).reverse() : []), [projectId]);
 }

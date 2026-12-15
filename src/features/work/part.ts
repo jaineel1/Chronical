@@ -16,6 +16,7 @@ import {
   statusOf,
   type ProjectWithTotals,
 } from '@/data/projectRepo';
+import { pushRepo, summarise } from '@/data/pushRepo';
 import type { Project, WorkSession } from '@/data/types';
 import type { AssistantPart, PartRun } from '@/features/console/partTypes';
 import { matchName, type Match } from '@/features/console/match';
@@ -26,7 +27,13 @@ import { dueText, hoursText, sessionText, statusSaid } from './lib';
 
 /** Entries one call carries at most, per field. */
 export const MAX_ENTRIES = 12;
-export const CONTEXT_MAX = 500;
+export const CONTEXT_MAX = 900;
+/** The share of it the project lines may take; what was pushed gets the rest. */
+export const PROJECT_LINES_MAX = 500;
+/** How much of a push day's commit subjects the prompt carries. */
+export const PUSH_CONTEXT_CHARS = 220;
+/** Push days one look lists. */
+export const LOOK_MAX_PUSHES = 14;
 /** A project due within this many days with under `LOW_WEEK_MINUTES` this week is named first. */
 export const NEAR_DAYS = 14;
 export const LOW_WEEK_MINUTES = 120;
@@ -36,7 +43,7 @@ const SAME_MINUTES = 15;
 export const LOOK_MAX_SESSIONS = 40;
 
 export const WORK_RULES =
-  'A project is ongoing work with an outcome (a client site, a module, a side build); not a to-do, not a goal. File or change one with projects, by name. Log time with work only when he says how long, or a start and an end (count the minutes yourself); never estimate hours. A link is shown and stored, never opened or fetched. Name the project that is due soon with little time this week.';
+  'A project is ongoing work with an outcome (a client site, a module, a side build); not a to-do, not a goal. File or change one with projects, by name. Log time with work only when he says how long, or a start and an end (count the minutes yourself); never estimate hours. A link is shown and stored, never opened or fetched. Name the project that is due soon with little time this week. Pushed code is commits read from his GitHub repository: what was built, never hours.';
 
 export const WORK_SPACE_RULES =
   'He has his work open. Short answers, hours first. When he says what he did and for how long, log it with work against the project by name; a start and an end count, a guess does not. Read before you answer about hours (look work). When he asks what to work on, put the nearest due date with the fewest hours this week first and say why in one line. Change due dates, status and outcomes with projects.';
@@ -235,6 +242,7 @@ async function lookWork(input: Raw, at: { date: string }): Promise<string> {
         `Weeks, oldest first: ${(t?.weeks ?? []).map(hoursText).join(', ')}`,
         sessions.length ? `Sessions${shown.length < sessions.length ? ` (the latest ${shown.length} of ${sessions.length})` : ''}:` : 'No sessions yet.',
         ...shown.map((w) => `- ${dayName(w.date)}: ${sessionText(w.minutes)}${w.text ? `, ${w.text}` : ''}`),
+        ...(await pushLines(p, today)),
       ].join('\n');
     }
   }
@@ -251,6 +259,19 @@ async function lookWork(input: Raw, at: { date: string }): Promise<string> {
   ].join('\n');
 }
 
+const commitsText = (n: number) => `${n} ${n === 1 ? 'commit' : 'commits'}`;
+
+/** A project's push days for a look: the last `LOOK_MAX_PUSHES`, newest first. */
+async function pushLines(p: Project, today: string): Promise<string[]> {
+  const all = await pushRepo.forProject(p.id);
+  if (!all.length) return p.repo ? [`Pushed code (${p.repo}): none on file yet.`] : [];
+  const sum = summarise(all, today);
+  return [
+    `Pushed code (${p.repo ?? all.at(-1)!.repo}), ${commitsText(sum.week)} in the last 7 days:`,
+    ...all.slice(-LOOK_MAX_PUSHES).reverse().map((d) => `- ${dayName(d.date)}: ${commitsText(d.commits)}${d.text ? `: ${d.text}` : ''}`),
+  ];
+}
+
 /** Active projects with days to their due date and hours this week; the one that needs time named first. */
 export async function workContext(at: { date: string; now: Date }): Promise<string | undefined> {
   const active = (await projectRepo.list(at.date)).filter((t) => statusOf(t.project) === 'active');
@@ -260,6 +281,17 @@ export async function workContext(at: { date: string; now: Date }): Promise<stri
   if (need) lines.push(`Needs time: ${need.project.name}, ${dueText(need.project, at.date)}, ${hoursText(need.weekMinutes)} this week.`);
   for (const t of active) {
     const next = `- ${projectLine(t, at.date)}`;
+    if ([...lines, next].join('\n').length > PROJECT_LINES_MAX) break;
+    lines.push(next);
+  }
+  // What was pushed to each project's repository lately: the last push day in its own words.
+  const pushes = await pushRepo.between(addDays(at.date, -13), at.date);
+  for (const t of active) {
+    const mine = pushes.filter((d) => d.projectId === t.project.id);
+    if (!mine.length) continue;
+    const sum = summarise(mine, at.date);
+    const last = mine.at(-1)!;
+    const next = `Pushed code, ${t.project.name}: ${commitsText(sum.week)} in 7 days; last ${dayName(last.date)}, ${commitsText(last.commits)}${last.text ? `: ${last.text.slice(0, PUSH_CONTEXT_CHARS)}` : ''}`;
     if ([...lines, next].join('\n').length > CONTEXT_MAX) break;
     lines.push(next);
   }

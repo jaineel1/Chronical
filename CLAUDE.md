@@ -375,6 +375,14 @@ instead of Morning, every hand-off has Ask Claude, and the game is saved in the 
   saved meal the numbers of its usual portion and every portion of it what it lacks, scaled (`backfill.ts`);
   `look micros` with query `missing` lists what is left; nothing already there is written over.
 
+- **Pushed code** (schema 9: `pushes`; `src/data/pushRepo.ts`, `src/features/work/pushLine.ts`): one row per
+  repository and game day (commits, their subjects), on the project whose `repo`, link or name is that
+  repository (one is made when none is). It arrives as an inbox line, `push YYYY-MM-DD owner/name N | subjects`,
+  written by a scheduled Claude task ("Chronicle: Carecay Suite pushes") that reads GitHub once a day; the page
+  files it with no model call and no jot, and the same day sent again replaces its row. The page itself never
+  calls GitHub. Pushes show on `/work`, in the Work context and look, and as the digest's `code` lines. They are
+  what was built, never hours: nothing turns them into sessions.
+
 - **Claude outside the page** (other chats, Siri, a scheduled task) reaches the game only through two small
   documents beside the save, never through the save itself:
   - The digest, `data/users/<id>/digest` (`src/data/hostDigest.ts`, shape `HostDigest`): what is late, open today,

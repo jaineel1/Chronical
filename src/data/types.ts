@@ -609,6 +609,8 @@ export interface Project extends Base {
   dueDate?: string;
   /** Where its code or page lives (a repository or site address), shown as a link only. */
   link?: string;
+  /** Its GitHub repository as 'owner/name', when pushes to it are filed here (`pushes`). Optional. */
+  repo?: string;
   /** What "done" means, one line. */
   outcome?: string;
   note?: string;
@@ -625,6 +627,22 @@ export interface WorkSession extends Base {
   /** What got done, in his words. */
   text?: string;
   by?: 'you' | 'claude';
+}
+
+/**
+ * One day of commits pushed to a project's repository: how many and what they say. Written from outside
+ * the page (a line in the inbox, read from GitHub by a scheduled task), one row per repository and day;
+ * a later line for the same day replaces it. What was built, never hours.
+ */
+export interface Push extends Base {
+  projectId: string;
+  /** 'owner/name', as GitHub writes it. */
+  repo: string;
+  /** Day key (the game day). */
+  date: string;
+  commits: number;
+  /** The commit subjects of the day, joined; cut to fit. */
+  text?: string;
 }
 
 /* ---------------------------------- food ------------------------------------- */

@@ -46,6 +46,7 @@ describe('MoneyScreen', () => {
   it('shows totals, budget left, edits a line in place and undoes a remove', async () => {
     await profileRepo.updateSettings({ monthBudget: 5000 });
     await spendRepo.add({ date: today(), amount: 400, category: 'food' });
+    await new Promise((r) => setTimeout(r, 5)); // a later createdAt: listed second, so the first Edit is the food line
     await spendRepo.add({ date: today(), amount: 30000, kind: 'in', category: 'client' });
     renderScreen();
     await waitFor(() => expect(screen.getByTestId('money-left').textContent).toBe('₹4,600'));

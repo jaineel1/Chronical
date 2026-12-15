@@ -7,13 +7,22 @@ import { AddLine } from '@/features/study/AddLine';
 import { Button, Tile } from '@/ui/primitives';
 import { dueText, hoursText, STATUS_WORD } from './lib';
 import { needsTime } from './part';
-import { useProjects, useToday } from './queries';
+import type { PushSummary } from '@/data/pushRepo';
+import { dayLabel } from '@/features/trackers/lib/format';
+import { usePushSummaries, useProjects, useToday } from './queries';
 import { WeekBars } from './WeekBars';
 
 /** What "Ask Claude what to work on" says. */
 export const ASK_WORK = 'Which project should I put time into today? Start from the nearest due date and the hours I have put in this week.';
 
-function ProjectRow({ t, today, max, quiet = false }: { t: ProjectWithTotals; today: string; max: number; quiet?: boolean }) {
+/** "9 commits Mon 14 Dec, 46 in 7 days". */
+export function pushText(sum: PushSummary, today: string): string {
+  if (!sum.last) return '';
+  const n = (c: number) => `${c} ${c === 1 ? 'commit' : 'commits'}`;
+  return `Pushed: ${n(sum.last.commits)} ${dayLabel(sum.last.date, today).toLowerCase()}, ${sum.week} in 7 days`;
+}
+
+function ProjectRow({ t, today, max, pushed, quiet = false }: { t: ProjectWithTotals; today: string; max: number; pushed?: PushSummary; quiet?: boolean }) {
   const p = t.project;
   const status = statusOf(p);
   const meta = [p.client, quiet ? STATUS_WORD[status] : dueText(p, today)].filter(Boolean).join(', ');
@@ -26,6 +35,11 @@ function ProjectRow({ t, today, max, quiet = false }: { t: ProjectWithTotals; to
           <span className="text-[13px] text-ash">
             {hoursText(t.weekMinutes)} this week, {hoursText(t.totalMinutes)} in total
           </span>
+          {pushed?.last ? (
+            <span className="text-[13px] text-ash" data-testid="project-pushed">
+              {pushText(pushed, today)}
+            </span>
+          ) : null}
         </span>
         {quiet ? null : <WeekBars weeks={t.weeks} max={max} name={p.name} />}
       </Link>
@@ -38,6 +52,7 @@ export function WorkList() {
   const today = useToday();
   const all = useProjects(today);
   const archived = useProjects(today, true);
+  const pushed = usePushSummaries(today);
   const session = useVoiceSession();
   const active = (all ?? []).filter((t) => statusOf(t.project) === 'active');
   const rest = (all ?? []).filter((t) => statusOf(t.project) !== 'active');
@@ -66,7 +81,7 @@ export function WorkList() {
           {active.length ? (
             <ul className="m-0 flex list-none flex-col p-0">
               {active.map((t) => (
-                <ProjectRow key={t.project.id} t={t} today={today} max={max} />
+                <ProjectRow key={t.project.id} t={t} today={today} max={max} pushed={pushed?.get(t.project.id)} />
               ))}
             </ul>
           ) : (
@@ -88,7 +103,7 @@ export function WorkList() {
           <Tile title="Paused and done" note={`${rest.length}`} data-testid="work-rest">
             <ul className="m-0 flex list-none flex-col p-0">
               {rest.map((t) => (
-                <ProjectRow key={t.project.id} t={t} today={today} max={max} quiet />
+                <ProjectRow key={t.project.id} t={t} today={today} max={max} pushed={pushed?.get(t.project.id)} quiet />
               ))}
             </ul>
           </Tile>

@@ -140,7 +140,8 @@ describe('a hand edit, and remove with undo', () => {
     fireEvent.click(await screen.findByTestId('portion-remove'));
     await waitFor(() => expect(screen.queryByTestId('portion-row')).toBeNull());
     expect(await db.meals.get(m.id)).toBeUndefined();
-    expect(text('food-removed')).toMatch(/Removed Dal rice/);
+    // The row leaves on the store's own tick; the Undo line is set a tick after the write returns.
+    expect((await screen.findByTestId('food-removed')).textContent).toMatch(/Removed Dal rice/);
     fireEvent.click(screen.getByTestId('food-undo'));
     await waitFor(() => expect(screen.getAllByTestId('portion-row')).toHaveLength(1));
     expect((await db.meals.get(m.id))?.nutrition?.kcal).toBe(300);

@@ -48,6 +48,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 7, stores: { projects: 'id, dueDate', workSessions: 'id, projectId, date' } },
   // 8: the supplements he takes, with what a dose holds. Micros on portions are an optional field, no change.
   { version: 8, stores: { supplements: 'id, name' } },
+  // 9: days of commits pushed to a project's repository (Project.repo is an optional field, no change).
+  { version: 9, stores: { pushes: 'id, projectId, date, [repo+date]' } },
   // Append new migrations here. Example:
   // {
   //   version: 6,

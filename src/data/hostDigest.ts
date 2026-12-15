@@ -14,6 +14,7 @@ import { isOpen } from '@/data/datedRepo';
 import { cardRepo } from '@/data/cardRepo';
 import { db } from '@/data/db';
 import type { HostStore } from '@/data/hostSave';
+import { pushRepo, summarise } from '@/data/pushRepo';
 import { routineLogRepo, routineRepo, timetableRepo } from '@/data/repo';
 import type { DatedItem, DayLog, Goal, Milestone, Routine } from '@/data/types';
 import { withoutAmounts } from '@/features/upcoming/horizon';
@@ -68,6 +69,8 @@ export interface HostDigest {
   yesterdayMissed?: string[];
   /** Things he asked to be reminded of, or asked his assistant outside the page to do, in the next 7 days: 'YYYY-MM-DD HH:MM text'. */
   asks?: string[];
+  /** What was pushed to his projects' repositories: "Carecay Suite: 9 commits Mon 14 Dec, 46 in 7 days". At most 3. Optional. */
+  code?: string[];
   /** The first timed thing today, "09:00-11:00 Deep work" or "09:30 exam: OS mid-sem"; empty when nothing is timed. Optional. */
   first?: string;
   /**
@@ -87,7 +90,7 @@ export const DIGEST_MAX_BYTES = 4000;
 /** A dated item that is a reminder, or a thing for the assistant outside the page to do. */
 export const ASK_PREFIX = /^(remind(er)?|duet)\s*[:,-]\s*/i;
 
-export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5, yesterdayMissed: 5, recent: 7, asks: 6 } as const;
+export const DIGEST_CAPS = { late: 5, today: 8, routinesLeft: 6, tomorrow: 6, done: 8, plan: 12, soon: 6, brief: 5, missed: 5, yesterdayMissed: 5, recent: 7, asks: 6, code: 3 } as const;
 /** The longest a line of `recent` may be. */
 export const RECENT_CHARS = 70;
 /** How far ahead `soon` looks, counted from today. */
@@ -108,7 +111,7 @@ const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
 export function fitDigest(d: HostDigest): HostDigest {
   // `recent` goes first, oldest day first (it is kept yesterday first).
   while (bytes(d) > DIGEST_MAX_BYTES && d.recent?.length) d.recent.pop();
-  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed', 'yesterdayMissed', 'asks'] as const;
+  const lists = ['today', 'tomorrow', 'late', 'routinesLeft', 'plan', 'soon', 'done', 'brief', 'missed', 'yesterdayMissed', 'asks', 'code'] as const;
   const len = (k: (typeof lists)[number]) => d[k]?.length ?? 0;
   while (bytes(d) > DIGEST_MAX_BYTES) {
     const longest = [...lists].sort((a, b) => len(b) - len(a))[0]!;
@@ -188,6 +191,15 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     .sort((a, b) => `${a.date} ${a.time ?? '99'}`.localeCompare(`${b.date} ${b.time ?? '99'}`))
     .map((i) => `${i.date}${i.time ? ` ${i.time}` : ''} ${text(i.text.replace(ASK_PREFIX, ''))}`);
 
+  // What was pushed to his projects' repositories in the last 7 days, the most recent push first.
+  const pushed = await pushRepo.between(addDays(today, -6), today);
+  const projectNames = new Map((await db.projects.toArray()).map((p) => [p.id, p.name]));
+  const codeLines = [...new Set(pushed.map((p) => p.projectId))]
+    .map((id) => ({ id, sum: summarise(pushed.filter((p) => p.projectId === id), today) }))
+    .filter((x) => x.sum.last)
+    .sort((a, b) => b.sum.last!.date.localeCompare(a.sum.last!.date))
+    .map((x) => `${text(projectNames.get(x.id) ?? x.sum.last!.repo)}: ${x.sum.last!.commits} ${x.sum.last!.commits === 1 ? 'commit' : 'commits'} ${dayShort(x.sum.last!.date)}, ${x.sum.week} in 7 days`);
+
   // Routines scheduled today, as the Today tile counts them.
   const weekday = weekdayOf(today);
   const doneIds = new Set(routineLogs.filter((l) => l.done).map((l) => l.routineId));
@@ -255,6 +267,7 @@ export async function buildDigest(now: Date = new Date()): Promise<HostDigest | 
     blunt: profile.settings?.blunt === true,
     yesterdayMissed: yesterdayMissed.slice(0, DIGEST_CAPS.yesterdayMissed).map(cut),
     asks: askLines.slice(0, DIGEST_CAPS.asks).map(cut),
+    code: codeLines.slice(0, DIGEST_CAPS.code).map(cut),
     first: cut(timed[0] ?? ''),
     recent,
     weekLine: cut(weekReview),
@@ -326,7 +339,7 @@ export function stageLine(goals: readonly Goal[], milestones: readonly Milestone
 /* ------------------------------ the store ------------------------------ */
 
 /** Every field of the content, in a fixed order. The text for Siri and other chats names them (`siri.ts`). */
-export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine', 'asks'];
+export const DIGEST_KEYS: readonly (keyof HostDigestContent)[] = ['day', 'dayNo', 'name', 'late', 'today', 'routinesLeft', 'doneToday', 'done', 'plan', 'tomorrow', 'soon', 'week', 'stage', 'kept', 'cardsDue', 'jots', 'brief', 'missed', 'blunt', 'yesterdayMissed', 'first', 'recent', 'weekLine', 'asks', 'code'];
 
 /** The content of a digest, in a fixed order, for comparing (`at` left out). */
 export function digestKey(d: Record<string, unknown> | undefined): string {
